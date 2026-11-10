@@ -22,6 +22,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 });
 
+// Katalog komponen tampilan, hanya untuk pengembangan lokal.
+if (app()->environment('local')) {
+    Route::view('/komponen', 'komponen')->middleware('auth')->name('komponen');
+}
+
 // Muat semua file route modul (urut abjad nama file).
 foreach (glob(__DIR__.'/modul/*.php') as $fileRouteModul) {
     require $fileRouteModul;
