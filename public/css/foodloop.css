@@ -1,0 +1,242 @@
+/*
+ * FoodLoop: satu-satunya tempat warna dan ukuran tampilan.
+ * Mockup masih wireframe abu-abu. Warna brand dipasang nanti cukup dengan
+ * mengganti variabel di bawah, jangan menulis warna langsung di view.
+ */
+:root {
+    --fl-latar: #f3f3f3;
+    --fl-permukaan: #ffffff;
+    --fl-garis: #b9b9b9;
+    --fl-teks: #2f2f2f;
+    --fl-teks-redup: #6b6b6b;
+    --fl-aksen: #5f5f5f;        /* tombol utama */
+    --fl-aksen-teks: #ffffff;
+    --fl-menu-aktif: #a0a0a0;
+    --fl-lebar-sidebar: 240px;
+    --fl-tinggi-topbar: 64px;
+}
+
+body {
+    background: var(--fl-latar);
+    color: var(--fl-teks);
+}
+
+/* ---------- Kerangka dashboard ---------- */
+.fl-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--fl-lebar-sidebar);
+    background: var(--fl-permukaan);
+    border-right: 2px solid var(--fl-garis);
+    padding: 1rem;
+    overflow-y: auto;
+    z-index: 1030;
+}
+
+.fl-utama {
+    margin-left: var(--fl-lebar-sidebar);
+    min-height: 100vh;
+}
+
+.fl-topbar {
+    height: var(--fl-tinggi-topbar);
+    background: var(--fl-permukaan);
+    border-bottom: 2px solid var(--fl-garis);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.fl-konten {
+    padding: 1.5rem;
+}
+
+.fl-merek {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--fl-teks);
+    text-decoration: none;
+}
+
+.fl-logo {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--fl-garis);
+    display: grid;
+    place-items: center;
+    font-size: .6rem;
+    font-weight: 400;
+    color: var(--fl-teks-redup);
+    background: var(--fl-permukaan);
+}
+
+/* ---------- Menu sidebar ---------- */
+.fl-menu {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: .4rem;
+}
+
+.fl-menu a,
+.fl-menu span {
+    display: block;
+    padding: .5rem .75rem;
+    border: 1px solid var(--fl-garis);
+    color: var(--fl-teks);
+    text-decoration: none;
+    background: var(--fl-permukaan);
+}
+
+.fl-menu a:hover {
+    background: var(--fl-latar);
+}
+
+.fl-menu a.aktif {
+    background: var(--fl-menu-aktif);
+    border-color: var(--fl-menu-aktif);
+    color: var(--fl-aksen-teks);
+    font-weight: 600;
+}
+
+/* Menu yang modulnya belum tersedia */
+.fl-menu span {
+    color: var(--fl-teks-redup);
+    border-style: dashed;
+    cursor: not-allowed;
+}
+
+.fl-menu-pemisah {
+    border-top: 1px solid var(--fl-garis);
+    margin: .5rem 0;
+}
+
+/* ---------- Topbar ---------- */
+.fl-cari {
+    max-width: 400px;
+}
+
+.fl-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--fl-menu-aktif);
+    display: inline-block;
+}
+
+.fl-tombol-akun {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-weight: 600;
+}
+
+/* ---------- Komponen ---------- */
+.fl-panel,
+.card {
+    background: var(--fl-permukaan);
+    border: 2px solid var(--fl-garis);
+    border-radius: 0;
+}
+
+.fl-panel {
+    padding: 1.25rem;
+}
+
+.fl-statistik .fl-label {
+    color: var(--fl-teks-redup);
+    font-size: .875rem;
+}
+
+.fl-statistik .fl-angka {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.fl-kosong {
+    color: var(--fl-teks-redup);
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.form-control,
+.form-select,
+.btn,
+.modal-content,
+.dropdown-menu,
+.alert,
+.badge {
+    border-radius: 0;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+.btn-utama {
+    background: var(--fl-aksen);
+    border-color: var(--fl-aksen);
+    color: var(--fl-aksen-teks);
+    font-weight: 600;
+}
+
+.btn-utama:hover,
+.btn-utama:focus {
+    background: var(--fl-teks);
+    border-color: var(--fl-teks);
+    color: var(--fl-aksen-teks);
+}
+
+/* ---------- Halaman tamu (masuk, daftar) ---------- */
+.fl-masuk {
+    min-height: 100vh;
+}
+
+.fl-masuk-kiri {
+    background: #e0e0e0;
+    padding: 3.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.fl-masuk-kanan {
+    display: grid;
+    place-items: center;
+    padding: 2rem 1rem;
+}
+
+.fl-kartu-masuk {
+    width: 100%;
+    max-width: 420px;
+    padding: 2.25rem;
+}
+
+/* ---------- Layar kecil ---------- */
+@media (max-width: 991.98px) {
+    .fl-sidebar {
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+    }
+
+    .fl-sidebar.terbuka {
+        transform: none;
+    }
+
+    .fl-utama {
+        margin-left: 0;
+    }
+
+    .fl-masuk-kiri {
+        padding: 2rem 1.5rem;
+    }
+}

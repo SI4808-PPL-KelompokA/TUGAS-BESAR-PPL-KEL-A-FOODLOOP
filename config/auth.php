@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Models\Pengguna;
 
 return [
 
@@ -64,7 +64,8 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            // Tabel pengguna (ERD 4.3.1), PK id_pengguna, kolom sandi kata_sandi.
+            'model' => env('AUTH_MODEL', Pengguna::class),
         ],
 
         // 'users' => [

@@ -36,6 +36,20 @@ Tiap modul punya file sendiri, jadi tidak tabrakan:
 - Controller: `app/Http/Controllers/<Modul>/...`
 - View: `resources/views/<modul>/...`
 - Seeder: `database/seeders/<Modul>Seeder.php`
+
+Nama file route dan seeder tiap modul (sudah disiapkan, tinggal diisi; jangan bikin nama lain):
+| Modul | Route | Seeder |
+|---|---|---|
+| 1 | `routes/modul/akun_mitra.php` | `AkunMitraSeeder` |
+| 2 | `routes/modul/listing_donasi.php` | `ListingDonasiSeeder` |
+| 3 | `routes/modul/pencarian_permintaan.php` | `PencarianPermintaanSeeder` |
+| 4 | `routes/modul/pickup_logistik.php` | `PickupLogistikSeeder` |
+| 5 | `routes/modul/forum_sharing.php` | `ForumSharingSeeder` |
+| 6 | `routes/modul/edukasi_dampak.php` | `EdukasiDampakSeeder` |
+| 7 | `routes/modul/moderasi_kualitas.php` | `ModerasiKualitasSeeder` |
+
+Semua file di `routes/modul/` dimuat otomatis oleh `routes/web.php`, dan semua seeder di atas dipanggil otomatis oleh `DatabaseSeeder`. Jadi tidak perlu mengedit `routes/web.php` atau `DatabaseSeeder`. (File modul 5 datang dari branch Intan.)
+
 - Migration: awalan tanggal per modul, modul 1 = `2026_11_01_*`, modul 2 = `2026_11_02_*`, dst. (supaya urutan FK aman). `peran` dan `pengguna` = `2026_10_30_*`.
 
 ## Aturan keras
@@ -69,3 +83,27 @@ php artisan migrate:fresh --seed
 php artisan storage:link
 php artisan serve
 ```
+
+### Akun contoh (khusus pengembangan lokal)
+Dibuat oleh `AkunContohSeeder` saat `php artisan migrate:fresh --seed`, hanya jika `APP_ENV=local`. Jangan dipakai di server.
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin | `admin@foodloop.test` | `password` |
+| Mitra/Donatur | `mitra@foodloop.test` | `password` |
+| Penerima | `penerima@foodloop.test` | `password` |
+| Relawan | `relawan@foodloop.test` | `password` |
+
+### Catatan auth
+- Model login = `App\Models\Pengguna` (tabel `pengguna`, PK `id_pengguna`, sandi di kolom `kata_sandi` dan di-hash otomatis). Peran = `App\Models\Peran`.
+- `auth()->id()` mengembalikan `id_pengguna`. Cek peran: `auth()->user()->punyaPeran(Peran::ADMIN)`.
+- Akun berstatus Ditangguhkan otomatis dikeluarkan (middleware `PastikanAkunAktif`).
+- Timezone aplikasi dan koneksi MySQL = `Asia/Jakarta` (WIB).
+- Halaman masuk: `/masuk` (route `login`), keluar: `POST /keluar` (route `logout`), dashboard: `/dashboard` (route `dashboard`).
+- Halaman wajib login: `->middleware('auth')`. Batasi peran: `->middleware(['auth', 'peran:Admin'])`, `'peran:Mitra/Donatur'`, atau beberapa sekaligus `'peran:Penerima,Relawan'`.
+
+### Catatan layout
+- View modul: `@extends('layouts.app')` lalu `@section('content')`. Opsional: `@section('title', '...')`, `@push('scripts')`.
+- Pesan sukses/gagal: taruh `@include('partials.pesan')` di view, lalu dari controller `->with('sukses', '...')` atau `->with('galat', '...')`.
+- Kelas CSS siap pakai di `public/css/foodloop.css`: `fl-panel` (kotak putih), `fl-statistik`, `fl-kosong`, `btn-utama` (tombol utama).
+- Menu sidebar diatur di `app/Support/MenuSidebar.php` (milik Nug). Menu otomatis aktif begitu route dengan nama yang tercantum di sana terdaftar. Pakai nama route itu, atau kabari Nug kalau mau nama lain.
