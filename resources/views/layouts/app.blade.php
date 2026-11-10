@@ -7,27 +7,23 @@
         @section('content') ... @endsection
         @push('scripts') ... @endpush                (opsional, untuk JS halaman)
 
-    Pesan sukses/gagal: @include('partials.pesan') di dalam content,
-    lalu dari controller: ->with('sukses', '...') atau ->with('galat', '...').
+    Komponen siap pakai (kepala halaman, panel, statistik, status, kosong, pesan):
+    lihat CLAUDE.md bagian "Komponen tampilan" atau buka /komponen di lokal.
 --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'FoodLoop') - FoodLoop</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ asset('css/foodloop.css') }}" rel="stylesheet">
-    @stack('styles')
+    @include('layouts.partials.kepala')
 </head>
 <body>
+    <a href="#konten" class="fl-lewati">Lewati ke konten</a>
+
     @include('layouts.partials.sidebar')
 
     <div class="fl-utama">
         @include('layouts.partials.topbar')
 
-        <main class="fl-konten">
+        <main class="fl-konten" id="konten" tabindex="-1">
             @yield('content')
         </main>
     </div>
@@ -37,9 +33,17 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Buka/tutup sidebar di layar kecil.
-        document.getElementById('tombolMenu')?.addEventListener('click', function () {
-            document.getElementById('sidebar').classList.toggle('terbuka');
-        });
+        (function () {
+            const sidebar = document.getElementById('sidebar');
+            const tombol = document.getElementById('tombolMenu');
+            const atur = function (buka) {
+                sidebar.classList.toggle('terbuka', buka);
+                if (tombol) tombol.setAttribute('aria-expanded', buka);
+            };
+            if (tombol) tombol.addEventListener('click', function () { atur(!sidebar.classList.contains('terbuka')); });
+            document.getElementById('tiraiSidebar').addEventListener('click', function () { atur(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') atur(false); });
+        })();
     </script>
     @stack('scripts')
 </body>
