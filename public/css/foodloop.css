@@ -1,36 +1,233 @@
 /*
- * FoodLoop: satu-satunya tempat warna dan ukuran tampilan.
- * Mockup masih wireframe abu-abu. Warna brand dipasang nanti cukup dengan
- * mengganti variabel di bawah, jangan menulis warna langsung di view.
+ * FoodLoop: satu-satunya tempat gaya tampilan (milik Nug).
+ *
+ * Aturan pakai untuk semua modul:
+ * - JANGAN menulis warna, bayangan, atau ukuran huruf langsung di view.
+ *   Pakai kelas Bootstrap biasa (btn, card, table, badge, alert, form-control)
+ *   atau komponen fl-* di bawah. Semuanya sudah bertema FoodLoop.
+ * - Butuh gaya baru? Kabari Nug supaya ditambahkan di sini.
+ * - Daftar komponen dan contoh pakainya: CLAUDE.md dan halaman /komponen (lokal).
+ *
+ * Isi: 1 Token, 2 Dasar, 3 Kerangka, 4 Tombol, 5 Panel & kartu, 6 Statistik,
+ *      7 Tabel & daftar, 8 Badge status, 9 Form, 10 Pesan, 11 Kosong,
+ *      12 Modal & dropdown, 13 Halaman tamu, 14 Layar kecil, 15 Gerak
  */
+
+/* ============ 1. Token ============ */
 :root {
-    --fl-latar: #f3f3f3;
+    /* Warna merek, diambil dari logo */
+    --fl-hijau-tua: #2b7230;       /* tombol utama, menu aktif, tautan */
+    --fl-hijau-tua-tekan: #215a26;
+    --fl-hijau: #5ba03c;           /* daun: penanda, hiasan kecil */
+    --fl-oranye: #f07a14;          /* aksen: satu aksi penting, sorotan */
+    --fl-oranye-tekan: #d96a0a;
+
+    /* Netral hangat */
+    --fl-latar: #faf6ee;
     --fl-permukaan: #ffffff;
-    --fl-garis: #b9b9b9;
-    --fl-teks: #2f2f2f;
-    --fl-teks-redup: #6b6b6b;
-    --fl-aksen: #5f5f5f;        /* tombol utama */
-    --fl-aksen-teks: #ffffff;
-    --fl-menu-aktif: #a0a0a0;
+    --fl-permukaan-redup: #f4efe4;
+    --fl-garis: #e6dece;
+    --fl-garis-kuat: #cfc5ae;
+    --fl-teks: #1f2a1f;
+    --fl-teks-redup: #586456;
+    --fl-teks-terbalik: #ffffff;
+    --fl-teks-di-oranye: #3a1d00;
+
+    /* Warna makna: latar lembut + teks yang lolos kontras 4.5:1 */
+    --fl-positif-latar: #e6f2df;   --fl-positif-teks: #1f5a24;
+    --fl-tunggu-latar: #fff1cc;    --fl-tunggu-teks: #6f4a00;
+    --fl-proses-latar: #fdebd6;    --fl-proses-teks: #8f4400;
+    --fl-negatif-latar: #fbe4df;   --fl-negatif-teks: #9b2414;
+    --fl-netral-latar: #efeae0;    --fl-netral-teks: #4d5748;
+    --fl-merah: #c8321e;           /* tombol bahaya */
+    --fl-merah-tekan: #a82816;
+
+    /* Huruf */
+    --fl-huruf-judul: "Fredoka", "Nunito Sans", system-ui, sans-serif;
+    --fl-huruf-isi: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Bentuk */
+    --fl-sudut-kecil: 8px;
+    --fl-sudut: 10px;
+    --fl-sudut-besar: 16px;
+    --fl-bayangan: 0 1px 2px rgba(31, 42, 31, .05), 0 6px 16px -8px rgba(31, 42, 31, .12);
+    --fl-bayangan-angkat: 0 2px 4px rgba(31, 42, 31, .06), 0 18px 40px -16px rgba(31, 42, 31, .28);
+    --fl-fokus: 0 0 0 3px rgba(240, 122, 20, .45);
+
     --fl-lebar-sidebar: 240px;
     --fl-tinggi-topbar: 64px;
+
+    /* Bootstrap ikut tema */
+    --bs-body-font-family: var(--fl-huruf-isi);
+    --bs-body-font-size: .9375rem;
+    --bs-body-line-height: 1.55;
+    --bs-body-color: var(--fl-teks);
+    --bs-body-bg: var(--fl-latar);
+    --bs-secondary-color: var(--fl-teks-redup);
+    --bs-border-color: var(--fl-garis);
+    --bs-border-radius: var(--fl-sudut);
+    --bs-border-radius-sm: var(--fl-sudut-kecil);
+    --bs-border-radius-lg: var(--fl-sudut-besar);
+    --bs-link-color: var(--fl-hijau-tua);
+    --bs-link-color-rgb: 43, 114, 48;
+    --bs-link-hover-color: var(--fl-hijau-tua-tekan);
+    --bs-link-hover-color-rgb: 33, 90, 38;
+    --bs-emphasis-color: var(--fl-teks);
+    --bs-heading-color: var(--fl-teks);
 }
 
+/* ============ 2. Dasar ============ */
 body {
     background: var(--fl-latar);
     color: var(--fl-teks);
+    font-family: var(--fl-huruf-isi);
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--fl-hijau-tua);
+    accent-color: var(--fl-hijau-tua);
 }
 
-/* ---------- Kerangka dashboard ---------- */
+::selection {
+    background: #ffd9ae;
+    color: var(--fl-teks);
+}
+
+* {
+    scrollbar-color: var(--fl-garis-kuat) transparent;
+    scrollbar-width: thin;
+}
+
+h1, h2, h3, .h1, .h2, .h3 {
+    font-family: var(--fl-huruf-judul);
+    font-weight: 600;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+}
+
+h4, h5, h6, .h4, .h5, .h6 {
+    font-weight: 700;
+    letter-spacing: -.005em;
+}
+
+a {
+    text-underline-offset: .18em;
+}
+
+.text-muted,
+.text-secondary,
+.text-body-secondary {
+    color: var(--fl-teks-redup) !important;
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: var(--fl-fokus);
+    border-radius: var(--fl-sudut-kecil);
+}
+
+.fl-lewati {
+    position: fixed;
+    top: .75rem;
+    left: .75rem;
+    z-index: 2000;
+    padding: .5rem .9rem;
+    background: var(--fl-permukaan);
+    color: var(--fl-hijau-tua);
+    font-weight: 700;
+    border-radius: var(--fl-sudut);
+    box-shadow: var(--fl-bayangan-angkat);
+    transform: translateY(-200%);
+}
+
+.fl-lewati:focus {
+    transform: none;
+}
+
+/* ============ 3. Kerangka: sidebar, topbar, konten ============ */
 .fl-sidebar {
     position: fixed;
     inset: 0 auto 0 0;
     width: var(--fl-lebar-sidebar);
     background: var(--fl-permukaan);
-    border-right: 2px solid var(--fl-garis);
-    padding: 1rem;
+    border-right: 1px solid var(--fl-garis);
+    padding: 1.1rem .85rem 1.5rem;
     overflow-y: auto;
-    z-index: 1030;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+}
+
+.fl-merek {
+    display: block;
+    padding: .15rem .4rem;
+    border-radius: var(--fl-sudut);
+}
+
+.fl-merek img {
+    display: block;
+    width: 156px;
+    height: auto;
+}
+
+.fl-menu {
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0 0;
+    display: grid;
+    gap: 2px;
+}
+
+.fl-menu a,
+.fl-menu span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 40px;
+    padding: .45rem .75rem;
+    border-radius: var(--fl-sudut-kecil);
+    color: var(--fl-teks);
+    font-weight: 600;
+    font-size: .92rem;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.fl-menu a:hover {
+    background: var(--fl-permukaan-redup);
+}
+
+.fl-menu a.aktif {
+    background: var(--fl-hijau-tua);
+    color: var(--fl-teks-terbalik);
+}
+
+/* Menu yang modulnya belum tersedia: tetap terlihat, tapi tenang */
+.fl-menu span {
+    color: var(--fl-teks-redup);
+    font-weight: 500;
+    cursor: default;
+}
+
+.fl-segera {
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    padding: .1rem .45rem;
+    border-radius: 999px;
+    background: var(--fl-netral-latar);
+    color: var(--fl-netral-teks);
+    white-space: nowrap;
+}
+
+.fl-menu-pemisah {
+    height: 1px;
+    background: var(--fl-garis);
+    margin: .6rem .75rem;
+}
+
+.fl-tirai {
+    display: none;
 }
 
 .fl-utama {
@@ -40,9 +237,10 @@ body {
 
 .fl-topbar {
     height: var(--fl-tinggi-topbar);
-    background: var(--fl-permukaan);
-    border-bottom: 2px solid var(--fl-garis);
-    padding: 0 1.5rem;
+    background: rgba(250, 246, 238, .92);
+    backdrop-filter: saturate(1.4) blur(8px);
+    border-bottom: 1px solid var(--fl-garis);
+    padding: 0 1.75rem;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -51,192 +249,866 @@ body {
     z-index: 1020;
 }
 
-.fl-konten {
-    padding: 1.5rem;
-}
-
-.fl-merek {
-    display: flex;
-    align-items: center;
-    gap: .6rem;
-    font-weight: 700;
-    font-size: 1.05rem;
-    color: var(--fl-teks);
-    text-decoration: none;
-}
-
-.fl-logo {
-    width: 36px;
-    height: 36px;
-    border: 2px solid var(--fl-garis);
-    display: grid;
-    place-items: center;
-    font-size: .6rem;
-    font-weight: 400;
-    color: var(--fl-teks-redup);
-    background: var(--fl-permukaan);
-}
-
-/* ---------- Menu sidebar ---------- */
-.fl-menu {
-    list-style: none;
-    padding: 0;
-    margin: 1.5rem 0 0;
-    display: grid;
-    gap: .4rem;
-}
-
-.fl-menu a,
-.fl-menu span {
-    display: block;
-    padding: .5rem .75rem;
-    border: 1px solid var(--fl-garis);
-    color: var(--fl-teks);
-    text-decoration: none;
-    background: var(--fl-permukaan);
-}
-
-.fl-menu a:hover {
-    background: var(--fl-latar);
-}
-
-.fl-menu a.aktif {
-    background: var(--fl-menu-aktif);
-    border-color: var(--fl-menu-aktif);
-    color: var(--fl-aksen-teks);
-    font-weight: 600;
-}
-
-/* Menu yang modulnya belum tersedia */
-.fl-menu span {
-    color: var(--fl-teks-redup);
-    border-style: dashed;
-    cursor: not-allowed;
-}
-
-.fl-menu-pemisah {
-    border-top: 1px solid var(--fl-garis);
-    margin: .5rem 0;
-}
-
-/* ---------- Topbar ---------- */
 .fl-cari {
-    max-width: 400px;
+    max-width: 380px;
+    background: var(--fl-permukaan);
+}
+
+.fl-konten {
+    padding: 1.75rem;
+    max-width: 1320px;
 }
 
 .fl-avatar {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    background: var(--fl-menu-aktif);
-    display: inline-block;
+    background: var(--fl-positif-latar);
+    color: var(--fl-positif-teks);
+    display: inline-grid;
+    place-items: center;
+    font-family: var(--fl-huruf-judul);
+    font-weight: 600;
+    font-size: .85rem;
+    flex: none;
 }
 
 .fl-tombol-akun {
     display: flex;
     align-items: center;
-    gap: .6rem;
+    gap: .55rem;
+    padding: .3rem .7rem .3rem .35rem;
+    background: var(--fl-permukaan);
+    border: 1px solid var(--fl-garis);
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--fl-teks);
+}
+
+.fl-tombol-akun:hover,
+.fl-tombol-akun[aria-expanded="true"] {
+    border-color: var(--fl-garis-kuat);
+    background: var(--fl-permukaan);
+}
+
+/* Kepala halaman: judul di kiri, tombol aksi di kanan */
+.fl-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.fl-kepala h1 {
+    font-size: 1.75rem;
+    margin: 0;
+}
+
+.fl-kepala p {
+    margin: .25rem 0 0;
+    color: var(--fl-teks-redup);
+    max-width: 68ch;
+}
+
+.fl-kepala-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.fl-kembali {
+    display: inline-block;
+    margin-bottom: .4rem;
+    font-size: .875rem;
     font-weight: 600;
 }
 
-/* ---------- Komponen ---------- */
+/* ============ 4. Tombol ============ */
+.btn {
+    --bs-btn-font-weight: 700;
+    --bs-btn-font-size: .9rem;
+    --bs-btn-padding-x: 1rem;
+    --bs-btn-padding-y: .5rem;
+    --bs-btn-border-radius: var(--fl-sudut);
+    --bs-btn-focus-box-shadow: var(--fl-fokus);
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-sm {
+    --bs-btn-font-size: .8125rem;
+    --bs-btn-padding-x: .7rem;
+    --bs-btn-padding-y: .3rem;
+    --bs-btn-border-radius: var(--fl-sudut-kecil);
+}
+
+.btn-lg {
+    --bs-btn-font-size: 1rem;
+    --bs-btn-padding-y: .7rem;
+}
+
+/* Utama: satu per layar. btn-primary dan btn-dark ikut gaya yang sama. */
+.btn-utama,
+.btn-primary,
+.btn-dark,
+.btn-success {
+    --bs-btn-color: var(--fl-teks-terbalik);
+    --bs-btn-bg: var(--fl-hijau-tua);
+    --bs-btn-border-color: var(--fl-hijau-tua);
+    --bs-btn-hover-color: var(--fl-teks-terbalik);
+    --bs-btn-hover-bg: var(--fl-hijau-tua-tekan);
+    --bs-btn-hover-border-color: var(--fl-hijau-tua-tekan);
+    --bs-btn-active-color: var(--fl-teks-terbalik);
+    --bs-btn-active-bg: var(--fl-hijau-tua-tekan);
+    --bs-btn-active-border-color: var(--fl-hijau-tua-tekan);
+    --bs-btn-disabled-color: var(--fl-netral-teks);
+    --bs-btn-disabled-bg: var(--fl-netral-latar);
+    --bs-btn-disabled-border-color: var(--fl-garis);
+}
+
+/* Aksen oranye: untuk ajakan yang paling penting di sebuah halaman */
+.btn-aksen,
+.btn-warning {
+    --bs-btn-color: var(--fl-teks-di-oranye);
+    --bs-btn-bg: var(--fl-oranye);
+    --bs-btn-border-color: var(--fl-oranye);
+    --bs-btn-hover-color: var(--fl-teks-di-oranye);
+    --bs-btn-hover-bg: var(--fl-oranye-tekan);
+    --bs-btn-hover-border-color: var(--fl-oranye-tekan);
+    --bs-btn-active-color: var(--fl-teks-di-oranye);
+    --bs-btn-active-bg: var(--fl-oranye-tekan);
+    --bs-btn-active-border-color: var(--fl-oranye-tekan);
+}
+
+/* Sekunder: Batal, Ubah, Lihat semua */
+.btn-sekunder,
+.btn-secondary,
+.btn-light,
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-outline-primary,
+.btn-outline-success {
+    --bs-btn-color: var(--fl-teks);
+    --bs-btn-bg: var(--fl-permukaan);
+    --bs-btn-border-color: var(--fl-garis-kuat);
+    --bs-btn-hover-color: var(--fl-teks);
+    --bs-btn-hover-bg: var(--fl-permukaan-redup);
+    --bs-btn-hover-border-color: var(--fl-garis-kuat);
+    --bs-btn-active-color: var(--fl-teks);
+    --bs-btn-active-bg: var(--fl-garis);
+    --bs-btn-active-border-color: var(--fl-garis-kuat);
+    --bs-btn-disabled-color: var(--fl-teks-redup);
+    --bs-btn-disabled-bg: var(--fl-permukaan-redup);
+    --bs-btn-disabled-border-color: var(--fl-garis);
+}
+
+/* Bahaya: Hapus, Tolak, Tangguhkan */
+.btn-bahaya,
+.btn-danger {
+    --bs-btn-color: var(--fl-teks-terbalik);
+    --bs-btn-bg: var(--fl-merah);
+    --bs-btn-border-color: var(--fl-merah);
+    --bs-btn-hover-color: var(--fl-teks-terbalik);
+    --bs-btn-hover-bg: var(--fl-merah-tekan);
+    --bs-btn-hover-border-color: var(--fl-merah-tekan);
+    --bs-btn-active-color: var(--fl-teks-terbalik);
+    --bs-btn-active-bg: var(--fl-merah-tekan);
+    --bs-btn-active-border-color: var(--fl-merah-tekan);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--fl-negatif-teks);
+    --bs-btn-bg: var(--fl-permukaan);
+    --bs-btn-border-color: #e9b9b0;
+    --bs-btn-hover-color: var(--fl-negatif-teks);
+    --bs-btn-hover-bg: var(--fl-negatif-latar);
+    --bs-btn-hover-border-color: #e9b9b0;
+    --bs-btn-active-color: var(--fl-negatif-teks);
+    --bs-btn-active-bg: var(--fl-negatif-latar);
+    --bs-btn-active-border-color: #e9b9b0;
+}
+
+.btn.disabled,
+.btn:disabled {
+    opacity: 1;
+}
+
+/* Tombol sedang memproses (ditambahkan lewat JS saat form dikirim) */
+.btn.memproses {
+    pointer-events: none;
+    opacity: .8;
+}
+
+/* ============ 5. Panel & kartu ============ */
 .fl-panel,
 .card {
+    --bs-card-bg: var(--fl-permukaan);
+    --bs-card-border-color: var(--fl-garis);
+    --bs-card-border-radius: var(--fl-sudut-besar);
+    --bs-card-inner-border-radius: calc(var(--fl-sudut-besar) - 1px);
+    --bs-card-cap-bg: transparent;
+    --bs-card-spacer-x: 1.25rem;
+    --bs-card-spacer-y: 1.1rem;
     background: var(--fl-permukaan);
-    border: 2px solid var(--fl-garis);
-    border-radius: 0;
+    border: 1px solid var(--fl-garis);
+    border-radius: var(--fl-sudut-besar);
+    box-shadow: var(--fl-bayangan);
 }
 
 .fl-panel {
     padding: 1.25rem;
 }
 
+.card-title {
+    font-family: var(--fl-huruf-isi);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -.005em;
+}
+
+/* Judul panel dengan tombol aksi di kanan */
+.fl-panel-kepala {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-bottom: .9rem;
+    margin-bottom: .25rem;
+    border-bottom: 1px solid var(--fl-garis);
+}
+
+.fl-panel-kepala h2,
+.fl-panel-kepala h3 {
+    font-family: var(--fl-huruf-isi);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -.005em;
+    margin: 0;
+}
+
+/* ============ 6. Statistik ============ */
+/* Satu baris ringkasan: <div class="fl-statistik-baris"> berisi beberapa .fl-statistik */
+.fl-statistik-baris {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    background: var(--fl-permukaan);
+    border: 1px solid var(--fl-garis);
+    border-radius: var(--fl-sudut-besar);
+    box-shadow: var(--fl-bayangan);
+    overflow: hidden;
+}
+
+.fl-statistik {
+    padding: 1.1rem 1.25rem 1.15rem;
+    box-shadow: -1px 0 0 var(--fl-garis), 0 -1px 0 var(--fl-garis);
+}
+
 .fl-statistik .fl-label {
     color: var(--fl-teks-redup);
-    font-size: .875rem;
+    font-size: .8125rem;
+    font-weight: 600;
 }
 
 .fl-statistik .fl-angka {
-    font-size: 1.75rem;
-    font-weight: 700;
-    line-height: 1.2;
+    font-family: var(--fl-huruf-judul);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    margin-top: .15rem;
 }
 
-.fl-kosong {
+/* Angka yang datanya belum tersedia */
+.fl-statistik .fl-angka.belum {
+    color: var(--fl-garis-kuat);
+}
+
+.fl-statistik .fl-catatan {
     color: var(--fl-teks-redup);
-    text-align: center;
-    padding: 2rem 1rem;
+    font-size: .8125rem;
+    margin-top: .1rem;
+}
+
+/* ============ 7. Tabel & daftar ============ */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--fl-teks);
+    --bs-table-border-color: var(--fl-garis);
+    --bs-table-striped-bg: rgba(244, 239, 228, .55);
+    --bs-table-hover-bg: var(--fl-permukaan-redup);
+    margin-bottom: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.table > :not(caption) > * > * {
+    padding: .75rem .9rem;
+    vertical-align: middle;
+}
+
+.table > thead > tr > th {
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--fl-teks-redup);
+    background: var(--fl-permukaan-redup);
+    border-bottom-color: var(--fl-garis);
+    white-space: nowrap;
+}
+
+.table > tbody > tr:last-child > * {
+    border-bottom: 0;
+}
+
+/* Bungkus tabel supaya bersudut dan bisa digeser di layar kecil */
+.fl-tabel {
+    background: var(--fl-permukaan);
+    border: 1px solid var(--fl-garis);
+    border-radius: var(--fl-sudut-besar);
+    box-shadow: var(--fl-bayangan);
+    overflow-x: auto;
+}
+
+/* Daftar baris: gambar kecil, judul + keterangan, aksi di kanan */
+.fl-daftar {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.fl-daftar > li {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: .85rem 0;
+    border-bottom: 1px solid var(--fl-garis);
+}
+
+.fl-daftar > li:last-child {
+    border-bottom: 0;
+    padding-bottom: .25rem;
+}
+
+.fl-daftar-gambar {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: var(--fl-sudut);
+    background: var(--fl-permukaan-redup);
+    object-fit: cover;
+}
+
+.fl-daftar-isi {
+    min-width: 0;
+    flex: 1;
+}
+
+.fl-daftar-judul {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.fl-daftar-ket {
+    color: var(--fl-teks-redup);
+    font-size: .8125rem;
+}
+
+.fl-daftar-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .4rem;
+    flex: none;
+}
+
+.pagination {
+    --bs-pagination-color: var(--fl-teks);
+    --bs-pagination-border-color: var(--fl-garis);
+    --bs-pagination-hover-color: var(--fl-teks);
+    --bs-pagination-hover-bg: var(--fl-permukaan-redup);
+    --bs-pagination-focus-box-shadow: var(--fl-fokus);
+    --bs-pagination-active-bg: var(--fl-hijau-tua);
+    --bs-pagination-active-border-color: var(--fl-hijau-tua);
+    --bs-pagination-disabled-color: var(--fl-teks-redup);
+}
+
+/* ============ 8. Badge status ============ */
+.badge {
+    --bs-badge-font-size: .75rem;
+    --bs-badge-font-weight: 700;
+    --bs-badge-padding-x: .6rem;
+    --bs-badge-padding-y: .32rem;
+    --bs-badge-border-radius: 999px;
+    letter-spacing: .005em;
+}
+
+.fl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .22rem .6rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    background: var(--fl-netral-latar);
+    color: var(--fl-netral-teks);
+}
+
+.fl-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.fl-status.positif,
+.badge.text-bg-success,
+.badge.bg-success { background: var(--fl-positif-latar) !important; color: var(--fl-positif-teks) !important; }
+
+.fl-status.tunggu,
+.badge.text-bg-warning,
+.badge.bg-warning { background: var(--fl-tunggu-latar) !important; color: var(--fl-tunggu-teks) !important; }
+
+.fl-status.proses,
+.badge.text-bg-info,
+.badge.bg-info { background: var(--fl-proses-latar) !important; color: var(--fl-proses-teks) !important; }
+
+.fl-status.negatif,
+.badge.text-bg-danger,
+.badge.bg-danger { background: var(--fl-negatif-latar) !important; color: var(--fl-negatif-teks) !important; }
+
+.fl-status.netral,
+.badge.text-bg-secondary,
+.badge.text-bg-light,
+.badge.bg-secondary,
+.badge.bg-light { background: var(--fl-netral-latar) !important; color: var(--fl-netral-teks) !important; }
+
+.badge.text-bg-primary,
+.badge.text-bg-dark,
+.badge.bg-primary,
+.badge.bg-dark { background: var(--fl-hijau-tua) !important; color: var(--fl-teks-terbalik) !important; }
+
+/* ============ 9. Form ============ */
+.form-label {
+    font-weight: 700;
+    font-size: .875rem;
+    margin-bottom: .35rem;
 }
 
 .form-control,
-.form-select,
-.btn,
-.modal-content,
-.dropdown-menu,
-.alert,
-.badge {
-    border-radius: 0;
+.form-select {
+    border-color: var(--fl-garis-kuat);
+    border-radius: var(--fl-sudut);
+    padding: .55rem .8rem;
+    color: var(--fl-teks);
+    background-color: var(--fl-permukaan);
 }
 
-.form-label {
+.form-control::placeholder {
+    color: #6b7668;
+    opacity: 1;
+}
+
+.form-control:hover:not(:disabled):not(:focus),
+.form-select:hover:not(:disabled):not(:focus) {
+    border-color: #b3a88f;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--fl-oranye);
+    box-shadow: var(--fl-fokus);
+}
+
+.form-control:disabled,
+.form-select:disabled,
+.form-control[readonly] {
+    background-color: var(--fl-permukaan-redup);
+    border-color: var(--fl-garis);
+    color: var(--fl-teks-redup);
+}
+
+.form-text {
+    color: var(--fl-teks-redup);
+    font-size: .8125rem;
+}
+
+.form-check-input {
+    border-color: var(--fl-garis-kuat);
+}
+
+.form-check-input:checked {
+    background-color: var(--fl-hijau-tua);
+    border-color: var(--fl-hijau-tua);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--fl-merah);
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+    border-color: var(--fl-merah);
+    box-shadow: 0 0 0 3px rgba(200, 50, 30, .25);
+}
+
+.invalid-feedback {
+    color: var(--fl-negatif-teks);
     font-weight: 600;
-    font-size: .9rem;
+    font-size: .8125rem;
 }
 
-.btn-utama {
-    background: var(--fl-aksen);
-    border-color: var(--fl-aksen);
-    color: var(--fl-aksen-teks);
+.input-group > .btn {
+    border-color: var(--fl-garis-kuat);
+}
+
+/* Bagian form dengan judul, mis. "Data usaha", "Akun" */
+.fl-form-bagian {
+    font-family: var(--fl-huruf-isi);
+    font-size: 1rem;
+    font-weight: 700;
+    padding-bottom: .6rem;
+    margin: 1.75rem 0 1rem;
+    border-bottom: 1px solid var(--fl-garis);
+}
+
+.fl-form-bagian:first-child {
+    margin-top: 0;
+}
+
+/* Deretan tombol di akhir form: Batal lalu Simpan, rata kanan */
+.fl-form-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .6rem;
+    margin-top: 1.5rem;
+}
+
+/* ============ 10. Pesan ============ */
+.alert {
+    --bs-alert-border-radius: var(--fl-sudut);
+    --bs-alert-padding-x: 1rem;
+    --bs-alert-padding-y: .75rem;
+    border: 1px solid transparent;
     font-weight: 600;
 }
 
-.btn-utama:hover,
-.btn-utama:focus {
-    background: var(--fl-teks);
-    border-color: var(--fl-teks);
-    color: var(--fl-aksen-teks);
+.alert-success { --bs-alert-bg: var(--fl-positif-latar); --bs-alert-color: var(--fl-positif-teks); --bs-alert-border-color: #cfe3c4; }
+.alert-warning { --bs-alert-bg: var(--fl-tunggu-latar); --bs-alert-color: var(--fl-tunggu-teks); --bs-alert-border-color: #f3dc9c; }
+.alert-info { --bs-alert-bg: var(--fl-proses-latar); --bs-alert-color: var(--fl-proses-teks); --bs-alert-border-color: #f5d3ad; }
+.alert-danger { --bs-alert-bg: var(--fl-negatif-latar); --bs-alert-color: var(--fl-negatif-teks); --bs-alert-border-color: #efc4bb; }
+.alert-secondary,
+.alert-light { --bs-alert-bg: var(--fl-netral-latar); --bs-alert-color: var(--fl-netral-teks); --bs-alert-border-color: var(--fl-garis); }
+
+/* ============ 11. Tampilan kosong ============ */
+.fl-kosong {
+    text-align: center;
+    padding: 2.25rem 1rem 2rem;
+    color: var(--fl-teks-redup);
 }
 
-/* ---------- Halaman tamu (masuk, daftar) ---------- */
+.fl-kosong-judul {
+    color: var(--fl-teks);
+    font-weight: 700;
+    margin-bottom: .2rem;
+}
+
+.fl-kosong p {
+    max-width: 44ch;
+    margin: 0 auto;
+    font-size: .875rem;
+}
+
+.fl-kosong-aksi {
+    margin-top: 1rem;
+}
+
+/* ============ 12. Modal & dropdown ============ */
+.modal-content {
+    border: 0;
+    border-radius: var(--fl-sudut-besar);
+    box-shadow: var(--fl-bayangan-angkat);
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: #1f2a1f;
+    --bs-backdrop-opacity: .45;
+}
+
+.modal-title {
+    font-family: var(--fl-huruf-judul);
+    font-weight: 600;
+}
+
+.dropdown-menu {
+    --bs-dropdown-border-color: var(--fl-garis);
+    --bs-dropdown-border-radius: var(--fl-sudut-besar);
+    --bs-dropdown-link-color: var(--fl-teks);
+    --bs-dropdown-link-hover-bg: var(--fl-permukaan-redup);
+    --bs-dropdown-link-active-bg: var(--fl-hijau-tua);
+    --bs-dropdown-link-disabled-color: var(--fl-teks-redup);
+    --bs-dropdown-divider-bg: var(--fl-garis);
+    --bs-dropdown-item-border-radius: var(--fl-sudut-kecil);
+    box-shadow: var(--fl-bayangan-angkat);
+}
+
+.dropdown-item {
+    border-radius: var(--fl-sudut-kecil);
+    font-weight: 600;
+}
+
+/* ============ 13. Halaman tamu (masuk, daftar) ============ */
 .fl-masuk {
     min-height: 100vh;
 }
 
 .fl-masuk-kiri {
-    background: #e0e0e0;
-    padding: 3.5rem 4rem;
+    background: var(--fl-positif-latar);
+    padding: 3rem clamp(1.5rem, 5vw, 4.5rem);
     display: flex;
     flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.fl-masuk-logo {
+    width: 190px;
+    height: auto;
+}
+
+.fl-masuk-pesan {
+    margin: auto 0;
+    padding: 3rem 0;
+    max-width: 30rem;
+    position: relative;
+}
+
+.fl-masuk-pesan h1 {
+    font-size: clamp(2rem, 3.4vw, 2.9rem);
+    line-height: 1.08;
+    color: #17401b;
+}
+
+.fl-masuk-pesan p {
+    color: #2c4a2e;
+    font-size: 1.05rem;
+    margin-top: 1rem;
+    max-width: 44ch;
+}
+
+.fl-masuk-alur {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+    display: grid;
+    gap: .7rem;
+    color: #2c4a2e;
+    font-weight: 600;
+}
+
+.fl-masuk-alur li {
+    display: flex;
+    gap: .7rem;
+    align-items: baseline;
+}
+
+.fl-masuk-alur li::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--fl-oranye);
+    flex: none;
+    transform: translateY(-1px);
+}
+
+.fl-masuk-kaki {
+    color: #2c4a2e;
+    font-size: .875rem;
+    position: relative;
+}
+
+/* Ikon logo besar sebagai latar panel kiri */
+.fl-masuk-hias {
+    position: absolute;
+    right: -70px;
+    bottom: -60px;
+    width: 340px;
+    opacity: .16;
+    pointer-events: none;
 }
 
 .fl-masuk-kanan {
     display: grid;
     place-items: center;
-    padding: 2rem 1rem;
+    padding: 2.5rem 1.25rem;
+    background: var(--fl-latar);
 }
 
 .fl-kartu-masuk {
     width: 100%;
     max-width: 420px;
     padding: 2.25rem;
+    box-shadow: var(--fl-bayangan-angkat);
 }
 
-/* ---------- Layar kecil ---------- */
+.fl-kartu-masuk h2 {
+    font-size: 1.75rem;
+    margin-bottom: .25rem;
+}
+
+/* Kartu form di tengah, untuk halaman daftar */
+.fl-tamu-kepala {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .9rem 1.75rem;
+    background: var(--fl-permukaan);
+    border-bottom: 1px solid var(--fl-garis);
+}
+
+.fl-tamu-kepala img {
+    width: 140px;
+    height: auto;
+    display: block;
+}
+
+.fl-kartu-form {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* ============ 14. Layar kecil ============ */
 @media (max-width: 991.98px) {
     .fl-sidebar {
         transform: translateX(-100%);
-        transition: transform .2s ease;
+        transition: transform .28s cubic-bezier(.16, 1, .3, 1);
+        box-shadow: none;
     }
 
     .fl-sidebar.terbuka {
         transform: none;
+        box-shadow: var(--fl-bayangan-angkat);
+    }
+
+    .fl-tirai {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1035;
+        background: rgba(31, 42, 31, .45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s ease;
+        border: 0;
+    }
+
+    .fl-sidebar.terbuka + .fl-tirai {
+        opacity: 1;
+        pointer-events: auto;
     }
 
     .fl-utama {
         margin-left: 0;
     }
 
+    .fl-topbar {
+        padding: 0 1rem;
+    }
+
+    /* Sasaran sentuh yang cukup besar di ponsel */
+    .fl-topbar .btn,
+    .fl-tombol-akun {
+        min-height: 44px;
+    }
+
+    .fl-konten {
+        padding: 1.25rem 1rem;
+    }
+
+    .fl-cari {
+        display: none;
+    }
+
     .fl-masuk-kiri {
-        padding: 2rem 1.5rem;
+        padding: 1.75rem 1.5rem;
+    }
+
+    .fl-masuk-pesan {
+        padding: 1.75rem 0 .5rem;
+    }
+
+    /* Di layar kecil form masuk harus cepat terlihat: sisakan logo dan judul saja. */
+    .fl-masuk-pesan p,
+    .fl-masuk-alur,
+    .fl-masuk-kaki,
+    .fl-masuk-hias {
+        display: none;
+    }
+
+    .fl-kartu-masuk,
+    .fl-kartu-form {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .fl-tombol-akun .fl-nama {
+        display: none;
+    }
+
+    .fl-tombol-akun {
+        padding: .3rem;
+    }
+
+    .fl-daftar > li {
+        flex-wrap: wrap;
+    }
+
+    .fl-daftar-aksi {
+        width: 100%;
+        justify-content: flex-start;
+        padding-left: calc(44px + .9rem);
+    }
+
+    .fl-form-aksi .btn {
+        flex: 1;
+    }
+}
+
+/* ============ 15. Gerak ============ */
+/* Satu momen saja: halaman masuk muncul bertahap. Isi sudah terlihat tanpa animasi. */
+@media (prefers-reduced-motion: no-preference) {
+    .fl-muncul {
+        animation: fl-muncul .7s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .fl-muncul.kedua {
+        animation-delay: .09s;
+    }
+
+    @keyframes fl-muncul {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+            filter: blur(4px);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
     }
 }
