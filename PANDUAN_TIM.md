@@ -76,9 +76,9 @@ Kalau butuh perubahan di file orang lain, chat orangnya, jangan edit sendiri.
 
 ## 5. Biar tampilannya mirip Figma
 - Buka frame Figma halamanmu (daftar di `docs/mockup/mockup_README.md`).
-- Figma kita masih wireframe abu-abu, jadi tiru **susunan dan isinya**: sidebar kiri, topbar, kartu putih, form label di atas.
+- Figma kita masih wireframe abu-abu, jadi dari Figma cukup tiru **susunan dan isinya**: sidebar kiri, topbar, kartu putih, form label di atas.
 - Pakai Bootstrap 5 standar. Pakai layout bersama dari Nug (`layouts/app.blade.php`), jangan bikin layout sendiri.
-- Jangan nambah warna/dekorasi sendiri. Warna brand dipasang belakangan di satu file CSS.
+- Warna, huruf, dan bentuk sudah jadi di `public/css/foodloop.css` (hijau dan oranye dari logo). Jangan nulis warna atau `<style>` sendiri di view: pakai kelas Bootstrap biasa dan komponen bersama (`<x-kepala-halaman>`, `<x-panel>`, `<x-statistik>`, `<x-status>`, `<x-kosong>`). Daftar lengkapnya di `CLAUDE.md` bagian "Komponen tampilan", contoh hidupnya di halaman `/komponen` setelah login. Butuh komponen baru? Chat Nug.
 - Export frame Figma-mu jadi PNG ke `docs/mockup/<modul>/` biar Claude Code bisa lihat.
 
 ## 6. Pakai Claude buat ngoding (Claude biasa atau Claude Code)
