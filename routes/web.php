@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -7,8 +9,17 @@ use Illuminate\Support\Facades\Route;
 | Route tiap modul ditulis di routes/modul/<nama_modul>.php dan dimuat otomatis di bawah.
 */
 
-Route::get('/', function () {
-    return view('welcome');
+Route::redirect('/', '/dashboard');
+
+// Fondasi: masuk dan keluar (FOOD-32).
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [LoginController::class, 'form'])->name('login');
+    Route::post('/masuk', [LoginController::class, 'masuk'])->name('login.proses');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/keluar', [LoginController::class, 'keluar'])->name('logout');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 });
 
 // Muat semua file route modul (urut abjad nama file).
