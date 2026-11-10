@@ -99,3 +99,11 @@ Dibuat oleh `AkunContohSeeder` saat `php artisan migrate:fresh --seed`, hanya ji
 - `auth()->id()` mengembalikan `id_pengguna`. Cek peran: `auth()->user()->punyaPeran(Peran::ADMIN)`.
 - Akun berstatus Ditangguhkan otomatis dikeluarkan (middleware `PastikanAkunAktif`).
 - Timezone aplikasi dan koneksi MySQL = `Asia/Jakarta` (WIB).
+- Halaman masuk: `/masuk` (route `login`), keluar: `POST /keluar` (route `logout`), dashboard: `/dashboard` (route `dashboard`).
+- Halaman wajib login: `->middleware('auth')`. Batasi peran: `->middleware(['auth', 'peran:Admin'])`, `'peran:Mitra/Donatur'`, atau beberapa sekaligus `'peran:Penerima,Relawan'`.
+
+### Catatan layout
+- View modul: `@extends('layouts.app')` lalu `@section('content')`. Opsional: `@section('title', '...')`, `@push('scripts')`.
+- Pesan sukses/gagal: taruh `@include('partials.pesan')` di view, lalu dari controller `->with('sukses', '...')` atau `->with('galat', '...')`.
+- Kelas CSS siap pakai di `public/css/foodloop.css`: `fl-panel` (kotak putih), `fl-statistik`, `fl-kosong`, `btn-utama` (tombol utama).
+- Menu sidebar diatur di `app/Support/MenuSidebar.php` (milik Nug). Menu otomatis aktif begitu route dengan nama yang tercantum di sana terdaftar. Pakai nama route itu, atau kabari Nug kalau mau nama lain.

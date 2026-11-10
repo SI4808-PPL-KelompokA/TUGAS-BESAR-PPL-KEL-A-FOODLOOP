@@ -22,7 +22,7 @@ class PastikanAkunAktif
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect('/')->withErrors([
+            return redirect()->route('login')->withErrors([
                 'email' => 'Akun kamu ditangguhkan. Hubungi Admin FoodLoop.',
             ]);
         }
