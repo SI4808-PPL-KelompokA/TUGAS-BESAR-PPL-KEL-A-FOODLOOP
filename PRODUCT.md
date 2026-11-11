@@ -46,7 +46,8 @@ Penyaluran yang tercatat dari ujung ke ujung: mitra terverifikasi, stok porsi be
 - Nama: FoodLoop.
 - Logo: `public/img/logo.png` dan `public/img/ikon.png` dipakai apa adanya (panah melingkar hijau dan oranye, kotak donasi berisi roti, sayur, dan apel).
 - Hanya logo yang mengikat. Palet antarmuka bebas ditentukan arah desain (dikonfirmasi pemilik produk).
-- Harus terasa premium, bukan seperti template atau buatan AI. Yang dinilai murahan oleh pemilik produk: huruf membulat dan warna pucat, serba kartu bersudut bulat dengan bayangan lembut, ketiadaan gambar makanan, dan detail yang kasar.
+- Harus terasa premium, bukan seperti template atau buatan AI. Yang dinilai murahan oleh pemilik produk pada versi pertama: huruf membulat, warna pucat, kartu generik tanpa karakter, ketiadaan gambar makanan, dan detail yang kasar.
+- Juga tidak boleh keras dan dingin: versi abu dengan garis hitam tebal dan sudut siku ditolak pemilik produk (11 Nov 2026). Yang disetujui: latar krem hangat, hijau gelap sebagai warna utama, garis tipis lembut, sudut agak membulat, kesan ramah, nyaman, dan hangat. Rinciannya di DESIGN.md.
 
 ## Evidence on Hand
 
