@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AkunMitra\VerifikasiMitraController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -7,3 +8,12 @@ use Illuminate\Support\Facades\Route;
 | Tulis semua route modul ini di sini. File ini dimuat otomatis oleh routes/web.php,
 | jadi jangan menambah route di routes/web.php.
 */
+
+// Fondasi (FOOD-33): verifikasi mitra oleh Admin.
+Route::middleware(['auth', 'peran:Admin'])
+    ->prefix('verifikasi-mitra')
+    ->name('verifikasi-mitra.')
+    ->group(function () {
+        Route::get('/', [VerifikasiMitraController::class, 'index'])->name('index');
+        Route::get('/{pengajuan}', [VerifikasiMitraController::class, 'show'])->whereNumber('pengajuan')->name('show');
+    });
