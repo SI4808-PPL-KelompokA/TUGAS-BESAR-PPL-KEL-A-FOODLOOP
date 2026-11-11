@@ -92,7 +92,7 @@ body {
     background: var(--fl-latar);
     color: var(--fl-teks);
     font-family: var(--fl-huruf-isi);
-    font-weight: 450;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     caret-color: var(--fl-hijau);
