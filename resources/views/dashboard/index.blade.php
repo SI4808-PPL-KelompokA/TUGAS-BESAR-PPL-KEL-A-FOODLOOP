@@ -3,35 +3,48 @@
 @section('title', $judul)
 
 @section('content')
-    <h1 class="h3 fw-bold mb-4">{{ $judul }}</h1>
+    <x-kepala-halaman :judul="$judul" :keterangan="'Halo, '.auth()->user()->nama.'. Ini ringkasan hari ini.'" />
 
     @include('partials.pesan')
 
     @if ($peran === \App\Models\Peran::MITRA)
-        <div class="fl-panel d-flex align-items-center gap-3 mb-4">
-            <span class="fw-semibold">Status verifikasi akun</span>
-            <span class="badge text-bg-light border">{{ $statusMitra ?? 'Belum ada data usaha' }}</span>
-        </div>
+        {{-- Langkah terpenting Mitra: data usaha harus lengkap dan terverifikasi sebelum bisa membuat listing. --}}
+        <x-panel class="fl-langkah mb-4">
+            <div class="fl-langkah-isi">
+                <span class="fl-cap">Status verifikasi akun</span>
+                @if ($statusMitra)
+                    <x-status :nilai="$statusMitra" />
+                @else
+                    <span class="fw-bold">Data usaha belum diisi</span>
+                @endif
+            </div>
+            @unless ($statusMitra === 'Terverifikasi')
+                <p class="fl-langkah-teks">
+                    @if ($statusMitra === 'Menunggu verifikasi')
+                        Data usahamu sedang ditinjau Admin. Kamu bisa membuat listing setelah terverifikasi.
+                    @else
+                        Lengkapi data usaha, lalu Admin akan memverifikasinya. Setelah itu kamu bisa membuat listing.
+                    @endif
+                </p>
+            @endunless
+            @if (! $statusMitra && Route::has('profil-mitra.edit'))
+                <a href="{{ route('profil-mitra.edit') }}" class="btn btn-utama btn-sm">Lengkapi data usaha</a>
+            @endif
+        </x-panel>
     @endif
 
-    <div class="row g-4 mb-4">
-        @foreach ($statistik as $label => $angka)
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="fl-panel fl-statistik h-100">
-                    <div class="fl-label">{{ $label }}</div>
-                    <div class="fl-angka">{{ $angka ?? '-' }}</div>
-                </div>
-            </div>
+    <div class="fl-statistik-baris mb-4">
+        @foreach ($statistik as [$label, $angka, $ikon])
+            <x-statistik :label="$label" :angka="$angka" :ikon="$ikon" />
         @endforeach
     </div>
 
     <div class="row g-4">
-        @foreach ($panel as $judulPanel)
+        @foreach ($panel as [$judulPanel, $ikonPanel, $kosong])
             <div class="col-12 col-xl-6">
-                <div class="fl-panel h-100">
-                    <h2 class="h6 fw-bold pb-3 mb-0 border-bottom">{{ $judulPanel }}</h2>
-                    <div class="fl-kosong">Belum ada data.</div>
-                </div>
+                <x-panel :judul="$judulPanel" class="h-100">
+                    <x-kosong :judul="$kosong['judul']" :ikon="$ikonPanel">{{ $kosong['teks'] }}</x-kosong>
+                </x-panel>
             </div>
         @endforeach
     </div>

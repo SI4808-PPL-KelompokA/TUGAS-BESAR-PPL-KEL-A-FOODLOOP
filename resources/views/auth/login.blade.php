@@ -2,84 +2,107 @@
 
 @section('title', 'Masuk')
 
+@php
+    $hariSingkat = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][now()->dayOfWeek];
+    $bulanSingkat = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][now()->month - 1];
+@endphp
+
 @section('content')
-    <div class="row g-0 fl-masuk">
-        <div class="col-lg-6 fl-masuk-kiri">
-            <div class="fl-merek">
-                <span class="fl-logo">Logo</span>
-                FoodLoop
+    <div class="fl-masuk">
+        <section class="fl-masuk-rak" aria-label="Tentang FoodLoop">
+            <img src="{{ asset('img/logo.png') }}" alt="FoodLoop" class="fl-masuk-logo" width="168" height="56">
+
+            <div class="fl-masuk-pesan">
+                <div class="fl-masuk-teks">
+                    <h1><span>Makanan</span> <span>berlebih,</span> <span>sampai ke yang</span> <span>membutuhkan.</span></h1>
+                    <p>Setiap makanan di FoodLoop punya tenggat, sisa porsi, dan kode serah terima yang tercatat.</p>
+                </div>
+
+                {{-- Label contoh: gambaran sebuah listing. Datanya contoh, bukan dari database. --}}
+                <figure class="fl-label-contoh fl-cetak">
+                    <div class="fl-label-kertas">
+                        <div class="fl-label-pita"><span>FoodLoop</span><span>Listing</span></div>
+                        <div class="fl-label-isi">
+                            <div class="fl-label-nama">Roti &amp; pastry</div>
+                            <div class="fl-label-mitra">Toko roti, titik Warung Utama</div>
+                            <div class="fl-label-waktu">
+                                <span class="fl-cap">Layak sampai</span>
+                                <strong>19.00</strong>
+                                <span class="fl-cap">{{ $hariSingkat }} {{ now()->format('d') }} {{ $bulanSingkat }} {{ now()->format('Y') }}</span>
+                            </div>
+                        </div>
+                        <div class="fl-label-rinci">
+                            <div><span class="fl-cap">Sisa porsi</span><b>24</b></div>
+                            <div><span class="fl-cap">Ambil di</span><b>Coblong</b></div>
+                        </div>
+                        <div class="fl-label-kode">
+                            <span class="fl-pindai" aria-hidden="true"></span>
+                            <span class="fl-data">FL-7K2Q</span>
+                        </div>
+                    </div>
+                    <span class="fl-stiker">Gratis</span>
+                    <figcaption>Contoh label listing</figcaption>
+                </figure>
             </div>
 
-            <div class="my-auto py-5">
-                <h1 class="h2 fw-bold">Makanan berlebih, sampai ke yang membutuhkan.</h1>
-                <p class="text-muted mt-3">
-                    FoodLoop menghubungkan pemilik makanan berlebih yang masih layak dengan penerima di sekitarnya.
-                </p>
-                <ul class="text-muted mt-3 ps-3">
-                    <li>Mitra membagikan surplus makanan sebelum kedaluwarsa.</li>
-                    <li>Penerima mencari dan mengajukan permintaan.</li>
-                    <li>Relawan membantu mengantar bila diperlukan.</li>
-                </ul>
-            </div>
+            <div class="fl-masuk-kaki">Mendukung SDG 12: konsumsi dan produksi yang bertanggung jawab</div>
+        </section>
 
-            <div class="small text-muted">Mendukung SDG 12: konsumsi dan produksi yang bertanggung jawab.</div>
-        </div>
-
-        <div class="col-lg-6 fl-masuk-kanan">
-            <div class="fl-panel fl-kartu-masuk">
-                <h2 class="h3 fw-bold">Masuk</h2>
-                <p class="text-muted">Masuk dengan akun FoodLoop kamu.</p>
+        <main class="fl-masuk-form">
+            <div class="fl-masuk-kotak">
+                <h2>Masuk</h2>
+                <p>Pakai akun FoodLoop kamu.</p>
 
                 @include('partials.pesan')
 
-                <form method="POST" action="{{ route('login.proses') }}" novalidate>
+                <form method="POST" action="{{ route('login.proses') }}" id="formMasuk" novalidate>
                     @csrf
 
                     <div class="mb-3">
                         <label for="email" class="form-label">Email</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}"
                             class="form-control @error('email') is-invalid @enderror"
-                            placeholder="Input email" autocomplete="email" autofocus required>
+                            autocomplete="email" inputmode="email" autofocus required
+                            @error('email') aria-describedby="galatEmail" aria-invalid="true" @enderror>
                         @error('email')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                            <div class="invalid-feedback" id="galatEmail">{{ $message }}</div>
                         @enderror
                     </div>
 
                     <div class="mb-3">
                         <label for="kata_sandi" class="form-label">Kata sandi</label>
-                        <div class="input-group has-validation">
-                            <input type="password" id="kata_sandi" name="kata_sandi"
-                                class="form-control @error('kata_sandi') is-invalid @enderror"
-                                placeholder="Input kata sandi" autocomplete="current-password" required>
-                            <button type="button" class="btn btn-outline-secondary" id="lihatSandi"
-                                aria-label="Tampilkan kata sandi" aria-pressed="false">Lihat</button>
-                            @error('kata_sandi')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                        <div class="fl-gabung @error('kata_sandi') is-invalid @enderror">
+                            <input type="password" id="kata_sandi" name="kata_sandi" class="form-control"
+                                autocomplete="current-password" required
+                                @error('kata_sandi') aria-describedby="galatSandi" aria-invalid="true" @enderror>
+                            <button type="button" id="lihatSandi" aria-controls="kata_sandi" aria-pressed="false">Lihat</button>
                         </div>
+                        @error('kata_sandi')
+                            <div class="invalid-feedback" id="galatSandi">{{ $message }}</div>
+                        @enderror
                     </div>
 
-                    <div class="form-check mb-3">
+                    <div class="form-check mb-4">
                         <input type="checkbox" class="form-check-input" id="ingat_saya" name="ingat_saya" value="1"
                             @checked(old('ingat_saya'))>
-                        <label class="form-check-label" for="ingat_saya">Ingat saya</label>
+                        <label class="form-check-label" for="ingat_saya">Ingat saya di perangkat ini</label>
                     </div>
 
-                    <button type="submit" class="btn btn-utama w-100 py-2">Masuk</button>
+                    <button type="submit" class="btn btn-utama btn-lg w-100" id="tombolMasuk">Masuk</button>
                 </form>
 
-                <div class="text-center small mt-4">
-                    @if (Route::has('register'))
-                        <div>Belum punya akun? <a href="{{ route('register') }}" class="link-dark">Daftar</a></div>
-                    @endif
-                    @if (Route::has('register.mitra'))
-                        <div class="mt-1">Punya usaha / acara?
-                            <a href="{{ route('register.mitra') }}" class="link-dark">Daftar sebagai mitra</a>
-                        </div>
-                    @endif
-                </div>
+                @if (Route::has('register') || Route::has('register.mitra'))
+                    <div class="fl-masuk-lain">
+                        @if (Route::has('register'))
+                            <div>Belum punya akun? <a href="{{ route('register') }}">Daftar</a></div>
+                        @endif
+                        @if (Route::has('register.mitra'))
+                            <div>Punya usaha atau acara? <a href="{{ route('register.mitra') }}">Daftar sebagai mitra</a></div>
+                        @endif
+                    </div>
+                @endif
             </div>
-        </div>
+        </main>
     </div>
 @endsection
 
@@ -89,8 +112,15 @@
             const kolom = document.getElementById('kata_sandi');
             const tampil = kolom.type === 'password';
             kolom.type = tampil ? 'text' : 'password';
-            this.textContent = tampil ? 'Sembunyikan' : 'Lihat';
+            this.textContent = tampil ? 'Tutup' : 'Lihat';
             this.setAttribute('aria-pressed', tampil);
+        });
+
+        // Cegah kirim ganda dan beri tahu bahwa sedang diproses.
+        document.getElementById('formMasuk').addEventListener('submit', function () {
+            const tombol = document.getElementById('tombolMasuk');
+            tombol.classList.add('memproses');
+            tombol.textContent = 'Memproses';
         });
     </script>
 @endpush
