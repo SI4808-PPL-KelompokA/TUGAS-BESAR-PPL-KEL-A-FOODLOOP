@@ -99,7 +99,8 @@ class TitikPengambilanController extends Controller
     /** Data usaha mitra yang sedang login. Akun mitra tanpa data usaha tidak bisa mengelola titik. */
     private function mitra(Request $request): Mitra
     {
-        $mitra = $request->user()->mitra;
+        // Selalu baca dari database supaya status mitra yang dipakai adalah yang terbaru.
+        $mitra = $request->user()->mitra()->first();
 
         abort_unless($mitra, 403, 'Akun ini belum punya data usaha mitra.');
 

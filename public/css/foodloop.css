@@ -1494,6 +1494,32 @@ a.fl-tautan-judul:hover {
     height: 1rem;
 }
 
+/* Panel yang perlu perhatian, mis. pengajuan ditolak: garis atas merah tipis */
+.fl-panel-perhatian {
+    border-top: 3px solid var(--fl-merah);
+}
+
+/* Kutipan teks dari orang lain, mis. alasan penolakan dari Admin */
+.fl-kutipan {
+    margin: 0 0 1rem;
+    padding: .7rem .9rem;
+    background: var(--fl-merah-lembut);
+    color: var(--fl-merah-teks);
+    border-radius: var(--fl-sudut);
+    font-weight: 600;
+}
+
+/* Langkah bernomor singkat */
+.fl-langkah-urut {
+    margin: 0 0 1.25rem;
+    padding-left: 1.2rem;
+    color: var(--fl-teks);
+}
+
+.fl-langkah-urut li + li {
+    margin-top: .3rem;
+}
+
 /* ============ 10. Pesan ============ */
 .alert {
     --bs-alert-border-radius: var(--fl-sudut);
@@ -2104,6 +2130,9 @@ fieldset legend.form-label {
 
     .fl-form-aksi .btn {
         flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .fl-kepala-aksi,

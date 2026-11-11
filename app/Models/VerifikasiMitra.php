@@ -14,6 +14,9 @@ use Illuminate\Validation\ValidationException;
  * bukti_pendukung = lokasi berkas di disk privat 'local' (storage/app/private),
  * hanya boleh dibuka Admin (NFR-03).
  *
+ * Pengajuan (diagram kelas 4.4.1): VerifikasiMitra::buatPengajuan($mitra, $berkas) untuk
+ * pengajuan ulang setelah ditolak (ERD: satu mitra punya beberapa pengajuan sebagai riwayat).
+ *
  * Keputusan Admin (diagram kelas 4.4.1): $pengajuan->setujui($admin) dan
  * $pengajuan->tolak($admin, $alasan). Keduanya juga mengubah mitra.status_mitra.
  */
@@ -69,6 +72,34 @@ class VerifikasiMitra extends Model
     public function getStatusAttribute(): string
     {
         return $this->keputusan ?? Mitra::STATUS_MENUNGGU;
+    }
+
+    /**
+     * Diagram kelas: buatPengajuan(). Membuat pengajuan baru dan mengembalikan status mitra
+     * ke Menunggu verifikasi. Hanya untuk mitra Ditolak (pengajuan ulang); pengajuan pertama
+     * dibuat saat daftar mitra.
+     */
+    public static function buatPengajuan(Mitra $mitra, string $buktiPendukung): self
+    {
+        return DB::transaction(function () use ($mitra, $buktiPendukung) {
+            $mitra = Mitra::whereKey($mitra->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($mitra->status_mitra !== Mitra::STATUS_DITOLAK) {
+                throw ValidationException::withMessages([
+                    'bukti_pendukung' => 'Pengajuan ulang hanya untuk mitra yang pengajuannya ditolak.',
+                ]);
+            }
+
+            $pengajuan = self::create([
+                'id_mitra' => $mitra->id_mitra,
+                'bukti_pendukung' => $buktiPendukung,
+                'tanggal_pengajuan' => now(),
+            ]);
+
+            $mitra->update(['status_mitra' => Mitra::STATUS_MENUNGGU]);
+
+            return $pengajuan;
+        });
     }
 
     public function setujui(Pengguna $admin): void
