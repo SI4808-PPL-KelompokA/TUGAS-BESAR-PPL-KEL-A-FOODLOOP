@@ -91,6 +91,12 @@ Contoh hidup semua komponen: buka `/komponen` setelah login (hanya di `APP_ENV=l
 | Keterangan kecil / angka | `<span class="fl-cap">Sisa porsi</span>`, `<span class="fl-data">FL-7K2Q</span>` |
 | Pesan sukses/gagal | `@include('partials.pesan')` + controller `->with('sukses', '...')` / `->with('galat', '...')` |
 | Tabel | `<div class="fl-tabel"><table class="table">...</table></div>`; sel tanggal, jam, dan kode pakai `<td class="fl-data">` |
+| Tab saring | `<nav class="fl-saring"><a href="..." class="aktif" aria-current="page">Menunggu <span class="fl-saring-jumlah">3</span></a> ...</nav>` |
+| Rincian (keterangan: nilai) | `<dl class="fl-rincian"><dt>Nama usaha</dt><dd>...</dd></dl>` |
+| Linimasa riwayat | `<ol class="fl-linimasa"><li class="positif/negatif/tunggu"><span class="fl-linimasa-judul">..</span><span class="fl-linimasa-waktu">..</span><span class="fl-linimasa-ket">..</span></li></ol>` |
+| Pratinjau berkas | `<img class="fl-pratinjau">` atau `<iframe class="fl-pratinjau">` lalu `<div class="fl-pratinjau-berkas">` |
+| Ikon di daftar baris | `<span class="fl-daftar-gambar fl-daftar-ikon"><x-ikon nama="toko" /></span>` |
+| Pilihan bertumpuk / negatif | tambah `fl-pilihan-tumpuk` pada `.fl-pilihan`; `fl-pilihan-bahaya` pada kartu yang berakibat negatif (merah saat dipilih) |
 | Daftar baris (gambar, judul, aksi) | `<ul class="fl-daftar"><li>` berisi `fl-daftar-gambar`, `fl-daftar-isi` (`fl-daftar-judul`, `fl-daftar-ket`), `fl-daftar-aksi` |
 | Form | `form-label` di atas `form-control` / `form-select`; salah: kelas `is-invalid` + `<div class="invalid-feedback">`; bantuan: `form-text` |
 | Judul bagian form | `<h2 class="fl-form-bagian">Data usaha</h2>` |
@@ -139,6 +145,8 @@ Dibuat oleh `AkunContohSeeder` saat `php artisan migrate:fresh --seed`, hanya ji
 | Penerima | `penerima@foodloop.test` | `password` |
 | Relawan | `relawan@foodloop.test` | `password` |
 
+Mitra contoh lain untuk halaman Verifikasi Mitra (kata sandi juga `password`): `bakery.rotikita@`, `katering.nusantara@`, `kantin.fri@` (Menunggu verifikasi), dan `panitia.festival@foodloop.test` (Ditolak, beserta alasannya). `mitra@foodloop.test` (Warung Bu Sari) sudah Terverifikasi.
+
 ### Catatan auth
 - Model login = `App\Models\Pengguna` (tabel `pengguna`, PK `id_pengguna`, sandi di kolom `kata_sandi` dan di-hash otomatis). Peran = `App\Models\Peran`.
 - `auth()->id()` mengembalikan `id_pengguna`. Cek peran: `auth()->user()->punyaPeran(Peran::ADMIN)`.
@@ -150,6 +158,9 @@ Dibuat oleh `AkunContohSeeder` saat `php artisan migrate:fresh --seed`, hanya ji
 - Alamat mitra disimpan satu kolom `alamat` (sesuai ERD). Bagian-bagiannya: `$mitra->alamat_jalan`, `$mitra->kota`, `$mitra->kode_pos`; menyimpan: `Mitra::gabungAlamat($jalan, $kota, $kodePos)`.
 - Jenis mitra (ERD 4.3.1): `Mitra::JENIS` = Kantin, Restoran, Toko roti, Katering, Panitia acara.
 - Dokumen verifikasi mitra ada di disk privat `local` (`storage/app/private/verifikasi_mitra`), hanya untuk Admin.
+- Verifikasi mitra oleh Admin: `/verifikasi-mitra` (route `verifikasi-mitra.index`), tinjau `verifikasi-mitra.show`. Keputusan lewat `$pengajuan->setujui($admin)` / `$pengajuan->tolak($admin, $alasan)`; keduanya ikut mengubah `mitra.status_mitra`.
+- **Route yang hanya boleh dipakai mitra terverifikasi** (mis. membuat listing): `->middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])`. Mitra yang belum terverifikasi dialihkan ke dashboard dengan pesan.
+- Format waktu Indonesia: `App\Support\Waktu::relatif($tgl)` ("hari ini", "kemarin", "3 hari lalu"), `Waktu::lengkap($tgl)` ("11 Nov 2026, 08.15"), `Waktu::tanggal($tgl)`.
 - Halaman wajib login: `->middleware('auth')`. Batasi peran: `->middleware(['auth', 'peran:Admin'])`, `'peran:Mitra/Donatur'`, atau beberapa sekaligus `'peran:Penerima,Relawan'`.
 
 ### Catatan layout

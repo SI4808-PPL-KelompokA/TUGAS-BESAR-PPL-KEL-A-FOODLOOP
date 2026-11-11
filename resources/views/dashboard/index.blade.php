@@ -22,6 +22,11 @@
                 <p class="fl-langkah-teks">
                     @if ($statusMitra === 'Menunggu verifikasi')
                         Data usahamu sedang ditinjau Admin. Kamu bisa membuat listing setelah terverifikasi.
+                    @elseif ($statusMitra === 'Ditolak')
+                        Pengajuanmu ditolak Admin{{ $alasanDitolak ? ' dengan alasan: '.rtrim($alasanDitolak, '. ') : '' }}.
+                        Perbaiki data usahamu, lalu ajukan lagi.
+                    @elseif ($statusMitra === 'Ditangguhkan')
+                        Akun mitramu sedang ditangguhkan Admin. Hubungi Admin FoodLoop untuk informasi lebih lanjut.
                     @else
                         Lengkapi data usaha, lalu Admin akan memverifikasinya. Setelah itu kamu bisa membuat listing.
                     @endif
@@ -40,10 +45,20 @@
     </div>
 
     <div class="row g-4">
-        @foreach ($panel as [$judulPanel, $ikonPanel, $kosong])
+        @foreach ($panel as $isiPanel)
+            @php
+                [$judulPanel, $ikonPanel, $kosong] = $isiPanel;
+                $isi = $isiPanel[3] ?? null;
+                $adaIsi = $isi && collect($isi['data'])->first()?->isNotEmpty();
+            @endphp
             <div class="col-12 col-xl-6">
                 <x-panel :judul="$judulPanel" class="h-100">
-                    <x-kosong :judul="$kosong['judul']" :ikon="$ikonPanel">{{ $kosong['teks'] }}</x-kosong>
+                    @if ($isi && $adaIsi)
+                        <x-slot:aksi><a href="{{ $isi['aksi'][1] }}" class="btn btn-sekunder btn-sm">{{ $isi['aksi'][0] }}</a></x-slot:aksi>
+                        @include($isi['view'], $isi['data'])
+                    @else
+                        <x-kosong :judul="$kosong['judul']" :ikon="$ikonPanel">{{ $kosong['teks'] }}</x-kosong>
+                    @endif
                 </x-panel>
             </div>
         @endforeach

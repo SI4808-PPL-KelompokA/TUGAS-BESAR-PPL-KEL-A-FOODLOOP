@@ -1148,6 +1148,23 @@ code {
     box-shadow: var(--fl-fokus), inset 0 0 0 1px var(--fl-hijau);
 }
 
+/* Pilihan bertumpuk satu kolom, mis. di kolom samping */
+.fl-pilihan-tumpuk {
+    grid-template-columns: 1fr;
+}
+
+/* Pilihan yang berakibat negatif (mis. Tolak): merah saat terpilih */
+.fl-pilihan-bahaya:has(input:checked) {
+    border-color: var(--fl-merah);
+    background: var(--fl-merah-lembut);
+    box-shadow: inset 0 0 0 1px var(--fl-merah);
+}
+
+.fl-pilihan-bahaya:has(input:checked) .fl-pilihan-ikon {
+    background: var(--fl-merah);
+    color: #fff;
+}
+
 .fl-pilihan.is-invalid .fl-pilihan-kartu {
     border-color: var(--fl-merah);
 }
@@ -1244,6 +1261,164 @@ code {
 
 .fl-unggah.is-invalid ~ .invalid-feedback {
     display: block;
+}
+
+/* Tab saring berupa tautan, mis. status pengajuan.
+   <nav class="fl-saring"> berisi beberapa <a> (aktif: class "aktif" + aria-current),
+   jumlah opsional di <span class="fl-saring-jumlah">. */
+.fl-saring {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.fl-saring a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 40px;
+    padding: .4rem .85rem;
+    border: 1px solid var(--fl-garis-kuat);
+    border-radius: 999px;
+    background: var(--fl-permukaan);
+    color: var(--fl-teks);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.fl-saring a:hover {
+    background: var(--fl-hijau-lembut);
+    color: var(--fl-hijau-tekan);
+}
+
+.fl-saring a.aktif {
+    background: var(--fl-hijau);
+    border-color: var(--fl-hijau);
+    color: #fff;
+}
+
+.fl-saring-jumlah {
+    font-family: var(--fl-huruf-data);
+    font-size: .6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: .05rem .45rem;
+    border-radius: 999px;
+    background: var(--fl-permukaan-redup);
+    color: var(--fl-teks-redup);
+}
+
+.fl-saring a.aktif .fl-saring-jumlah {
+    background: rgba(255, 255, 255, .2);
+    color: #fff;
+}
+
+/* Kotak ikon pengganti gambar di daftar baris */
+.fl-daftar-ikon {
+    display: grid;
+    place-items: center;
+    background: var(--fl-hijau-lembut);
+    color: var(--fl-hijau);
+}
+
+/* Pasangan keterangan dan nilai, mis. Data pengajuan */
+.fl-rincian {
+    display: grid;
+    grid-template-columns: minmax(130px, 34%) 1fr;
+    gap: .7rem 1rem;
+    margin: 0;
+}
+
+.fl-rincian dt {
+    font-weight: 500;
+    color: var(--fl-teks-redup);
+}
+
+.fl-rincian dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Linimasa riwayat, mis. Riwayat pengajuan */
+.fl-linimasa {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.fl-linimasa li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .15rem 1rem;
+    padding: 0 0 1rem 1.6rem;
+}
+
+.fl-linimasa li:last-child {
+    padding-bottom: 0;
+}
+
+.fl-linimasa li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .3rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--fl-garis-kuat);
+}
+
+.fl-linimasa li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 1.1rem;
+    bottom: .1rem;
+    border-left: 1px dashed var(--fl-garis-kuat);
+}
+
+.fl-linimasa li.positif::before { background: var(--fl-hijau); }
+.fl-linimasa li.negatif::before { background: var(--fl-merah); }
+.fl-linimasa li.tunggu::before { background: var(--fl-kuning); box-shadow: 0 0 0 1px var(--fl-kuning-teks) inset; }
+
+.fl-linimasa-judul {
+    font-weight: 600;
+}
+
+.fl-linimasa-waktu {
+    font-family: var(--fl-huruf-data);
+    font-size: .6875rem;
+    color: var(--fl-teks-redup);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.fl-linimasa-ket {
+    grid-column: 1 / -1;
+    color: var(--fl-teks-redup);
+    font-size: .875rem;
+}
+
+/* Pratinjau dokumen (gambar atau PDF) */
+.fl-pratinjau {
+    display: block;
+    width: 100%;
+    height: 340px;
+    border: 1px solid var(--fl-garis);
+    border-radius: var(--fl-sudut);
+    background: var(--fl-permukaan-redup);
+    object-fit: contain;
+}
+
+.fl-pratinjau-berkas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: .7rem;
 }
 
 /* ============ 10. Pesan ============ */
@@ -1834,6 +2009,19 @@ fieldset legend.form-label {
         width: 100%;
         justify-content: flex-start;
         padding-left: calc(46px + .875rem);
+    }
+
+    .fl-rincian {
+        grid-template-columns: 1fr;
+        gap: .1rem;
+    }
+
+    .fl-rincian dd {
+        margin-bottom: .6rem;
+    }
+
+    .fl-pratinjau {
+        height: 260px;
     }
 
     .fl-form-aksi .btn {
