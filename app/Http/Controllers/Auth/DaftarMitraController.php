@@ -36,37 +36,21 @@ class DaftarMitraController extends Controller
     public function simpan(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'nama_mitra' => ['required', 'string', 'max:100'],
-            'jenis_mitra' => ['required', Rule::in(Mitra::JENIS)],
+            ...Mitra::aturanDataUsaha(),
             'nama' => ['required', 'string', 'max:100'],
-            'alamat_jalan' => ['required', 'string', 'max:180'],
-            // Tanpa koma, karena kota disimpan di kolom alamat dengan pemisah koma.
-            'kota' => ['required', 'string', 'max:50', 'not_regex:/,/'],
-            'kode_pos' => ['required', 'digits:5'],
             'email' => ['required', 'email', 'max:150', Rule::unique('pengguna', 'email')],
             'kata_sandi' => ['required', 'string', 'min:8', 'max:72'],
-            'bukti_pendukung' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            ...Mitra::aturanDokumen(),
             'setuju' => ['accepted'],
         ], [
-            'nama_mitra.required' => 'Nama usaha wajib diisi.',
-            'jenis_mitra.required' => 'Pilih jenis mitra.',
-            'jenis_mitra.in' => 'Pilih jenis mitra dari daftar.',
+            ...Mitra::pesanDataUsaha(),
+            ...Mitra::pesanDokumen(),
             'nama.required' => 'Nama penanggung jawab wajib diisi.',
-            'alamat_jalan.required' => 'Alamat lengkap wajib diisi.',
-            'kota.required' => 'Kota wajib diisi.',
-            'kota.not_regex' => 'Tulis nama kota saja, tanpa koma.',
-            'kode_pos.required' => 'Kode pos wajib diisi.',
-            'kode_pos.digits' => 'Kode pos harus 5 angka.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
             'kata_sandi.required' => 'Kata sandi wajib diisi.',
             'kata_sandi.min' => 'Kata sandi minimal 8 karakter.',
-            'bukti_pendukung.required' => 'Unggah dokumen verifikasi (NIB atau KTP penanggung jawab).',
-            'bukti_pendukung.file' => 'Dokumen gagal diunggah. Coba pilih ulang berkasnya.',
-            'bukti_pendukung.uploaded' => 'Dokumen gagal diunggah. Pastikan ukurannya maksimal 5 MB.',
-            'bukti_pendukung.mimes' => 'Dokumen harus berformat PDF, JPG, atau PNG.',
-            'bukti_pendukung.max' => 'Ukuran dokumen maksimal 5 MB.',
             'setuju.accepted' => 'Kamu perlu menyetujui syarat dan ketentuan.',
         ]);
 
