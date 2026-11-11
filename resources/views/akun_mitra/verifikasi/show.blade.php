@@ -61,21 +61,19 @@
 
         <div class="col-12 col-xl-5 d-grid gap-4 align-content-start">
             <x-panel judul="Dokumen verifikasi">
-                @if (Route::has('verifikasi-mitra.dokumen'))
-                    @php $urlDokumen = route('verifikasi-mitra.dokumen', $pengajuan); @endphp
-                    @if ($dokumenGambar)
-                        <img src="{{ $urlDokumen }}" alt="Dokumen verifikasi {{ $mitra->nama_mitra }}" class="fl-pratinjau">
-                    @else
-                        <iframe src="{{ $urlDokumen }}" title="Dokumen verifikasi {{ $mitra->nama_mitra }}" class="fl-pratinjau"></iframe>
-                    @endif
-                    <div class="fl-pratinjau-berkas">
-                        <span class="fl-data small">{{ $namaDokumen }}</span>
-                        <a href="{{ $urlDokumen }}" target="_blank" rel="noopener" class="fw-bold">Buka</a>
-                    </div>
+                @php $urlDokumen = route('verifikasi-mitra.dokumen', $pengajuan); @endphp
+                @if ($dokumenGambar)
+                    <img src="{{ $urlDokumen }}" alt="Dokumen verifikasi {{ $mitra->nama_mitra }}" class="fl-pratinjau">
+                @else
+                    <iframe src="{{ $urlDokumen }}" title="Dokumen verifikasi {{ $mitra->nama_mitra }}" class="fl-pratinjau"></iframe>
                 @endif
+                <div class="fl-pratinjau-berkas">
+                    <span class="fl-data small">{{ $namaDokumen }}</span>
+                    <a href="{{ $urlDokumen }}" target="_blank" rel="noopener" class="fw-bold">Buka</a>
+                </div>
             </x-panel>
 
-            @includeIf('akun_mitra.verifikasi._keputusan')
+            @include('akun_mitra.verifikasi._keputusan')
         </div>
     </div>
 @endsection

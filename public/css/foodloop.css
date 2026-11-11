@@ -1148,6 +1148,23 @@ code {
     box-shadow: var(--fl-fokus), inset 0 0 0 1px var(--fl-hijau);
 }
 
+/* Pilihan bertumpuk satu kolom, mis. di kolom samping */
+.fl-pilihan-tumpuk {
+    grid-template-columns: 1fr;
+}
+
+/* Pilihan yang berakibat negatif (mis. Tolak): merah saat terpilih */
+.fl-pilihan-bahaya:has(input:checked) {
+    border-color: var(--fl-merah);
+    background: var(--fl-merah-lembut);
+    box-shadow: inset 0 0 0 1px var(--fl-merah);
+}
+
+.fl-pilihan-bahaya:has(input:checked) .fl-pilihan-ikon {
+    background: var(--fl-merah);
+    color: #fff;
+}
+
 .fl-pilihan.is-invalid .fl-pilihan-kartu {
     border-color: var(--fl-merah);
 }

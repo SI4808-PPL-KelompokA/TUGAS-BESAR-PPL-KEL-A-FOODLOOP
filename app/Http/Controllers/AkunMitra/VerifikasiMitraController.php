@@ -5,8 +5,12 @@ namespace App\Http\Controllers\AkunMitra;
 use App\Http\Controllers\Controller;
 use App\Models\Mitra;
 use App\Models\VerifikasiMitra;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Fondasi (FOOD-33): verifikasi mitra oleh Admin.
@@ -72,5 +76,50 @@ class VerifikasiMitraController extends Controller
             'dokumenGambar' => in_array($ekstensi, ['jpg', 'jpeg', 'png'], true),
             'namaDokumen' => 'Dokumen verifikasi.'.$ekstensi,
         ]);
+    }
+
+    /**
+     * Kirim dokumen bukti dari disk privat, hanya untuk Admin (NFR-03).
+     * Lokasi berkas diambil dari database, tidak pernah dari URL.
+     */
+    public function dokumen(VerifikasiMitra $pengajuan): Response
+    {
+        $disk = Storage::disk('local');
+
+        abort_unless($pengajuan->bukti_pendukung && $disk->exists($pengajuan->bukti_pendukung), 404, 'Dokumen tidak ditemukan.');
+
+        $ekstensi = strtolower(pathinfo($pengajuan->bukti_pendukung, PATHINFO_EXTENSION));
+
+        return $disk->response($pengajuan->bukti_pendukung, 'dokumen-verifikasi-'.$pengajuan->id_verifikasi.'.'.$ekstensi, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ], 'inline');
+    }
+
+    /** setujui() atau tolak() */
+    public function putuskan(Request $request, VerifikasiMitra $pengajuan): RedirectResponse
+    {
+        $data = $request->validate([
+            'keputusan' => ['required', Rule::in(['setujui', 'tolak'])],
+            'alasan' => ['nullable', 'required_if:keputusan,tolak', 'string', 'max:255'],
+        ], [
+            'keputusan.required' => 'Pilih setujui atau tolak.',
+            'keputusan.in' => 'Pilih setujui atau tolak.',
+            'alasan.required_if' => 'Alasan penolakan wajib diisi.',
+            'alasan.max' => 'Alasan maksimal 255 karakter.',
+        ]);
+
+        $admin = $request->user();
+        $namaMitra = $pengajuan->mitra->nama_mitra;
+
+        if ($data['keputusan'] === 'setujui') {
+            $pengajuan->setujui($admin);
+            $pesan = "{$namaMitra} disetujui. Mitra ini sekarang bisa membuat listing.";
+        } else {
+            $pengajuan->tolak($admin, $data['alasan']);
+            $pesan = "Pengajuan {$namaMitra} ditolak. Alasannya tampil di dashboard mitra.";
+        }
+
+        return redirect()->route('verifikasi-mitra.index')->with('sukses', $pesan);
     }
 }

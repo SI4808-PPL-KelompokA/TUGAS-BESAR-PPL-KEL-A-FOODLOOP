@@ -16,4 +16,6 @@ Route::middleware(['auth', 'peran:Admin'])
     ->group(function () {
         Route::get('/', [VerifikasiMitraController::class, 'index'])->name('index');
         Route::get('/{pengajuan}', [VerifikasiMitraController::class, 'show'])->whereNumber('pengajuan')->name('show');
+        Route::get('/{pengajuan}/dokumen', [VerifikasiMitraController::class, 'dokumen'])->whereNumber('pengajuan')->name('dokumen');
+        Route::post('/{pengajuan}/keputusan', [VerifikasiMitraController::class, 'putuskan'])->whereNumber('pengajuan')->name('putuskan');
     });
