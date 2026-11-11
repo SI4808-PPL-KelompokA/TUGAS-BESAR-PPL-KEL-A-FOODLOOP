@@ -39,10 +39,7 @@
                         </li>
                         @if ($item->sudahDiputuskan())
                             <li @class([$item->keputusan === \App\Models\VerifikasiMitra::KEPUTUSAN_SETUJU ? 'positif' : 'negatif'])>
-                                <span class="fl-linimasa-judul">
-                                    {{ $item->keputusan === \App\Models\VerifikasiMitra::KEPUTUSAN_SETUJU ? 'Disetujui' : 'Ditolak' }}
-                                    oleh {{ $item->admin?->nama ?? 'Admin' }}
-                                </span>
+                                <span class="fl-linimasa-judul">{{ $item->keputusan === \App\Models\VerifikasiMitra::KEPUTUSAN_SETUJU ? 'Disetujui' : 'Ditolak' }} oleh {{ $item->admin?->nama ?? 'Admin' }}</span>
                                 <span class="fl-linimasa-waktu">{{ Waktu::lengkap($item->tanggal_keputusan) }}</span>
                                 @if ($item->alasan)
                                     <span class="fl-linimasa-ket">Alasan: {{ $item->alasan }}</span>
