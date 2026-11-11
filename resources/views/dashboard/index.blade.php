@@ -24,16 +24,16 @@
                         Data usahamu sedang ditinjau Admin. Kamu bisa membuat listing setelah terverifikasi.
                     @elseif ($statusMitra === 'Ditolak')
                         Pengajuanmu ditolak Admin{{ $alasanDitolak ? ' dengan alasan: '.rtrim($alasanDitolak, '. ') : '' }}.
-                        Perbaiki data usahamu, lalu ajukan lagi.
+                        Perbaiki data usahamu di Profil Mitra, lalu ajukan verifikasi ulang.
                     @elseif ($statusMitra === 'Ditangguhkan')
                         Akun mitramu sedang ditangguhkan Admin. Hubungi Admin FoodLoop untuk informasi lebih lanjut.
                     @else
-                        Lengkapi data usaha, lalu Admin akan memverifikasinya. Setelah itu kamu bisa membuat listing.
+                        Data usaha akun ini belum ada. Hubungi Admin FoodLoop.
                     @endif
                 </p>
             @endunless
-            @if (! $statusMitra && Route::has('profil-mitra.edit'))
-                <a href="{{ route('profil-mitra.edit') }}" class="btn btn-utama btn-sm">Lengkapi data usaha</a>
+            @if ($statusMitra === 'Ditolak')
+                <a href="{{ route('profil-mitra.edit') }}" class="btn btn-aksen btn-sm">Perbaiki dan ajukan ulang</a>
             @endif
         </x-panel>
     @endif
