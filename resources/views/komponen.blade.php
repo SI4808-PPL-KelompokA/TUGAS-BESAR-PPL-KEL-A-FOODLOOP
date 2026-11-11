@@ -7,7 +7,7 @@
     <x-kepala-halaman judul="Komponen tampilan"
         keterangan="Semua yang tampil di sini siap dipakai di view modul. Salin kodenya, jangan menulis warna sendiri.">
         <button type="button" class="btn btn-sekunder">Aksi sekunder</button>
-        <button type="button" class="btn btn-utama">+ Aksi utama</button>
+        <button type="button" class="btn btn-utama"><x-ikon nama="tambah" />Aksi utama</button>
     </x-kepala-halaman>
 
     <div class="row g-4">
@@ -48,20 +48,20 @@
 
         <div class="col-12">
             <div class="fl-statistik-baris">
-                <x-statistik label="Listing aktif" :angka="8" />
-                <x-statistik label="Permintaan baru" :angka="5" catatan="2 menunggu lebih dari sehari" />
-                <x-statistik label="Porsi terselamatkan" :angka="1240" />
-                <x-statistik label="Data belum tersedia" />
+                <x-statistik label="Listing aktif" :angka="8" ikon="kotak" />
+                <x-statistik label="Permintaan baru" :angka="5" ikon="masuk" catatan="2 menunggu lebih dari sehari" />
+                <x-statistik label="Porsi terselamatkan" :angka="1240" ikon="daun" />
+                <x-statistik label="Data belum tersedia" ikon="jam" />
             </div>
             <p class="form-text mt-2 mb-0">
                 <code>&lt;div class="fl-statistik-baris"&gt;</code> berisi beberapa
-                <code>&lt;x-statistik label="..." :angka="$n" /&gt;</code>. Angka <code>null</code> tampil sebagai tanda pisah.
+                <code>&lt;x-statistik label="..." :angka="$n" ikon="kotak" /&gt;</code>. Angka <code>null</code> (modul belum dibuat) tampil sebagai Segera hadir.
             </p>
         </div>
 
         <div class="col-12 col-xl-6">
             <x-panel judul="Daftar baris" class="h-100">
-                <x-slot:aksi><button type="button" class="btn btn-sekunder btn-sm">+ Tambah titik</button></x-slot:aksi>
+                <x-slot:aksi><button type="button" class="btn btn-sekunder btn-sm"><x-ikon nama="tambah" />Tambah titik</button></x-slot:aksi>
                 <ul class="fl-daftar">
                     <li>
                         <div class="fl-daftar-gambar"></div>
@@ -88,9 +88,9 @@
 
         <div class="col-12 col-xl-6">
             <x-panel judul="Tampilan kosong" class="h-100">
-                <x-kosong judul="Belum ada titik pengambilan">
+                <x-kosong judul="Belum ada titik pengambilan" ikon="lokasi">
                     Tambahkan titik supaya bisa dipilih saat membuat listing.
-                    <x-slot:aksi><button type="button" class="btn btn-utama btn-sm">+ Tambah titik</button></x-slot:aksi>
+                    <x-slot:aksi><button type="button" class="btn btn-utama btn-sm"><x-ikon nama="tambah" />Tambah titik</button></x-slot:aksi>
                 </x-kosong>
             </x-panel>
         </div>
@@ -113,7 +113,7 @@
                             <td class="fw-bold">Roti & pastry</td>
                             <td>Warung Utama</td>
                             <td class="text-end">24</td>
-                            <td>10 Nov 2026, 19.00</td>
+                            <td class="fl-data">10 Nov 2026, 19.00</td>
                             <td><x-status nilai="Aktif" /></td>
                             <td class="text-end"><button type="button" class="btn btn-sekunder btn-sm">Ubah</button></td>
                         </tr>
@@ -121,7 +121,7 @@
                             <td class="fw-bold">Nasi kotak</td>
                             <td>Dapur Produksi</td>
                             <td class="text-end">0</td>
-                            <td>9 Nov 2026, 21.00</td>
+                            <td class="fl-data">9 Nov 2026, 21.00</td>
                             <td><x-status nilai="Habis" /></td>
                             <td class="text-end"><button type="button" class="btn btn-sekunder btn-sm">Ubah</button></td>
                         </tr>
