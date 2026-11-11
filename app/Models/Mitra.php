@@ -53,6 +53,7 @@ class Mitra extends Model
         return $this->hasOne(VerifikasiMitra::class, 'id_mitra', 'id_mitra')->latestOfMany('id_verifikasi');
     }
 
+    /** Diagram kelas: cekTerverifikasi(). Hanya mitra Terverifikasi yang boleh membuat listing. */
     public function terverifikasi(): bool
     {
         return $this->status_mitra === self::STATUS_TERVERIFIKASI;
