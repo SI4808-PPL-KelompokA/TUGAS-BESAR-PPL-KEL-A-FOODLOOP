@@ -44,6 +44,18 @@
             document.getElementById('tiraiSidebar').addEventListener('click', function () { atur(false); });
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape') atur(false); });
         })();
+
+        // Jam di topbar mengikuti waktu perangkat.
+        (function () {
+            const jam = document.getElementById('jamSekarang');
+            if (!jam) return;
+            const perbarui = function () {
+                const s = new Date();
+                jam.textContent = String(s.getHours()).padStart(2, '0') + '.' + String(s.getMinutes()).padStart(2, '0');
+            };
+            perbarui();
+            setInterval(perbarui, 20000);
+        })();
     </script>
     @stack('scripts')
 </body>
