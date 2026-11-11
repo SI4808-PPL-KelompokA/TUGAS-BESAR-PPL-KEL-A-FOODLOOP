@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Mitra;
 use App\Models\Peran;
+use App\Models\VerifikasiMitra;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -13,9 +15,10 @@ use Illuminate\View\View;
  * Statistik: angka null = modul pemilik datanya belum dibuat (tampil "Segera hadir").
  * Jangan diisi angka contoh. Begitu modulnya ada, ganti null dengan hitungan asli.
  *
- * Panel: 'kosong' berisi judul dan kalimat untuk keadaan kosong. Untuk modul yang
- * belum dibuat, pakai $segera supaya pengguna tahu bagian itu belum tersedia,
- * bukan sekadar tidak ada datanya.
+ * Panel: [judul, ikon, kosong, isi]. 'kosong' berisi judul dan kalimat untuk keadaan
+ * kosong; untuk modul yang belum dibuat pakai $segera supaya pengguna tahu bagian itu
+ * belum tersedia. 'isi' (opsional) = ['view' => ..., 'data' => [...], 'aksi' => [label, url]]
+ * dan hanya ditampilkan bila datanya ada.
  */
 class DashboardController extends Controller
 {
@@ -41,7 +44,7 @@ class DashboardController extends Controller
                     ['Antrean verifikasi mitra', 'perisai', [
                         'judul' => 'Tidak ada mitra yang menunggu verifikasi',
                         'teks' => 'Pengajuan mitra baru akan muncul di sini untuk ditinjau.',
-                    ]],
+                    ], $this->panelAntreanVerifikasi()],
                     ['Aktivitas terbaru', 'lonceng', $segera('Moderasi & Kualitas')],
                 ],
             ],
@@ -86,10 +89,21 @@ class DashboardController extends Controller
             ],
         };
 
-        $statusMitra = $peran === Peran::MITRA
-            ? DB::table('mitra')->where('id_pengguna', $request->user()->id_pengguna)->value('status_mitra')
-            : null;
+        $mitra = $peran === Peran::MITRA ? $request->user()->mitra()->with('verifikasiTerakhir')->first() : null;
+        $statusMitra = $mitra?->status_mitra;
+        // Alasan penolakan ditampilkan ke mitra (proses bisnis To-Be: mitra menerima informasi penolakan).
+        $alasanDitolak = $statusMitra === Mitra::STATUS_DITOLAK ? $mitra->verifikasiTerakhir?->alasan : null;
 
-        return view('dashboard.index', [...$isi, 'peran' => $peran, 'statusMitra' => $statusMitra]);
+        return view('dashboard.index', [...$isi, 'peran' => $peran, 'statusMitra' => $statusMitra, 'alasanDitolak' => $alasanDitolak]);
+    }
+
+    /** Tiga pengajuan mitra yang paling lama menunggu (mockup Dashboard Admin). */
+    private function panelAntreanVerifikasi(): array
+    {
+        return [
+            'view' => 'dashboard.panel-antrean-verifikasi',
+            'data' => ['antrean' => VerifikasiMitra::with('mitra')->menunggu()->oldest('tanggal_pengajuan')->limit(3)->get()],
+            'aksi' => ['Lihat semua', route('verifikasi-mitra.index')],
+        ];
     }
 }
