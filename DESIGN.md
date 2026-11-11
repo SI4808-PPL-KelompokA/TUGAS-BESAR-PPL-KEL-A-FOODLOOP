@@ -57,6 +57,11 @@ typography:
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.55
+  caption:
+    fontFamily: "Sofia Sans, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.4
   label:
     fontFamily: "Azeret Mono, ui-monospace, Cascadia Mono, Consolas, monospace"
     fontSize: "0.6875rem"
@@ -287,6 +292,7 @@ Status baru ditambahkan ke pemetaan itu, bukan diberi warna di view.
 - **Headline** (Extra Condensed 800, clamp 2.25 sampai 3rem, line-height 1): judul halaman `h1` di `<x-kepala-halaman>`; juga `h2`, judul kartu masuk (3rem) dan judul modal (1.75rem).
 - **Numeral** (Extra Condensed 800, 3.25rem, angka tabular): angka besar kartu statistik (2.75rem di HP). Angka label contoh memakai skala yang sama sampai 5.5rem.
 - **Title** (Sofia Sans 700, 1.0625rem, line-height 1.3): judul panel, judul kartu, judul bagian form. `h3` sampai `h6` memakai Sofia Sans 700.
+- **Caption** (Sofia Sans 400, 0.8125rem, line-height 1.4): teks bantuan form (`form-text`), pesan salah (`invalid-feedback`), keterangan di kartu pilihan, kotak unggah, daftar baris, dan catatan statistik.
 - **Body** (Sofia Sans 400, 0.9375rem, line-height 1.55): teks isi, tombol (700), menu (600), label form (700, 0.875rem). Keterangan kepala halaman dibatasi 62ch.
 - **Label** (Azeret Mono 500, 0.6875rem, letter-spacing 0.05em, KAPITAL): nama kolom tabel, label statistik, keterangan kecil (`fl-cap`), keterangan "Segera hadir", cap status (600, 0.04em).
 - **Data** (Azeret Mono, angka tabular, letter-spacing -0.01em): jam, tanggal, kode, angka di sel tabel (`fl-data`, `td.text-end`).

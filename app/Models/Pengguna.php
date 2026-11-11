@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
@@ -61,6 +62,12 @@ class Pengguna extends Authenticatable
     public function peran(): BelongsTo
     {
         return $this->belongsTo(Peran::class, 'id_peran', 'id_peran');
+    }
+
+    /** Data usaha, hanya untuk akun berperan Mitra/Donatur. */
+    public function mitra(): HasOne
+    {
+        return $this->hasOne(Mitra::class, 'id_pengguna', 'id_pengguna');
     }
 
     /**
