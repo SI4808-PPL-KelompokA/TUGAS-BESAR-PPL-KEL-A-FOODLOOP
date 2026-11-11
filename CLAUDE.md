@@ -96,6 +96,13 @@ Contoh hidup semua komponen: buka `/komponen` setelah login (hanya di `APP_ENV=l
 | Linimasa riwayat | `<ol class="fl-linimasa"><li class="positif/negatif/tunggu"><span class="fl-linimasa-judul">..</span><span class="fl-linimasa-waktu">..</span><span class="fl-linimasa-ket">..</span></li></ol>` |
 | Pratinjau berkas | `<img class="fl-pratinjau">` atau `<iframe class="fl-pratinjau">` lalu `<div class="fl-pratinjau-berkas">` |
 | Ikon di daftar baris | `<span class="fl-daftar-gambar fl-daftar-ikon"><x-ikon nama="toko" /></span>` |
+| Kartu isi selebar form | `<x-panel class="fl-kartu-isi">` (lebar maks. 760px, untuk form dan halaman detail) |
+| Label field opsional | `<label class="form-label">Patokan <span class="fl-opsional">opsional</span></label>` |
+| Kelompok isian berjudul | `<fieldset class="fl-koordinat"><div class="fl-koordinat-kepala"><legend class="form-label mb-0">Koordinat</legend> tombol</div> ... </fieldset>`, label di dalamnya `form-label fl-label-kecil` |
+| Isian angka/koordinat | `<input class="form-control fl-data" inputmode="decimal">` (placeholder otomatis huruf biasa) |
+| Judul baris yang bisa diklik | `<a class="fl-daftar-judul fl-tautan-judul">` |
+| Tautan ber-ikon di samping nilai | `<a class="fl-tautan-peta"><x-ikon nama="lokasi" />Lihat di OpenStreetMap</a>` |
+| Konfirmasi hapus | contoh lengkap: `resources/views/akun_mitra/titik/_modal-hapus.blade.php` (satu modal untuk semua baris lewat `data-nama` dan `data-aksi`) |
 | Pilihan bertumpuk / negatif | tambah `fl-pilihan-tumpuk` pada `.fl-pilihan`; `fl-pilihan-bahaya` pada kartu yang berakibat negatif (merah saat dipilih) |
 | Daftar baris (gambar, judul, aksi) | `<ul class="fl-daftar"><li>` berisi `fl-daftar-gambar`, `fl-daftar-isi` (`fl-daftar-judul`, `fl-daftar-ket`), `fl-daftar-aksi` |
 | Form | `form-label` di atas `form-control` / `form-select`; salah: kelas `is-invalid` + `<div class="invalid-feedback">`; bantuan: `form-text` |
@@ -160,6 +167,10 @@ Mitra contoh lain untuk halaman Verifikasi Mitra (kata sandi juga `password`): `
 - Dokumen verifikasi mitra ada di disk privat `local` (`storage/app/private/verifikasi_mitra`), hanya untuk Admin.
 - Verifikasi mitra oleh Admin: `/verifikasi-mitra` (route `verifikasi-mitra.index`), tinjau `verifikasi-mitra.show`. Keputusan lewat `$pengajuan->setujui($admin)` / `$pengajuan->tolak($admin, $alasan)`; keduanya ikut mengubah `mitra.status_mitra`.
 - **Route yang hanya boleh dipakai mitra terverifikasi** (mis. membuat listing): `->middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])`. Mitra yang belum terverifikasi dialihkan ke dashboard dengan pesan.
+- Titik pengambilan (PBI-03): `/titik-pengambilan` (route `titik-pengambilan.index`), dijaga `auth` + `peran:Mitra/Donatur` saja (mitra belum terverifikasi tetap boleh, sesuai use case 4.1.3). Model `App\Models\TitikPengambilan` (tabel `titik_pengambilan`, PK `id_titik`).
+  - Pilihan titik di form modul lain (listing Ica, pickup Bitha): `auth()->user()->mitra->titikPengambilan()->orderBy('nama_titik')->get()`; validasi pilihan: `Rule::exists('titik_pengambilan', 'id_titik')->where('id_mitra', $idMitra)`.
+  - Titik tidak bisa dihapus selama dipakai listing berstatus `Aktif` (`$titik->cekTitikDipakaiListing()`). Pengecekan ini membaca tabel `listing` kolom `id_titik` dan `status_listing`, jadi pakai nama kolom itu persis seperti ERD.
+  - Tampilan: `$titik->koordinat` ("-6.8915, 107.6159") dan `$titik->url_peta` (tautan OpenStreetMap).
 - Format waktu Indonesia: `App\Support\Waktu::relatif($tgl)` ("hari ini", "kemarin", "3 hari lalu"), `Waktu::lengkap($tgl)` ("11 Nov 2026, 08.15"), `Waktu::tanggal($tgl)`.
 - Halaman wajib login: `->middleware('auth')`. Batasi peran: `->middleware(['auth', 'peran:Admin'])`, `'peran:Mitra/Donatur'`, atau beberapa sekaligus `'peran:Penerima,Relawan'`.
 
