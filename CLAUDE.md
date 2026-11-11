@@ -102,6 +102,9 @@ Contoh hidup semua komponen: buka `/komponen` setelah login (hanya di `APP_ENV=l
 | Isian angka/koordinat | `<input class="form-control fl-data" inputmode="decimal">` (placeholder otomatis huruf biasa) |
 | Judul baris yang bisa diklik | `<a class="fl-daftar-judul fl-tautan-judul">` |
 | Tautan ber-ikon di samping nilai | `<a class="fl-tautan-peta"><x-ikon nama="lokasi" />Lihat di OpenStreetMap</a>` |
+| Panel yang butuh perhatian | `<x-panel judul="Pengajuan ditolak" class="fl-panel-perhatian">` (garis merah di atas, mis. penolakan yang harus ditindaklanjuti) |
+| Kutipan alasan/catatan | `<p class="fl-kutipan">{{ $alasan }}</p>` (mis. alasan penolakan dari Admin) |
+| Langkah bernomor | `<ol class="fl-langkah-urut"><li>...</li></ol>` (petunjuk urut di dalam panel) |
 | Konfirmasi hapus | contoh lengkap: `resources/views/akun_mitra/titik/_modal-hapus.blade.php` (satu modal untuk semua baris lewat `data-nama` dan `data-aksi`) |
 | Pilihan bertumpuk / negatif | tambah `fl-pilihan-tumpuk` pada `.fl-pilihan`; `fl-pilihan-bahaya` pada kartu yang berakibat negatif (merah saat dipilih) |
 | Daftar baris (gambar, judul, aksi) | `<ul class="fl-daftar"><li>` berisi `fl-daftar-gambar`, `fl-daftar-isi` (`fl-daftar-judul`, `fl-daftar-ket`), `fl-daftar-aksi` |
@@ -166,6 +169,9 @@ Mitra contoh lain untuk halaman Verifikasi Mitra (kata sandi juga `password`): `
 - Jenis mitra (ERD 4.3.1): `Mitra::JENIS` = Kantin, Restoran, Toko roti, Katering, Panitia acara.
 - Dokumen verifikasi mitra ada di disk privat `local` (`storage/app/private/verifikasi_mitra`), hanya untuk Admin.
 - Verifikasi mitra oleh Admin: `/verifikasi-mitra` (route `verifikasi-mitra.index`), tinjau `verifikasi-mitra.show`. Keputusan lewat `$pengajuan->setujui($admin)` / `$pengajuan->tolak($admin, $alasan)`; keduanya ikut mengubah `mitra.status_mitra`.
+- Profil Mitra (PBI-02): `/profil-mitra` (route `profil-mitra.edit`, simpan `profil-mitra.update`), dijaga `auth` + `peran:Mitra/Donatur`. Mengubah profil lewat `$mitra->ubahProfilMitra($data)` hanya mengubah nama, jenis, dan alamat; status verifikasi tidak berubah (FR-02).
+  - Aturan validasi data usaha dipakai bersama form daftar mitra dan Profil Mitra: `Mitra::aturanDataUsaha()` + `Mitra::pesanDataUsaha()`, dokumen `Mitra::aturanDokumen($wajib)` + `Mitra::pesanDokumen()`.
+  - Mitra berstatus Ditolak memperbaiki data lalu mengajukan ulang di halaman yang sama (`POST profil-mitra.ajukan-ulang`). Dokumen baru opsional; kalau kosong, dokumen pengajuan terakhir dipakai lagi. Pengajuan dibuat lewat `VerifikasiMitra::buatPengajuan($mitra, $path)` (hanya dari status Ditolak), status kembali Menunggu verifikasi, dan riwayat pengajuan lama tetap ada untuk Admin.
 - **Route yang hanya boleh dipakai mitra terverifikasi** (mis. membuat listing): `->middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])`. Mitra yang belum terverifikasi dialihkan ke dashboard dengan pesan.
 - Titik pengambilan (PBI-03): `/titik-pengambilan` (route `titik-pengambilan.index`), dijaga `auth` + `peran:Mitra/Donatur` saja (mitra belum terverifikasi tetap boleh, sesuai use case 4.1.3). Model `App\Models\TitikPengambilan` (tabel `titik_pengambilan`, PK `id_titik`).
   - Pilihan titik di form modul lain (listing Ica, pickup Bitha): `auth()->user()->mitra->titikPengambilan()->orderBy('nama_titik')->get()`; validasi pilihan: `Rule::exists('titik_pengambilan', 'id_titik')->where('id_mitra', $idMitra)`.
