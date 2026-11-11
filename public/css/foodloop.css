@@ -901,6 +901,12 @@ code {
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 
+/* Isian angka memakai huruf data, tapi contoh di placeholder tetap huruf biasa */
+.form-control.fl-data::placeholder {
+    font-family: var(--fl-huruf-isi);
+    letter-spacing: normal;
+}
+
 .form-control::placeholder {
     color: #6c766c;
     opacity: 1;
