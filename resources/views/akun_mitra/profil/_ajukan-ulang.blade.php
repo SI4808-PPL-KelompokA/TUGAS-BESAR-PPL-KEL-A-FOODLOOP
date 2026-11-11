@@ -6,7 +6,7 @@
     <p class="mb-1">
         Admin menolak pengajuanmu
         @if ($mitra->verifikasiTerakhir?->tanggal_keputusan)
-            pada <span class="fl-data">{{ \App\Support\Waktu::lengkap($mitra->verifikasiTerakhir->tanggal_keputusan) }}</span>
+            pada {{ \App\Support\Waktu::lengkap($mitra->verifikasiTerakhir->tanggal_keputusan) }}
         @endif
         dengan alasan:
     </p>
@@ -24,8 +24,8 @@
             <input type="file" id="bukti_pendukung" name="bukti_pendukung" accept=".pdf,.jpg,.jpeg,.png"
                 @error('bukti_pendukung') aria-describedby="galatBukti" aria-invalid="true" @enderror>
             <span class="fl-unggah-ikon"><x-ikon nama="dokumen" /></span>
-            <span class="fl-unggah-judul">Dokumen baru <span class="fl-opsional">opsional</span>: seret ke sini atau <u>pilih berkas</u></span>
-            <span class="fl-unggah-ket">NIB atau KTP penanggung jawab. PDF, JPG, atau PNG, maks. 5 MB.</span>
+            <span class="fl-unggah-judul">Seret dokumen baru ke sini atau <u>pilih berkas</u></span>
+            <span class="fl-unggah-ket">Opsional. NIB atau KTP penanggung jawab. PDF, JPG, atau PNG, maks. 5 MB.</span>
         </label>
         @error('bukti_pendukung')
             <div class="invalid-feedback" id="galatBukti">{{ $message }}</div>
