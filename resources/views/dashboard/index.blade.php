@@ -23,7 +23,7 @@
                     @if ($statusMitra === 'Menunggu verifikasi')
                         Data usahamu sedang ditinjau Admin. Kamu bisa membuat listing setelah terverifikasi.
                     @elseif ($statusMitra === 'Ditolak')
-                        Pengajuanmu ditolak Admin{{ $alasanDitolak ? ' dengan alasan: '.$alasanDitolak : '' }}.
+                        Pengajuanmu ditolak Admin{{ $alasanDitolak ? ' dengan alasan: '.rtrim($alasanDitolak, '. ') : '' }}.
                         Perbaiki data usahamu, lalu ajukan lagi.
                     @elseif ($statusMitra === 'Ditangguhkan')
                         Akun mitramu sedang ditangguhkan Admin. Hubungi Admin FoodLoop untuk informasi lebih lanjut.

@@ -1300,7 +1300,7 @@ code {
 
 .fl-saring-jumlah {
     font-family: var(--fl-huruf-data);
-    font-size: .75rem;
+    font-size: .6875rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     padding: .05rem .45rem;
@@ -1390,7 +1390,7 @@ code {
 
 .fl-linimasa-waktu {
     font-family: var(--fl-huruf-data);
-    font-size: .75rem;
+    font-size: .6875rem;
     color: var(--fl-teks-redup);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
