@@ -44,4 +44,5 @@ Route::middleware(['auth', 'peran:Mitra/Donatur'])
     ->group(function () {
         Route::get('/', [ProfilMitraController::class, 'edit'])->name('edit');
         Route::put('/', [ProfilMitraController::class, 'update'])->name('update');
+        Route::post('/ajukan-ulang', [ProfilMitraController::class, 'ajukanUlang'])->middleware('throttle:10,1')->name('ajukan-ulang');
     });

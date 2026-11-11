@@ -9,7 +9,9 @@
 
     @include('partials.pesan')
 
-    @includeWhen(View::exists('akun_mitra.profil._ajukan-ulang'), 'akun_mitra.profil._ajukan-ulang')
+    @if ($mitra->status_mitra === \App\Models\Mitra::STATUS_DITOLAK)
+        @include('akun_mitra.profil._ajukan-ulang')
+    @endif
 
     <x-panel class="fl-kartu-isi">
         <form method="POST" action="{{ route('profil-mitra.update') }}" novalidate>
