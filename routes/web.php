@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\DaftarController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -11,10 +12,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
 
-// Fondasi: masuk dan keluar (FOOD-32).
+// Fondasi: masuk dan keluar (FOOD-32), daftar akun (FOOD-31).
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [LoginController::class, 'form'])->name('login');
     Route::post('/masuk', [LoginController::class, 'masuk'])->name('login.proses');
+
+    Route::get('/daftar', [DaftarController::class, 'form'])->name('register');
+    Route::post('/daftar', [DaftarController::class, 'simpan'])->middleware('throttle:10,1')->name('register.simpan');
 });
 
 Route::middleware('auth')->group(function () {

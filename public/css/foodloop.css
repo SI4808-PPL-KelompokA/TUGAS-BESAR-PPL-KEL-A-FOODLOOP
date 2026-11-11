@@ -1601,10 +1601,38 @@ code {
     display: block;
 }
 
+/* Isi halaman tamu: judul di atas kartu form */
+.fl-tamu-isi {
+    padding: 2.5rem 1.25rem 3.5rem;
+}
+
+.fl-tamu-judul {
+    max-width: 720px;
+    margin: 0 auto 1.5rem;
+}
+
+.fl-tamu-judul h1 {
+    font-size: clamp(2.25rem, 1.7rem + 1.8vw, 3rem);
+    color: var(--fl-hijau-tekan);
+    margin: 0;
+}
+
+.fl-tamu-judul p {
+    margin: .5rem 0 0;
+    color: var(--fl-teks-redup);
+    max-width: 62ch;
+}
+
 .fl-kartu-form {
     max-width: 720px;
-    margin: 2.5rem auto;
+    margin: 0 auto;
     padding: 2rem;
+}
+
+fieldset legend.form-label {
+    float: none;
+    width: auto;
+    margin-bottom: .5rem;
 }
 
 /* ============ 14. Layar kecil ============ */
@@ -1738,8 +1766,15 @@ code {
         padding: 1.5rem 1.25rem 2rem;
     }
 
+    .fl-tamu-isi {
+        padding: 1.5rem 1rem 2.5rem;
+    }
+
+    .fl-tamu-kepala {
+        padding: 0 1rem;
+    }
+
     .fl-kartu-form {
-        margin: 1rem;
         padding: 1.5rem 1.25rem;
     }
 }
