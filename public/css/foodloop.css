@@ -901,6 +901,12 @@ code {
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 
+/* Isian angka memakai huruf data, tapi contoh di placeholder tetap huruf biasa */
+.form-control.fl-data::placeholder {
+    font-family: var(--fl-huruf-isi);
+    letter-spacing: normal;
+}
+
 .form-control::placeholder {
     color: #6c766c;
     opacity: 1;
@@ -1419,6 +1425,73 @@ code {
     align-items: center;
     gap: 1rem;
     margin-top: .7rem;
+}
+
+/* Kartu isi selebar form, mis. form dan detail titik (mockup: kolom kiri, tidak selebar layar) */
+.fl-kartu-isi {
+    max-width: 760px;
+}
+
+/* Judul baris yang bisa diklik, mis. nama titik di daftar */
+a.fl-tautan-judul {
+    color: var(--fl-teks);
+    text-decoration: none;
+}
+
+a.fl-tautan-judul:hover {
+    color: var(--fl-hijau);
+    text-decoration: underline;
+}
+
+/* Penanda field opsional di samping label */
+.fl-opsional {
+    margin-left: .35rem;
+    font-weight: 500;
+    font-size: .8125rem;
+    color: var(--fl-teks-redup);
+}
+
+/* Label kecil di dalam satu kelompok isian, mis. Latitude dan Longitude di bawah "Koordinat" */
+.form-label.fl-label-kecil {
+    font-weight: 500;
+    color: var(--fl-teks-redup);
+}
+
+/* Kelompok koordinat: judul dan tombol lokasi sebaris, isian di bawah */
+.fl-koordinat {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--fl-garis);
+}
+
+.fl-koordinat-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin-bottom: .75rem;
+}
+
+.fl-koordinat legend {
+    float: none;
+    width: auto;
+    font-size: .875rem;
+}
+
+/* Tautan dengan ikon di samping nilai, mis. Lihat di OpenStreetMap */
+.fl-tautan-peta {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    margin-left: .75rem;
+    font-weight: 600;
+    font-size: .875rem;
+}
+
+.fl-tautan-peta .fl-ikon {
+    width: 1rem;
+    height: 1rem;
 }
 
 /* ============ 10. Pesan ============ */
@@ -2018,6 +2091,11 @@ fieldset legend.form-label {
 
     .fl-rincian dd {
         margin-bottom: .6rem;
+    }
+
+    .fl-tautan-peta {
+        display: flex;
+        margin: .35rem 0 0;
     }
 
     .fl-pratinjau {

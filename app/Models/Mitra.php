@@ -47,6 +47,12 @@ class Mitra extends Model
         return $this->hasMany(VerifikasiMitra::class, 'id_mitra', 'id_mitra');
     }
 
+    /** Titik pengambilan milik mitra (PBI-03). */
+    public function titikPengambilan(): HasMany
+    {
+        return $this->hasMany(TitikPengambilan::class, 'id_mitra', 'id_mitra');
+    }
+
     /** Pengajuan verifikasi paling baru. */
     public function verifikasiTerakhir(): HasOne
     {

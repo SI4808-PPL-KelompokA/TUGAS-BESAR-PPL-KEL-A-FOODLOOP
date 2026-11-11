@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Mitra;
 use App\Models\Pengguna;
 use App\Models\Peran;
+use App\Models\TitikPengambilan;
 use App\Models\VerifikasiMitra;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Storage;
  * - Beberapa mitra lain berstatus Menunggu verifikasi dan Ditolak, supaya halaman
  *   Verifikasi Mitra milik Admin punya isi. Kata sandi semuanya "password".
  * - Dokumen bukti berupa PDF dummy satu halaman di disk privat.
+ * - Warung Bu Sari punya tiga titik pengambilan contoh (mockup 4.5.10).
  */
 class AkunMitraSeeder extends Seeder
 {
@@ -30,6 +32,13 @@ class AkunMitraSeeder extends Seeder
         ['kantin.fri@foodloop.test', 'Agus Pratama', 'Kantin FRI', 'Kantin', 'Jl. Telekomunikasi No. 1, Dayeuhkolot', 'Kabupaten Bandung', '40257', 0, null, null],
         ['panitia.festival@foodloop.test', 'Nadia Putri', 'Panitia Festival Kuliner', 'Panitia acara', 'Jl. Cihampelas No. 160', 'Bandung', '40131', 5, VerifikasiMitra::KEPUTUSAN_TOLAK,
             'Dokumen yang diunggah tidak terbaca. Mohon unggah ulang foto KTP penanggung jawab yang lebih jelas.'],
+    ];
+
+    /** Titik pengambilan contoh untuk Warung Bu Sari: nama, alamat, patokan, latitude, longitude. */
+    private const TITIK_CONTOH = [
+        ['Warung Utama', 'Jl. Dipatiukur No. 12, Coblong, Bandung', 'Pintu depan, sebelah apotek', -6.8915000, 107.6159000],
+        ['Dapur Produksi', 'Jl. Buah Batu No. 88, Bandung', 'Pintu belakang, dekat parkiran', -6.9395000, 107.6236000],
+        ['Gerai Cabang Dago', 'Jl. Ir. H. Juanda No. 45, Bandung', 'Seberang minimarket', -6.8858000, 107.6134000],
     ];
 
     public function run(): void
@@ -78,6 +87,15 @@ class AkunMitraSeeder extends Seeder
                 'id_admin' => $keputusan ? $admin?->id_pengguna : null,
                 'tanggal_keputusan' => $keputusan ? $diajukan->copy()->addDay() : null,
             ]);
+
+            if ($email === 'mitra@foodloop.test') {
+                foreach (self::TITIK_CONTOH as [$nama, $alamat, $patokan, $lat, $lng]) {
+                    TitikPengambilan::updateOrCreate(
+                        ['id_mitra' => $mitra->id_mitra, 'nama_titik' => $nama],
+                        ['alamat' => $alamat, 'patokan' => $patokan, 'latitude' => $lat, 'longitude' => $lng],
+                    );
+                }
+            }
         }
     }
 

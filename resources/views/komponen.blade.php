@@ -147,6 +147,28 @@
                             </select>
                         </div>
                         <div class="col-12">
+                            <label for="contohPatokan" class="form-label">Patokan <span class="fl-opsional">opsional</span></label>
+                            <input type="text" id="contohPatokan" class="form-control" placeholder="Mis. Pintu belakang, dekat parkiran">
+                        </div>
+                        <div class="col-12">
+                            <fieldset class="fl-koordinat mt-0">
+                                <div class="fl-koordinat-kepala">
+                                    <legend class="form-label mb-0">Koordinat</legend>
+                                    <button type="button" class="btn btn-sekunder btn-sm"><x-ikon nama="lokasi" />Gunakan lokasi saya</button>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <label for="contohLat" class="form-label fl-label-kecil">Latitude</label>
+                                        <input type="text" id="contohLat" class="form-control fl-data" placeholder="Mis. -6.8915" value="-6.8915" inputmode="decimal">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="contohLng" class="form-label fl-label-kecil">Longitude</label>
+                                        <input type="text" id="contohLng" class="form-control fl-data" placeholder="Mis. 107.6107" inputmode="decimal">
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+                        <div class="col-12">
                             <label for="contohSalah" class="form-label">Latitude</label>
                             <input type="text" id="contohSalah" class="form-control is-invalid" value="abc" aria-describedby="contohGalat">
                             <div class="invalid-feedback" id="contohGalat">Latitude harus berupa angka antara -90 dan 90.</div>
