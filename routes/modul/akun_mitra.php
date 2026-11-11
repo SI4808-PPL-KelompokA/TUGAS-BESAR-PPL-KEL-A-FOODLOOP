@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AkunMitra\ProfilMitraController;
 use App\Http\Controllers\AkunMitra\TitikPengambilanController;
 use App\Http\Controllers\AkunMitra\VerifikasiMitraController;
 use Illuminate\Support\Facades\Route;
@@ -34,4 +35,13 @@ Route::middleware(['auth', 'peran:Mitra/Donatur'])
         Route::get('/{titik}/ubah', [TitikPengambilanController::class, 'edit'])->whereNumber('titik')->name('edit');
         Route::put('/{titik}', [TitikPengambilanController::class, 'update'])->whereNumber('titik')->name('update');
         Route::delete('/{titik}', [TitikPengambilanController::class, 'destroy'])->whereNumber('titik')->name('destroy');
+    });
+
+// PBI-02 (FOOD-10): Mitra/Donatur melihat dan memperbarui profil usahanya (semua status mitra).
+Route::middleware(['auth', 'peran:Mitra/Donatur'])
+    ->prefix('profil-mitra')
+    ->name('profil-mitra.')
+    ->group(function () {
+        Route::get('/', [ProfilMitraController::class, 'edit'])->name('edit');
+        Route::put('/', [ProfilMitraController::class, 'update'])->name('update');
     });
