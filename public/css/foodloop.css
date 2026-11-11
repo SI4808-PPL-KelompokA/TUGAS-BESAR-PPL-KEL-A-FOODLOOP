@@ -966,6 +966,14 @@ code {
     box-shadow: 0 0 0 3px rgba(194, 53, 31, .22);
 }
 
+.form-check-input.is-invalid {
+    border-color: var(--fl-merah);
+}
+
+.form-check-input.is-invalid ~ .form-check-label {
+    color: var(--fl-teks);
+}
+
 .invalid-feedback {
     color: var(--fl-merah-teks);
     font-weight: 600;
@@ -1050,7 +1058,8 @@ code {
     border-bottom: 1px solid var(--fl-garis);
 }
 
-.fl-form-bagian:first-child {
+.fl-form-bagian:first-child,
+.fl-form-bagian:first-of-type {
     margin-top: 0;
 }
 
@@ -1126,7 +1135,7 @@ code {
 
 .fl-pilihan-kartu:has(input:checked) {
     border-color: var(--fl-hijau);
-    background: #f4f9f1;
+    background: var(--fl-hijau-lembut);
     box-shadow: inset 0 0 0 1px var(--fl-hijau);
 }
 
@@ -1166,7 +1175,7 @@ code {
 .fl-unggah:hover,
 .fl-unggah.diseret {
     border-color: var(--fl-hijau);
-    background: #f4f9f1;
+    background: var(--fl-hijau-lembut);
 }
 
 .fl-unggah:has(input:focus-visible) {
@@ -1215,7 +1224,7 @@ code {
 .fl-unggah[data-berkas] {
     border-style: solid;
     border-color: var(--fl-hijau);
-    background: #f4f9f1;
+    background: var(--fl-hijau-lembut);
 }
 
 .fl-unggah[data-berkas] .fl-unggah-judul::after {

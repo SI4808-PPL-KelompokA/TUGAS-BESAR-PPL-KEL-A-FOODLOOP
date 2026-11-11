@@ -78,7 +78,7 @@
                     <div class="col-md-6">
                         <label for="kode_pos" class="form-label">Kode pos</label>
                         <input type="text" id="kode_pos" name="kode_pos" value="{{ old('kode_pos') }}"
-                            class="form-control fl-data @error('kode_pos') is-invalid @enderror" placeholder="Mis. 40257"
+                            class="form-control @error('kode_pos') is-invalid @enderror" placeholder="Mis. 40257"
                             autocomplete="postal-code" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" required
                             @error('kode_pos') aria-describedby="galatKodePos" aria-invalid="true" @enderror>
                         @error('kode_pos')
