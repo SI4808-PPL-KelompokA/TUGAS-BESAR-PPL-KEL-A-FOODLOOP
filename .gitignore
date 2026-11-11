@@ -22,3 +22,9 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Berkas kerja lokal (tinjauan tampilan dan alat desain), jangan di-commit
+/public/_tinjau
+/.impeccable/*
+!/.impeccable/design.json
+/.claude/launch.json

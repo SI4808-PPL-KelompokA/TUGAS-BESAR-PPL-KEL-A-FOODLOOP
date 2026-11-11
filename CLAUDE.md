@@ -10,7 +10,7 @@ Kalau ragu, ikuti proposal. Jangan mengarang fitur, tabel, atau kolom di luar pr
 
 ## Stack (jangan diganti)
 - Laravel (PHP) + MySQL, arsitektur MVC monolith
-- Tampilan: **Blade + Bootstrap 5 via CDN**, ditambah font Fredoka dan Nunito Sans via Google Fonts (sudah dipasang di layout). Tidak pakai Tailwind, tidak pakai React/Vue.
+- Tampilan: **Blade + Bootstrap 5 via CDN**, ditambah font Sofia Sans, Sofia Sans Extra Condensed, dan Azeret Mono via Google Fonts (sudah dipasang di layout). Tidak pakai Tailwind, tidak pakai React/Vue.
 - JavaScript seperlunya (vanilla). Jangan tambah package Composer/NPM tanpa tanya dulu ke Nug.
 - Package yang sudah disetujui kalau dibutuhkan: Leaflet + OpenStreetMap (peta, PBI-09), barryvdh/laravel-dompdf (PDF, PBI-18).
 - Foto/berkas: storage lokal Laravel (`php artisan storage:link`).
@@ -60,8 +60,8 @@ Semua file di `routes/modul/` dimuat otomatis oleh `routes/web.php`, dan semua s
 5. Jangan hapus atau ubah data seeder modul lain.
 
 ## Tampilan (struktur ikut Figma, gaya ikut FoodLoop)
-Mockup Figma berupa wireframe abu-abu. Dari mockup, tiru **struktur, menu, dan isi**-nya. Untuk **warna, huruf, dan bentuk**, pakai gaya FoodLoop yang sudah jadi di `public/css/foodloop.css` (hijau dan oranye dari logo, latar krem).
-- Layout dashboard: sidebar kiri 240px (logo + menu sesuai peran), topbar (pencarian, Notifikasi, avatar + dropdown Profil saya / Keluar), konten di kanan.
+Mockup Figma berupa wireframe abu-abu. Dari mockup, tiru **struktur, menu, dan isi**-nya. Untuk **warna, huruf, dan bentuk**, pakai gaya FoodLoop yang sudah jadi di `public/css/foodloop.css`: latar krem hangat, hijau gelap dari logo sebagai warna utama, garis tipis lembut, sudut agak membulat. Tanggal, angka, dan kode tampil seperti cetakan label rak.
+- Layout dashboard: sidebar kiri 240px (logo + menu sesuai peran; menu yang modulnya belum ada dikumpulkan di bawah "Segera hadir"), topbar (tanggal dan jam, Notifikasi bila modulnya ada, avatar + dropdown Profil saya / Keluar), konten di kanan.
 - Halaman login: dua kolom, kiri slogan, kanan kartu form. Halaman daftar: satu kartu form di tengah.
 - Pakai layout bersama `layouts/app.blade.php` (milik Nug), jangan bikin layout sendiri.
 - Teks dan isi contoh di Figma (mis. "Warung Bu Sari") hanya contoh, data asli dari database.
@@ -70,23 +70,27 @@ Mockup Figma berupa wireframe abu-abu. Dari mockup, tiru **struktur, menu, dan i
 1. **Jangan menulis warna, bayangan, ukuran huruf, atau `style="..."` berisi warna di view.** Jangan menambah `<style>`, file CSS, font, atau CDN sendiri (termasuk Tailwind).
 2. Pakai kelas Bootstrap 5 biasa atau komponen di bawah. Kelas Bootstrap (`btn`, `card`, `table`, `badge`, `alert`, `form-control`, `modal`) sudah otomatis bertema FoodLoop.
 3. Butuh gaya atau komponen yang belum ada? Kabari Nug supaya ditambahkan di `foodloop.css`, jangan bikin sendiri.
-4. Satu tombol utama (`btn-utama`) per layar. Oranye (`btn-aksen`) hanya untuk ajakan terpenting.
-5. Status selalu ditampilkan lewat `<x-status>`, jangan memilih warna badge sendiri.
+4. Satu tombol utama (`btn-utama`, hijau gelap) per layar. Oranye (`btn-aksen`) hanya untuk ajakan terpenting.
+5. Status selalu ditampilkan lewat `<x-status>`, jangan memilih warna badge sendiri. Kuning hanya muncul lewat cap status yang menunggu tindakan (lihat daftar warna status di bawah).
+6. Huruf mono kapital (`fl-cap`, `fl-data`) hanya untuk keterangan kecil, tanggal, angka, dan kode. Judul halaman otomatis memakai huruf judul; judul panel dan bagian form memakai huruf biasa.
+7. Ikon hanya lewat `<x-ikon>`, jangan pakai emoji, tanda "+" sebagai ikon, atau ikon dari pustaka lain.
 
 ### Komponen tampilan
 Contoh hidup semua komponen: buka `/komponen` setelah login (hanya di `APP_ENV=local`).
 
 | Kebutuhan | Cara pakai |
 |---|---|
-| Judul halaman + tombol aksi | `<x-kepala-halaman judul="Titik Pengambilan"><a href="..." class="btn btn-utama">+ Tambah titik</a></x-kepala-halaman>` |
+| Judul halaman + tombol aksi | `<x-kepala-halaman judul="Titik Pengambilan"><a href="..." class="btn btn-utama"><x-ikon nama="tambah" />Tambah titik</a></x-kepala-halaman>` |
 | Judul + tautan kembali | `<x-kepala-halaman judul="Tambah titik" :kembali="route('...')" teks-kembali="Kembali ke daftar titik" />` |
 | Kotak putih berjudul | `<x-panel judul="Daftar titik">...</x-panel>`, tombol di kanan judul lewat `<x-slot:aksi>...</x-slot:aksi>` |
 | Kotak putih polos | `<x-panel>...</x-panel>` atau `<div class="fl-panel">` atau `<div class="card">` |
-| Angka ringkasan | `<div class="fl-statistik-baris"><x-statistik label="Listing aktif" :angka="$n" /> ...</div>` (`:angka` null = belum ada data) |
+| Angka ringkasan berikon | `<div class="fl-statistik-baris"><x-statistik label="Listing aktif" :angka="$n" ikon="kotak" /> ...</div>` (`:angka` null = modul pemilik datanya belum dibuat, tampil "Segera hadir"; angka 0 tetap 0; opsional `catatan="..."`) |
 | Badge status | `<x-status :nilai="$listing->status_listing" />` (warna otomatis dari status baku) |
-| Daftar kosong | `<x-kosong judul="Belum ada listing">Kalimat arahan.<x-slot:aksi>tombol</x-slot:aksi></x-kosong>` |
+| Daftar kosong | `<x-kosong judul="Belum ada listing" ikon="kotak">Kalimat arahan.<x-slot:aksi>tombol</x-slot:aksi></x-kosong>` (ikon opsional). Judulnya jujur: "Belum ada listing" kalau memang kosong, "Segera hadir" kalau modulnya belum dibuat. |
+| Ikon | `<x-ikon nama="lokasi" />`. Nama: tambah, kotak, masuk, jam, daun, perisai, toko, bendera, rute, centang, hati, kalender, lokasi, lonceng, orang, buku, cari |
+| Keterangan kecil / angka | `<span class="fl-cap">Sisa porsi</span>`, `<span class="fl-data">FL-7K2Q</span>` |
 | Pesan sukses/gagal | `@include('partials.pesan')` + controller `->with('sukses', '...')` / `->with('galat', '...')` |
-| Tabel | `<div class="fl-tabel"><table class="table">...</table></div>` |
+| Tabel | `<div class="fl-tabel"><table class="table">...</table></div>`; sel tanggal, jam, dan kode pakai `<td class="fl-data">` |
 | Daftar baris (gambar, judul, aksi) | `<ul class="fl-daftar"><li>` berisi `fl-daftar-gambar`, `fl-daftar-isi` (`fl-daftar-judul`, `fl-daftar-ket`), `fl-daftar-aksi` |
 | Form | `form-label` di atas `form-control` / `form-select`; salah: kelas `is-invalid` + `<div class="invalid-feedback">`; bantuan: `form-text` |
 | Judul bagian form | `<h2 class="fl-form-bagian">Data usaha</h2>` |
@@ -95,13 +99,15 @@ Contoh hidup semua komponen: buka `/komponen` setelah login (hanya di `APP_ENV=l
 Tombol:
 | Kelas | Untuk |
 |---|---|
-| `btn btn-utama` (sama: `btn-primary`, `btn-dark`) | aksi utama: Simpan, Tambah, Setujui |
+| `btn btn-utama` (sama: `btn-primary`, `btn-dark`) | aksi utama, hijau gelap: Simpan, Tambah, Setujui |
 | `btn btn-sekunder` (sama: `btn-outline-secondary`, `btn-light`) | Batal, Ubah, Lihat semua |
-| `btn btn-aksen` | ajakan terpenting di halaman, mis. Ajukan permintaan |
+| `btn btn-aksen` | oranye, ajakan terpenting di halaman, mis. Ajukan permintaan |
 | `btn btn-bahaya` / `btn btn-outline-danger` | Tangguhkan, Tolak / Hapus |
 | tambah `btn-sm` | tombol kecil di baris tabel atau daftar |
 
-Warna status di `<x-status>`: hijau (Aktif, Terverifikasi, Disetujui, Selesai, Diserahkan, Terbit, Berlangsung, Ditindaklanjuti), kuning (Menunggu, Menunggu verifikasi, Menunggu Persetujuan, Dijadwalkan, Baru, Ditinjau, Akan Datang, Draf), oranye (Dalam pengantaran), merah (Ditolak, Ditangguhkan), abu (Ditutup, Habis, Kedaluwarsa, Dibatalkan, Diarsipkan).
+Warna status di `<x-status>`: hijau (Aktif, Terverifikasi, Disetujui, Selesai, Diserahkan, Terbit, Berlangsung, Ditindaklanjuti, Berhasil), kuning (Menunggu, Menunggu verifikasi, Menunggu Persetujuan, Dijadwalkan, Baru, Ditinjau, Akan Datang, Draf), oranye (Dalam pengantaran), merah (Ditolak, Ditangguhkan, Gagal), krem abu (Ditutup, Habis, Kedaluwarsa, Dibatalkan, Diarsipkan).
+
+Acuan desain lengkap (warna, huruf, bentuk, komponen): `DESIGN.md`. Fakta produk untuk desain: `PRODUCT.md`.
 
 ## Cara kerja yang diminta
 - Mulai dengan **rencana singkat** (file apa yang dibuat/diubah), tunggu manusia setuju, baru nulis kode.
