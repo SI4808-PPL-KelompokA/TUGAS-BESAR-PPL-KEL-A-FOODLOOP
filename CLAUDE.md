@@ -87,13 +87,17 @@ Contoh hidup semua komponen: buka `/komponen` setelah login (hanya di `APP_ENV=l
 | Angka ringkasan berikon | `<div class="fl-statistik-baris"><x-statistik label="Listing aktif" :angka="$n" ikon="kotak" /> ...</div>` (`:angka` null = modul pemilik datanya belum dibuat, tampil "Segera hadir"; angka 0 tetap 0; opsional `catatan="..."`) |
 | Badge status | `<x-status :nilai="$listing->status_listing" />` (warna otomatis dari status baku) |
 | Daftar kosong | `<x-kosong judul="Belum ada listing" ikon="kotak">Kalimat arahan.<x-slot:aksi>tombol</x-slot:aksi></x-kosong>` (ikon opsional). Judulnya jujur: "Belum ada listing" kalau memang kosong, "Segera hadir" kalau modulnya belum dibuat. |
-| Ikon | `<x-ikon nama="lokasi" />`. Nama: tambah, kotak, masuk, jam, daun, perisai, toko, bendera, rute, centang, hati, kalender, lokasi, lonceng, orang, buku, cari |
+| Ikon | `<x-ikon nama="lokasi" />`. Nama: tambah, kotak, sepeda, unggah, dokumen, masuk, jam, daun, perisai, toko, bendera, rute, centang, hati, kalender, lokasi, lonceng, orang, buku, cari |
 | Keterangan kecil / angka | `<span class="fl-cap">Sisa porsi</span>`, `<span class="fl-data">FL-7K2Q</span>` |
 | Pesan sukses/gagal | `@include('partials.pesan')` + controller `->with('sukses', '...')` / `->with('galat', '...')` |
 | Tabel | `<div class="fl-tabel"><table class="table">...</table></div>`; sel tanggal, jam, dan kode pakai `<td class="fl-data">` |
 | Daftar baris (gambar, judul, aksi) | `<ul class="fl-daftar"><li>` berisi `fl-daftar-gambar`, `fl-daftar-isi` (`fl-daftar-judul`, `fl-daftar-ket`), `fl-daftar-aksi` |
 | Form | `form-label` di atas `form-control` / `form-select`; salah: kelas `is-invalid` + `<div class="invalid-feedback">`; bantuan: `form-text` |
 | Judul bagian form | `<h2 class="fl-form-bagian">Data usaha</h2>` |
+| Pilihan berupa kartu | `<div class="fl-pilihan">` berisi `<label class="fl-pilihan-kartu"><input type="radio">` + `fl-pilihan-ikon`, `fl-pilihan-judul`, `fl-pilihan-ket` |
+| Unggah berkas | `<label class="fl-unggah"><input type="file">` + `fl-unggah-ikon`, `fl-unggah-judul`, `fl-unggah-ket`; nama berkas tampil otomatis |
+| Kata sandi + Lihat | `<div class="fl-gabung"><input type="password" id="x" class="form-control"><button type="button" class="fl-lihat-sandi" aria-controls="x">Lihat</button></div>` |
+| Tombol kirim memproses | `<button type="submit" data-memproses="Menyimpan">` (cegah kirim ganda otomatis) |
 | Tombol akhir form | `<div class="fl-form-aksi">` berisi Batal (`btn-sekunder`) lalu Simpan (`btn-utama`) |
 
 Tombol:
@@ -141,6 +145,11 @@ Dibuat oleh `AkunContohSeeder` saat `php artisan migrate:fresh --seed`, hanya ji
 - Akun berstatus Ditangguhkan otomatis dikeluarkan (middleware `PastikanAkunAktif`).
 - Timezone aplikasi dan koneksi MySQL = `Asia/Jakarta` (WIB).
 - Halaman masuk: `/masuk` (route `login`), keluar: `POST /keluar` (route `logout`), dashboard: `/dashboard` (route `dashboard`).
+- Daftar Penerima/Relawan: `/daftar` (route `register`). Daftar mitra: `/daftar/mitra` (route `register.mitra`). Peran selalu ditetapkan server; `id_peran` tidak pernah diterima dari form.
+- Data usaha mitra: `auth()->user()->mitra` (model `App\Models\Mitra`, tabel `mitra`). Cek boleh membuat listing: `auth()->user()->mitra?->terverifikasi()`.
+- Alamat mitra disimpan satu kolom `alamat` (sesuai ERD). Bagian-bagiannya: `$mitra->alamat_jalan`, `$mitra->kota`, `$mitra->kode_pos`; menyimpan: `Mitra::gabungAlamat($jalan, $kota, $kodePos)`.
+- Jenis mitra (ERD 4.3.1): `Mitra::JENIS` = Kantin, Restoran, Toko roti, Katering, Panitia acara.
+- Dokumen verifikasi mitra ada di disk privat `local` (`storage/app/private/verifikasi_mitra`), hanya untuk Admin.
 - Halaman wajib login: `->middleware('auth')`. Batasi peran: `->middleware(['auth', 'peran:Admin'])`, `'peran:Mitra/Donatur'`, atau beberapa sekaligus `'peran:Penerima,Relawan'`.
 
 ### Catatan layout
