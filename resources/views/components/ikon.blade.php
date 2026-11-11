@@ -2,7 +2,7 @@
     Ikon garis FoodLoop (satu gaya: garis 1,75, ujung membulat). Warna mengikuti teks.
     Pakai: <x-ikon nama="kotak" />
     Nama yang tersedia: tambah, kotak, masuk, jam, daun, perisai, toko, bendera, rute,
-    centang, hati, kalender, lokasi, lonceng, orang, buku, cari.
+    centang, hati, kalender, lokasi, lonceng, orang, buku, cari, sepeda, unggah, dokumen.
     Butuh ikon lain? Kabari Nug supaya ditambahkan di sini.
 --}}
 @props(['nama'])
@@ -25,6 +25,9 @@
         'lonceng' => '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
         'orang' => '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
         'buku' => '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+        'sepeda' => '<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9L8.5 6H7M15 9l-2 8"/>',
+        'unggah' => '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+        'dokumen' => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
         'cari' => '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
     ];
 @endphp

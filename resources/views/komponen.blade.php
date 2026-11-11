@@ -152,6 +152,34 @@
                             <div class="invalid-feedback" id="contohGalat">Latitude harus berupa angka antara -90 dan 90.</div>
                         </div>
                         <div class="col-12">
+                            <span class="form-label d-block">Pilihan berupa kartu</span>
+                            <div class="fl-pilihan" role="radiogroup" aria-label="Contoh pilihan peran">
+                                <label class="fl-pilihan-kartu">
+                                    <input type="radio" name="contohPeran" value="penerima" checked>
+                                    <span class="fl-pilihan-ikon"><x-ikon nama="hati" /></span>
+                                    <span class="fl-pilihan-judul">Penerima</span>
+                                    <span class="fl-pilihan-ket">Mencari dan meminta makanan.</span>
+                                </label>
+                                <label class="fl-pilihan-kartu">
+                                    <input type="radio" name="contohPeran" value="relawan">
+                                    <span class="fl-pilihan-ikon"><x-ikon nama="sepeda" /></span>
+                                    <span class="fl-pilihan-judul">Relawan</span>
+                                    <span class="fl-pilihan-ket">Membantu mengantar makanan.</span>
+                                </label>
+                            </div>
+                            <div class="form-text"><code>.fl-pilihan</code> berisi <code>label.fl-pilihan-kartu</code> dengan <code>input type="radio"</code> di dalamnya.</div>
+                        </div>
+                        <div class="col-12">
+                            <span class="form-label d-block">Unggah berkas</span>
+                            <label class="fl-unggah">
+                                <input type="file" accept=".pdf,.jpg,.jpeg,.png">
+                                <span class="fl-unggah-ikon"><x-ikon nama="unggah" /></span>
+                                <span class="fl-unggah-judul">Seret berkas ke sini atau <u>pilih berkas</u></span>
+                                <span class="fl-unggah-ket">PDF, JPG, atau PNG, maks. 5 MB</span>
+                            </label>
+                            <div class="form-text"><code>label.fl-unggah</code> berisi <code>input type="file"</code>; nama berkas tampil otomatis setelah dipilih.</div>
+                        </div>
+                        <div class="col-12">
                             <label for="contohKunci" class="form-label">Peran</label>
                             <input type="text" id="contohKunci" class="form-control" value="Mitra/Donatur" disabled>
                             <div class="form-text">Peran tidak dapat diubah.</div>

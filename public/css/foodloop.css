@@ -1063,6 +1063,180 @@ code {
     margin-top: 1.75rem;
 }
 
+/* Pilihan berupa kartu (radio), mis. peran Penerima atau Relawan.
+   <div class="fl-pilihan"> berisi beberapa <label class="fl-pilihan-kartu"> dengan
+   <input type="radio"> di dalamnya, lalu ikon, judul, dan keterangan. */
+.fl-pilihan {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: .75rem;
+}
+
+.fl-pilihan-kartu {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: .8rem;
+    align-items: start;
+    padding: .95rem 1rem;
+    background: var(--fl-permukaan);
+    border: 1px solid var(--fl-garis-kuat);
+    border-radius: var(--fl-sudut);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+.fl-pilihan-kartu:hover {
+    border-color: #b8ab8f;
+}
+
+.fl-pilihan-kartu input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.fl-pilihan-ikon {
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--fl-permukaan-redup);
+    color: var(--fl-teks-redup);
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.fl-pilihan-ikon .fl-ikon {
+    width: 20px;
+    height: 20px;
+}
+
+.fl-pilihan-judul {
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.fl-pilihan-ket {
+    font-size: .8125rem;
+    color: var(--fl-teks-redup);
+    line-height: 1.4;
+}
+
+.fl-pilihan-kartu:has(input:checked) {
+    border-color: var(--fl-hijau);
+    background: #f4f9f1;
+    box-shadow: inset 0 0 0 1px var(--fl-hijau);
+}
+
+.fl-pilihan-kartu:has(input:checked) .fl-pilihan-ikon {
+    background: var(--fl-hijau);
+    color: #fff;
+}
+
+.fl-pilihan-kartu:has(input:focus-visible) {
+    box-shadow: var(--fl-fokus), inset 0 0 0 1px var(--fl-hijau);
+}
+
+.fl-pilihan.is-invalid .fl-pilihan-kartu {
+    border-color: var(--fl-merah);
+}
+
+.fl-pilihan.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+/* Kotak unggah berkas: <label class="fl-unggah"> berisi <input type="file">.
+   Bisa diklik atau diseret; nama berkas tampil lewat data-berkas (lihat JS di view). */
+.fl-unggah {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: .2rem;
+    padding: 1.6rem 1.25rem;
+    text-align: center;
+    background: rgba(243, 236, 222, .45);
+    border: 1px dashed var(--fl-garis-kuat);
+    border-radius: var(--fl-sudut);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.fl-unggah:hover,
+.fl-unggah.diseret {
+    border-color: var(--fl-hijau);
+    background: #f4f9f1;
+}
+
+.fl-unggah:has(input:focus-visible) {
+    border-color: var(--fl-hijau);
+    box-shadow: var(--fl-fokus);
+}
+
+.fl-unggah input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.fl-unggah-ikon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--fl-hijau-lembut);
+    color: var(--fl-hijau);
+    margin-bottom: .45rem;
+}
+
+.fl-unggah-ikon .fl-ikon {
+    width: 22px;
+    height: 22px;
+}
+
+.fl-unggah-judul {
+    font-weight: 700;
+}
+
+.fl-unggah-judul u {
+    color: var(--fl-hijau);
+    text-underline-offset: .2em;
+}
+
+.fl-unggah-ket {
+    font-size: .8125rem;
+    color: var(--fl-teks-redup);
+}
+
+/* Setelah berkas dipilih */
+.fl-unggah[data-berkas] {
+    border-style: solid;
+    border-color: var(--fl-hijau);
+    background: #f4f9f1;
+}
+
+.fl-unggah[data-berkas] .fl-unggah-judul::after {
+    content: attr(data-berkas);
+    display: block;
+    font-family: var(--fl-huruf-data);
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--fl-hijau);
+    margin-top: .25rem;
+    overflow-wrap: anywhere;
+}
+
+.fl-unggah.is-invalid {
+    border-color: var(--fl-merah);
+}
+
+.fl-unggah.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
 /* ============ 10. Pesan ============ */
 .alert {
     --bs-alert-border-radius: var(--fl-sudut);
