@@ -14,8 +14,8 @@ Baca sekali, simpan. Cuma 5 menit. Kalau bingung, tanya Nug di grup, jangan neba
 | Siapa | Kerjain duluan (minggu 1) | Lanjut (minggu 2) |
 |---|---|---|
 | Nug | Layout + login + registrasi (FOOD-30, 31, 32), PBI-03 (FOOD-11) | Verifikasi mitra (FOOD-33), PBI-02 (FOOD-10) |
-| Ica | PBI-04 Buat listing (FOOD-12) | PBI-05 (FOOD-13) |
-| Nico | PBI-07 Pencarian (FOOD-15) | PBI-08 (FOOD-16) |
+| Ica | PBI-04 Listing (CRUD + pencarian) (FOOD-12) | PBI-05 (FOOD-13) |
+| Nico | PBI-07 Permintaan (FOOD-15) | PBI-08 (FOOD-16) |
 | Bitha | PBI-10 (FOOD-18) | PBI-12 (FOOD-20) |
 | Intan | PBI-13 (FOOD-21) | PBI-14 (FOOD-22) |
 | Rhein | PBI-16 (FOOD-24) | PBI-17 (FOOD-25) |
