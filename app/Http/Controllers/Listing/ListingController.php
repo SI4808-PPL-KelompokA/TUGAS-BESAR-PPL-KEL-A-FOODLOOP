@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers\Listing;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Listing\SimpanListingRequest;
+use App\Models\KategoriMakanan;
+use App\Models\Listing;
+use App\Models\Mitra;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Throwable;
+
+class ListingController extends Controller
+{
+    /**
+     * Menampilkan daftar listing milik mitra yang sedang login.
+     */
+    public function index(Request $request): View
+    {
+        $mitra = $this->mitra($request);
+
+        return view('listing.index', [
+            'daftarListing' => Listing::with([
+                'titikPengambilan',
+                'kategori',
+            ])
+                ->where('id_mitra', $mitra->id_mitra)
+                ->latest('id_listing')
+                ->get(),
+        ]);
+    }
+
+    /**
+     * Menampilkan form tambah listing.
+     */
+    public function create(Request $request): View|RedirectResponse
+    {
+        $mitra = $this->mitra($request);
+
+        // Mitra harus memiliki minimal satu titik pengambilan.
+        if (! $mitra->titikPengambilan()->exists()) {
+            return redirect()
+                ->route('titik-pengambilan.index')
+                ->with(
+                    'galat',
+                    'Tambahkan minimal satu titik pengambilan dulu sebelum membuat listing.'
+                );
+        }
+
+        return view('listing.form', $this->dataForm($mitra, new Listing));
+    }
+
+    /**
+     * Menyimpan listing baru.
+     */
+    public function store(SimpanListingRequest $request): RedirectResponse
+    {
+        $mitra = $this->mitra($request);
+
+        $data = $request->validated();
+
+        // Listing Gratis tidak membutuhkan harga.
+        $data['harga'] = $data['tipe_listing'] === Listing::TIPE_DISKON
+            ? $data['harga']
+            : null;
+
+        $data['id_mitra'] = $mitra->id_mitra;
+        $data['status_listing'] = Listing::STATUS_AKTIF;
+        $data['foto'] = $request->file('foto')->store('listing', 'public');
+
+        try {
+            $listing = Listing::create($data);
+        } catch (Throwable $e) {
+            // Hapus foto jika penyimpanan listing gagal.
+            Storage::disk('public')->delete($data['foto']);
+
+            throw $e;
+        }
+
+        return redirect()
+            ->route('listing.index')
+            ->with(
+                'sukses',
+                "Listing \"{$listing->nama_makanan}\" berhasil dibuat dan berstatus Aktif."
+            );
+    }
+
+    /**
+     * Menyiapkan data untuk form listing.
+     */
+    private function dataForm(Mitra $mitra, Listing $listing): array
+    {
+        return [
+            'listing' => $listing,
+            'daftarTitik' => $mitra->titikPengambilan()
+                ->orderBy('nama_titik')
+                ->get(),
+            'daftarKategori' => KategoriMakanan::orderBy(
+                'id_kategori_makanan'
+            )->get(),
+        ];
+    }
+
+    /**
+     * Mengambil data mitra dari pengguna yang sedang login.
+     */
+    private function mitra(Request $request): Mitra
+    {
+        $mitra = $request->user()->mitra()->first();
+
+        abort_unless(
+            $mitra,
+            403,
+            'Akun ini belum punya data usaha mitra.'
+        );
+
+        return $mitra;
+    }
+}

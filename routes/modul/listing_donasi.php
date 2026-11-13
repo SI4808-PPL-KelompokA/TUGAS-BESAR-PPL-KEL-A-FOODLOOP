@@ -1,9 +1,26 @@
 <?php
 
+use App\Http\Controllers\Listing\ListingController;
 use Illuminate\Support\Facades\Route;
 
 /*
 | Modul 2 Listing Donasi (pemilik: Ica, PBI-04, 05, 06).
-| Tulis semua route modul ini di sini. File ini dimuat otomatis oleh routes/web.php,
-| jadi jangan menambah route di routes/web.php.
+| File ini dimuat otomatis oleh routes/web.php.
 */
+
+Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])
+    ->prefix('listing-makanan')
+    ->name('listing.')
+    ->group(function () {
+        // Menampilkan daftar listing milik mitra.
+        Route::get('/', [ListingController::class, 'index'])
+            ->name('index');
+
+        // Menampilkan form tambah listing.
+        Route::get('/tambah', [ListingController::class, 'create'])
+            ->name('create');
+
+        // Menyimpan listing baru.
+        Route::post('/', [ListingController::class, 'store'])
+            ->name('store');
+    });

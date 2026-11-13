@@ -2,16 +2,25 @@
 
 namespace Database\Seeders;
 
+use App\Models\KategoriMakanan;
 use Illuminate\Database\Seeder;
 
-/**
- * Data contoh Modul 2 Listing Donasi (pemilik: Ica).
- * Dipanggil otomatis dari DatabaseSeeder, jadi cukup isi run() di sini.
- */
 class ListingDonasiSeeder extends Seeder
 {
     public function run(): void
     {
-        //
+        $daftarKategori = [
+            'Makanan berat',
+            'Roti & kue',
+            'Buah & sayur',
+            'Minuman',
+            'Lainnya',
+        ];
+
+        foreach ($daftarKategori as $namaKategori) {
+            KategoriMakanan::firstOrCreate([
+                'nama_kategori' => $namaKategori,
+            ]);
+        }
     }
 }
