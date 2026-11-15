@@ -21,7 +21,7 @@ class PermintaanMasukController extends Controller
     {
         $idMitra = $this->idMitraLogin();
 
-        $permintaan = Permintaan::with(['listing', 'penerima'])
+        $permintaan = Permintaan::with(['listing.kategori', 'penerima'])
             ->whereHas('listing', fn ($q) => $q->where('id_mitra', $idMitra))
             ->orderByRaw('status_permintaan = ? desc', [Permintaan::MENUNGGU])
             ->orderByDesc('waktu_pengajuan')
