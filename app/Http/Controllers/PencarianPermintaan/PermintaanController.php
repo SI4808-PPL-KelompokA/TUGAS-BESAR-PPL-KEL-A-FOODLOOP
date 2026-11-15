@@ -12,25 +12,52 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * PBI-07 (sisi Penerima): ajukan permintaan atas sebuah listing dan lihat statusnya.
+ * PBI-07 (sisi Penerima): ajukan permintaan atas sebuah listing dan lihat riwayatnya.
  */
 class PermintaanController extends Controller
 {
-    /** Form ajukan permintaan. */
-    public function create(Listing $listing)
+    private const STATUS = [
+        Permintaan::MENUNGGU,
+        Permintaan::DISETUJUI,
+        Permintaan::DITOLAK,
+        Permintaan::SELESAI,
+    ];
+
+    /** Halaman riwayat permintaan + modal Tambah. */
+    public function saya(Request $request)
+    {
+        return view('pencarian_permintaan.permintaan.saya', $this->dataHalaman($request) + [
+            'listingTerpilih' => null,
+        ]);
+    }
+
+    /** Dari halaman listing: halaman yang sama, modal Tambah terbuka dengan listing terpilih. */
+    public function create(Request $request, Listing $listing)
     {
         if ($alasan = $this->alasanTidakBisaDiajukan($listing)) {
             return redirect()->route('permintaan.saya')->with('error', $alasan);
         }
 
-        return view('pencarian_permintaan.permintaan.create', compact('listing'));
+        return view('pencarian_permintaan.permintaan.saya', $this->dataHalaman($request) + [
+            'listingTerpilih' => $listing,
+        ]);
     }
 
     /** Simpan permintaan baru (status awal: Menunggu). */
-    public function store(Request $request, Listing $listing): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
+        $request->validate([
+            'id_listing' => ['required', 'integer', 'exists:listing,id_listing'],
+        ], [
+            'id_listing.required' => 'Pilih listing terlebih dahulu.',
+            'id_listing.integer'  => 'Listing tidak valid.',
+            'id_listing.exists'   => 'Listing tidak ditemukan.',
+        ]);
+
+        $listing = Listing::findOrFail($request->input('id_listing'));
+
         if ($alasan = $this->alasanTidakBisaDiajukan($listing)) {
-            return redirect()->route('permintaan.saya')->with('error', $alasan);
+            return back()->withInput()->withErrors(['id_listing' => $alasan]);
         }
 
         $data = $request->validate([
@@ -59,15 +86,43 @@ class PermintaanController extends Controller
             ->with('success', 'Permintaan berhasil dikirim. Menunggu persetujuan Donatur.');
     }
 
-    /** Daftar permintaan milik Penerima yang login beserta statusnya. */
-    public function saya()
+    /** Data untuk halaman riwayat: tabel (dengan pencarian + filter status) dan opsi modal. */
+    private function dataHalaman(Request $request): array
     {
-        $permintaan = Permintaan::with('listing')
-            ->where('id_penerima', Auth::id())
-            ->orderByDesc('waktu_pengajuan')
-            ->paginate(10);
+        $status = array_values(array_intersect((array) $request->query('status', []), self::STATUS));
+        $kata   = trim((string) $request->query('q', ''));
 
-        return view('pencarian_permintaan.permintaan.saya', compact('permintaan'));
+        $permintaan = Permintaan::with(['listing.kategori', 'listing.mitra'])
+            ->where('id_penerima', Auth::id())
+            ->when($status, fn ($w) => $w->whereIn('status_permintaan', $status))
+            ->when($kata !== '', function ($w) use ($kata) {
+                $like = '%' . $kata . '%';
+                $w->where(function ($x) use ($like) {
+                    $x->whereHas('listing.kategori', fn ($k) => $k->where('nama_kategori', 'like', $like))
+                      ->orWhereHas('listing.mitra', fn ($m) => $m->where('nama_mitra', 'like', $like));
+                });
+            })
+            ->orderByDesc('waktu_pengajuan')
+            ->paginate(10)
+            ->withQueryString();
+
+        $idMitraSaya = Mitra::where('id_pengguna', Auth::id())->value('id_mitra');
+
+        // Listing yang boleh diajukan (untuk dropdown di modal Tambah).
+        $listingAktif = Listing::with(['mitra', 'kategori'])
+            ->where('status_listing', 'Aktif')
+            ->where('jumlah_porsi', '>', 0)
+            ->where(fn ($w) => $w->whereNull('batas_kedaluwarsa')->orWhere('batas_kedaluwarsa', '>', now()))
+            ->when($idMitraSaya, fn ($w) => $w->where('id_mitra', '!=', $idMitraSaya))
+            ->orderBy('batas_kedaluwarsa')
+            ->limit(200)
+            ->get();
+
+        return [
+            'permintaan'    => $permintaan,
+            'listingAktif'  => $listingAktif,
+            'daftarStatus'  => self::STATUS,
+        ];
     }
 
     /**
