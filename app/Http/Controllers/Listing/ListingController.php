@@ -16,6 +16,61 @@ use Throwable;
 class ListingController extends Controller
 {
     /**
+     * Menampilkan katalog listing aktif untuk penerima.
+     */
+    public function katalog(Request $request): View
+    {
+        $query = Listing::with([
+            'kategori',
+            'mitra',
+            'titikPengambilan',
+        ])
+            ->where('status_listing', Listing::STATUS_AKTIF);
+
+        // Pencarian berdasarkan nama makanan.
+        if ($request->filled('cari')) {
+            $query->where(
+                'nama_makanan',
+                'like',
+                '%' . $request->cari . '%'
+            );
+        }
+
+        // Filter berdasarkan kategori makanan.
+        if ($request->filled('kategori')) {
+            $query->where(
+                'id_kategori_makanan',
+                $request->kategori
+            );
+        }
+
+        return view('listing.katalog', [
+            'daftarListing' => $query
+                ->latest('id_listing')
+                ->get(),
+            'daftarKategori' => KategoriMakanan::orderByRaw(
+    'CASE nama_kategori
+        WHEN ? THEN 1
+        WHEN ? THEN 2
+        WHEN ? THEN 3
+        WHEN ? THEN 4
+        WHEN ? THEN 5
+        ELSE 6
+    END',
+    [
+        'Buah & sayur',
+        'Makanan berat',
+        'Minuman',
+        'Roti & kue',
+        'Lainnya',
+    ]
+)->get(),
+            'kataKunci' => $request->cari,
+            'kategoriDipilih' => $request->kategori,
+        ]);
+    }
+
+    /**
      * Menampilkan daftar listing milik mitra yang sedang login.
      */
     public function index(Request $request): View
@@ -248,9 +303,23 @@ class ListingController extends Controller
             'daftarTitik' => $mitra->titikPengambilan()
                 ->orderBy('nama_titik')
                 ->get(),
-            'daftarKategori' => KategoriMakanan::orderBy(
-                'id_kategori_makanan'
-            )->get(),
+            'daftarKategori' => KategoriMakanan::orderByRaw(
+    'CASE nama_kategori
+        WHEN ? THEN 1
+        WHEN ? THEN 2
+        WHEN ? THEN 3
+        WHEN ? THEN 4
+        WHEN ? THEN 5
+        ELSE 6
+    END',
+    [
+        'Buah & sayur',
+        'Makanan berat',
+        'Minuman',
+        'Roti & kue',
+        'Lainnya',
+    ]
+)->get(),
         ];
     }
 
