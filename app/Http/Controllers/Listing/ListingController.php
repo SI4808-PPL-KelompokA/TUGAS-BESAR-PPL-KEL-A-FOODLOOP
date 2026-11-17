@@ -170,6 +170,39 @@ class ListingController extends Controller
                 "Listing \"{$listing->nama_makanan}\" berhasil diperbarui."
             );
     }
+ 
+
+    /**
+     * Menutup listing milik mitra yang sedang login.
+     */
+    public function close(Request $request, Listing $listing): RedirectResponse
+    {
+        $mitra = $this->mitra($request);
+
+        // Mitra hanya boleh menutup listing miliknya.
+        abort_unless(
+            $listing->id_mitra == $mitra->id_mitra,
+            404
+        );
+
+        // Hanya listing yang masih Aktif yang dapat ditutup.
+        if ($listing->status_listing !== Listing::STATUS_AKTIF) {
+            return redirect()
+                ->route('listing.show', $listing)
+                ->with('galat', 'Hanya listing berstatus Aktif yang dapat ditutup.');
+        }
+
+        $listing->update([
+            'status_listing' => Listing::STATUS_DITUTUP,
+        ]);
+
+        return redirect()
+            ->route('listing.show', $listing)
+            ->with(
+                'sukses',
+                "Listing \"{$listing->nama_makanan}\" berhasil ditutup."
+            );
+    }
 
     /**
      * Menyiapkan data untuk form listing.

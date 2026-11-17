@@ -61,10 +61,25 @@
             </div>
         </div>
 
-        <div class="fl-form-aksi mt-4">
+               <div class="fl-form-aksi mt-4">
             <a href="{{ route('listing.index') }}" class="btn btn-sekunder">
                 Kembali
             </a>
+
+            @if ($listing->status_listing === \App\Models\Listing::STATUS_AKTIF)
+                <form
+                    action="{{ route('listing.close', $listing) }}"
+                    method="POST"
+                    onsubmit="return confirm('Yakin ingin menutup listing ini? Listing yang sudah ditutup tidak lagi berstatus Aktif.')"
+                >
+                    @csrf
+
+                    <button type="submit" class="btn btn-danger">
+                        Tutup Listing
+                    </button>
+                </form>
+            @endif
         </div>
     </x-panel>
 @endsection
+

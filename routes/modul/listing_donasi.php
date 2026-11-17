@@ -35,4 +35,8 @@ Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])
         // Memperbarui listing.
         Route::put('/{listing}', [ListingController::class, 'update'])
         ->name('update');
+
+        // Menutup listing milik mitra.
+        Route::post('/{listing}/tutup', [ListingController::class, 'close'])
+        ->name('close');
     });
