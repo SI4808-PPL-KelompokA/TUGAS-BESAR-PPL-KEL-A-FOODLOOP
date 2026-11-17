@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Daftar Listing Saya')
@@ -76,13 +77,22 @@
                                 </td>
 
                                 <td>
-                                    <a
-                                        href="{{ route('listing.show', $listing) }}"
-                                        class="btn btn-sekunder btn-sm"
-                                    >
-                                        <x-ikon nama="mata" />
-                                        Detail
-                                    </a>
+                                    <div class="d-flex gap-2">
+                                        <a
+                                            href="{{ route('listing.show', $listing) }}"
+                                            class="btn btn-sekunder btn-sm"
+                                        >
+                                            <x-ikon nama="mata" />
+                                            Detail
+                                        </a>
+
+                                        <a
+                                            href="{{ route('listing.edit', $listing) }}"
+                                            class="btn btn-sekunder btn-sm"
+                                        >
+                                            Edit
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

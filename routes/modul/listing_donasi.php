@@ -27,4 +27,12 @@ Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])
         // Menampilkan detail listing milik mitra.
         Route::get('/{listing}', [ListingController::class, 'show'])
             ->name('show');
+
+        // Menampilkan form edit listing.
+        Route::get('/{listing}/edit', [ListingController::class, 'edit'])
+             ->name('edit');
+
+        // Memperbarui listing.
+        Route::put('/{listing}', [ListingController::class, 'update'])
+        ->name('update');
     });

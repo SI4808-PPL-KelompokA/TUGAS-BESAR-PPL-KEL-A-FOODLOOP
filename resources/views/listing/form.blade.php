@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @php
@@ -14,6 +15,13 @@
         'Gratis' => 'Penerima mengambil tanpa biaya.',
         'Diskon' => 'Penerima membayar harga yang kamu tentukan.',
     ];
+
+    $nilaiKedaluwarsa = old(
+        'batas_kedaluwarsa',
+        $ubah && $listing->batas_kedaluwarsa
+            ? $listing->batas_kedaluwarsa->format('Y-m-d\TH:i')
+            : ''
+    );
 @endphp
 
 @section('title', $judul)
@@ -27,19 +35,38 @@
 
     <x-panel class="fl-kartu-isi">
         <form method="POST"
-            action="{{ route('listing.store') }}"
+            action="{{ $ubah ? route('listing.update', $listing) : route('listing.store') }}"
             enctype="multipart/form-data">
 
             @csrf
 
+            @if ($ubah)
+                @method('PUT')
+            @endif
+
             <div class="mb-3">
                 <label for="foto" class="form-label">Foto makanan</label>
+
+                @if ($ubah && $listing->foto_url)
+                    <div class="mb-2">
+                        <img
+                            src="{{ $listing->foto_url }}"
+                            alt="{{ $listing->nama_makanan }}"
+                            class="img-fluid rounded"
+                            style="max-width: 240px;"
+                        >
+                    </div>
+                    <div class="form-text mb-2">
+                        Foto saat ini. Unggah foto baru jika ingin menggantinya.
+                    </div>
+                @endif
+
                 <input type="file"
                     id="foto"
                     name="foto"
                     accept="image/jpeg,image/png"
                     class="form-control @error('foto') is-invalid @enderror"
-                    required>
+                    @required(! $ubah)>
 
                 <div class="form-text">JPG atau PNG, maksimal 5 MB.</div>
 
@@ -53,7 +80,7 @@
                 <input type="text"
                     id="nama_makanan"
                     name="nama_makanan"
-                    value="{{ old('nama_makanan') }}"
+                    value="{{ old('nama_makanan', $listing->nama_makanan) }}"
                     class="form-control @error('nama_makanan') is-invalid @enderror"
                     placeholder="Mis. Nasi ayam teriyaki"
                     maxlength="100"
@@ -69,9 +96,9 @@
                 <input type="number"
                     id="jumlah_porsi"
                     name="jumlah_porsi"
-                    value="{{ old('jumlah_porsi') }}"
+                    value="{{ old('jumlah_porsi', $listing->jumlah_porsi) }}"
                     class="form-control @error('jumlah_porsi') is-invalid @enderror"
-                    min="1"
+                    min="{{ $ubah ? 0 : 1 }}"
                     max="100000"
                     placeholder="Mis. 10"
                     required>
@@ -90,7 +117,7 @@
                             <input type="radio"
                                 name="tipe_listing"
                                 value="{{ $tipe }}"
-                                @checked(old('tipe_listing') === $tipe)
+                                @checked($tipeDipilih === $tipe)
                                 required>
 
                             <span class="fl-pilihan-ikon">
@@ -115,7 +142,7 @@
                 <input type="number"
                     id="harga"
                     name="harga"
-                    value="{{ old('harga') }}"
+                    value="{{ old('harga', $listing->harga) }}"
                     class="form-control @error('harga') is-invalid @enderror"
                     min="1"
                     placeholder="Mis. 10000"
@@ -134,7 +161,7 @@
                 <input type="datetime-local"
                     id="batas_kedaluwarsa"
                     name="batas_kedaluwarsa"
-                    value="{{ old('batas_kedaluwarsa') }}"
+                    value="{{ $nilaiKedaluwarsa }}"
                     min="{{ now()->format('Y-m-d\TH:i') }}"
                     class="form-control @error('batas_kedaluwarsa') is-invalid @enderror"
                     required>
@@ -158,7 +185,7 @@
 
                     @foreach ($daftarKategori as $kategori)
                         <option value="{{ $kategori->id_kategori_makanan }}"
-                            @selected((string) old('id_kategori_makanan') === (string) $kategori->id_kategori_makanan)>
+                            @selected((string) old('id_kategori_makanan', $listing->id_kategori_makanan) === (string) $kategori->id_kategori_makanan)>
                             {{ $kategori->nama_kategori }}
                         </option>
                     @endforeach
@@ -183,7 +210,7 @@
 
                     @foreach ($daftarTitik as $titik)
                         <option value="{{ $titik->id_titik }}"
-                            @selected((string) old('id_titik') === (string) $titik->id_titik)>
+                            @selected((string) old('id_titik', $listing->id_titik) === (string) $titik->id_titik)>
                             {{ $titik->nama_titik }}
                         </option>
                     @endforeach
@@ -200,7 +227,7 @@
                 </a>
 
                 <button type="submit" class="btn btn-utama">
-                    Simpan listing
+                    {{ $ubah ? 'Simpan perubahan' : 'Simpan listing' }}
                 </button>
             </div>
         </form>
@@ -212,7 +239,9 @@
         (function () {
             const bagian = document.getElementById('bagianHarga');
             const harga = document.getElementById('harga');
-            const radios = document.querySelectorAll('input[name="tipe_listing"]');
+            const radios = document.querySelectorAll(
+                'input[name="tipe_listing"]'
+            );
 
             function aturHarga() {
                 const diskon = document.querySelector(
