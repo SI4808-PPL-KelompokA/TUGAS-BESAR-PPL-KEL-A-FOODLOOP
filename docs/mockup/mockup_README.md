@@ -11,12 +11,12 @@ Mockup = wireframe abu-abu. Tiru struktur dan isi, bukan menambah dekorasi.
 | Login | 132:2 | Fondasi (Nug) |
 | Dashboard Mitra + menu profil terbuka | 133:2 | Layout dasar (sidebar, topbar, kartu statistik, 2 panel) |
 | Dashboard Admin | 134:115 | Fondasi / Admin |
-| Daftar sebagai mitra | 135:2 | PBI-01 |
-| Tinjau pengajuan mitra (Admin) | 136:2 | PBI-02/03 |
-| Profil saya | 266:6 | Fondasi |
-| Profil Mitra | 266:112 | PBI-01 |
-| Titik Pengambilan (daftar) | 267:2 | Mitra / Pickup |
-| Tambah titik pengambilan | 267:140 | Mitra / Pickup |
+| Daftar sebagai mitra | 135:2 | Fondasi (FOOD-31) |
+| Tinjau pengajuan mitra (Admin) | 136:2 | Fondasi (FOOD-33) |
+| Profil saya | 266:6 | PBI-01 |
+| Profil Mitra | 266:112 | PBI-02 |
+| Titik Pengambilan (daftar) | 267:2 | PBI-03 |
+| Tambah titik pengambilan | 267:140 | PBI-03 |
 
 Modul lain belum punya frame di Figma: pakai pola layout yang sama (sidebar + topbar + kartu putih).
 
