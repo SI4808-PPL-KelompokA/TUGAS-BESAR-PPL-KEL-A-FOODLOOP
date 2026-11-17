@@ -61,7 +61,8 @@
             </div>
         </div>
 
-               <div class="fl-form-aksi mt-4">
+              
+        <div class="fl-form-aksi mt-4">
             <a href="{{ route('listing.index') }}" class="btn btn-sekunder">
                 Kembali
             </a>
@@ -70,7 +71,7 @@
                 <form
                     action="{{ route('listing.close', $listing) }}"
                     method="POST"
-                    onsubmit="return confirm('Yakin ingin menutup listing ini? Listing yang sudah ditutup tidak lagi berstatus Aktif.')"
+                    onsubmit="return confirm('Yakin ingin menutup listing ini?')"
                 >
                     @csrf
 
@@ -79,6 +80,19 @@
                     </button>
                 </form>
             @endif
+
+            <form
+                action="{{ route('listing.destroy', $listing) }}"
+                method="POST"
+                onsubmit="return confirm('Yakin ingin menghapus listing ini secara permanen?')"
+            >
+                @csrf
+                @method('DELETE')
+
+                <button type="submit" class="btn btn-danger">
+                    Hapus Listing
+                </button>
+            </form>
         </div>
     </x-panel>
 @endsection

@@ -204,6 +204,40 @@ class ListingController extends Controller
             );
     }
 
+
+    /**
+     * Menghapus listing milik mitra yang sedang login.
+     */
+    public function destroy(Request $request, Listing $listing): RedirectResponse
+    {
+        $mitra = $this->mitra($request);
+
+        // Mitra hanya boleh menghapus listing miliknya.
+        abort_unless(
+            $listing->id_mitra == $mitra->id_mitra,
+            404
+        );
+
+        $namaMakanan = $listing->nama_makanan;
+        $foto = $listing->foto;
+
+        // Hapus data listing dari database.
+        $listing->delete();
+
+        // Hapus foto setelah data berhasil dihapus.
+        if ($foto) {
+            Storage::disk('public')->delete($foto);
+        }
+
+        return redirect()
+            ->route('listing.index')
+            ->with(
+                'sukses',
+                "Listing \"{$namaMakanan}\" berhasil dihapus."
+            );
+    }
+
+
     /**
      * Menyiapkan data untuk form listing.
      */

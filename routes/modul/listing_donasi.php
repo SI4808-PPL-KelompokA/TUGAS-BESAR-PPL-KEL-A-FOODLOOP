@@ -39,4 +39,8 @@ Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])
         // Menutup listing milik mitra.
         Route::post('/{listing}/tutup', [ListingController::class, 'close'])
         ->name('close');
+
+        // Menghapus listing milik mitra.
+        Route::delete('/{listing}', [ListingController::class, 'destroy'])
+         ->name('destroy');
     });
