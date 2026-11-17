@@ -89,6 +89,27 @@ class ListingController extends Controller
     }
 
     /**
+     * Menampilkan detail listing milik mitra yang sedang login.
+     */
+    public function show(Request $request, Listing $listing): View
+    {
+        $mitra = $this->mitra($request);
+
+        // Mitra hanya boleh melihat detail listing miliknya.
+        abort_unless(
+            $listing->id_mitra == $mitra->id_mitra,
+            404
+        );
+
+        $listing->load([
+            'titikPengambilan',
+            'kategori',
+        ]);
+
+        return view('listing.show', compact('listing'));
+    }
+
+    /**
      * Menyiapkan data untuk form listing.
      */
     private function dataForm(Mitra $mitra, Listing $listing): array

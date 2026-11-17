@@ -39,6 +39,7 @@
                             <th>Batas kedaluwarsa</th>
                             <th>Titik pengambilan</th>
                             <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
 
@@ -72,6 +73,16 @@
 
                                 <td>
                                     <x-status :nilai="$listing->status_listing" />
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{{ route('listing.show', $listing) }}"
+                                        class="btn btn-sekunder btn-sm"
+                                    >
+                                        <x-ikon nama="mata" />
+                                        Detail
+                                    </a>
                                 </td>
                             </tr>
                         @endforeach
