@@ -5,85 +5,118 @@ namespace App\Http\Controllers\Pickup;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalPickup;
 use App\Models\KonfirmasiSerahTerima;
+use App\Models\Pengguna;
+use App\Models\TitikPengambilan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class JadwalPickupController extends Controller
 {
-    // 1. Menampilkan daftar jadwal pickup (PBI-10)
     public function index()
     {
-        $jadwals = JadwalPickup::all();
+        $user = auth()->user();
 
-        return view('pickup.index', compact('jadwals'));
+        $titikList = TitikPengambilan::with('mitra')
+            ->orderBy('nama_titik')
+            ->get();
+
+        $query = JadwalPickup::with(['titikPengambilan', 'donatur', 'penerima'])
+            ->latest('id_jadwal_pickup');
+
+        $namaPeran = $user->peran?->nama_peran;
+        if ($namaPeran === 'Mitra/Donatur') {
+            $query->where('id_donatur', $user->id_pengguna);
+        } elseif ($namaPeran === 'Penerima') {
+            $query->where('id_penerima', $user->id_pengguna);
+        }
+
+        $jadwals = $query->get();
+
+        return view('pickup.index', compact('jadwals', 'titikList'));
     }
 
-    // 2. Menyimpan jadwal pickup baru (PBI-10)
     public function store(Request $request)
     {
-        $request->validate([
-            'tanggal' => 'required|date',
-            'waktu_pickup' => 'required',
-            'status_pickup' => 'in:Dijadwalkan,Dalam pengantaran,Diserahkan,Selesai,Dibatalkan',
+        $validated = $request->validate([
+            'tanggal' => ['required', 'date'],
+            'jam' => ['required', 'date_format:H:i'],
+            'id_titik' => ['required', 'integer', Rule::exists('titik_pengambilan', 'id_titik')],
         ]);
 
-        $waktu_pickup_lengkap = $request->tanggal . ' ' . $request->waktu_pickup . ':00';
+        $titik = TitikPengambilan::with('mitra')->findOrFail($validated['id_titik']);
+        $user = auth()->user();
+
+        $idDonatur = $titik->mitra->id_pengguna;
+        $idPenerima = $user->peran?->nama_peran === 'Penerima'
+            ? $user->id_pengguna
+            : (Pengguna::whereHas('peran', fn ($q) => $q->where('nama_peran', 'Penerima'))->value('id_pengguna') ?? $user->id_pengguna);
+
+        $slotWaktu = $validated['tanggal'].' '.$validated['jam'].':00';
 
         JadwalPickup::create([
-            'id_titik' => $request->id_titik,
-            'waktu_pickup' => $waktu_pickup_lengkap,
-            'status_pickup' => $request->status_pickup,
+            'id_donatur' => $idDonatur,
+            'id_penerima' => $idPenerima,
+            'id_permintaan' => null,
+            'slot_waktu' => $slotWaktu,
+            'id_titik' => $titik->id_titik,
+            'status_jadwal' => 'Dijadwalkan',
         ]);
 
-        return redirect('/pickup')->with('success', 'Jadwal Pickup berhasil diajukan!');
+        return redirect()
+            ->route('pickup.index')
+            ->with('sukses', 'Jadwal pickup berhasil diajukan.');
     }
 
-    // 3. Mengubah data/status jadwal (PBI-10)
-    public function update(Request $request, $id_jadwal_pickup)
-    {
-        $jadwal = JadwalPickup::findOrFail($id_jadwal_pickup);
-        $jadwal->update($request->all());
-
-        return response()->json(['message' => 'Status Jadwal berhasil diperbarui!']);
-    }
-
-    // 4. Membatalkan/Menghapus jadwal (PBI-10)
-    public function destroy($id_jadwal_pickup)
-    {
-        $jadwal = JadwalPickup::findOrFail($id_jadwal_pickup);
-        $jadwal->delete();
-
-        return response()->json(['message' => 'Jadwal berhasil dibatalkan.']);
-    }
-
-    // 5. Menampilkan halaman form input kode konfirmasi (PBI-12)
     public function konfirmasi()
     {
-        return view('pickup.konfirmasi');
+        $user = auth()->user();
+
+        $daftarKonfirmasi = KonfirmasiSerahTerima::with(['jadwalPickup.titikPengambilan', 'jadwalPickup.penerima'])
+            ->whereHas('jadwalPickup', fn ($q) => $q->where('id_donatur', $user->id_pengguna))
+            ->latest('id_konfirmasi')
+            ->get();
+
+        return view('pickup.konfirmasi', compact('daftarKonfirmasi'));
     }
 
-    // 6. Memproses validasi kode pickup (PBI-12)
     public function storeKonfirmasi(Request $request)
     {
-        $request->validate([
-            'kode_pickup' => 'required|string',
+        $validated = $request->validate([
+            'kode_pickup' => ['required', 'string', 'max:32'],
         ]);
 
-        $konfirmasi = KonfirmasiSerahTerima::where('kode_pickup', $request->kode_pickup)->first();
+        $user = auth()->user();
+        $kode = strtoupper(trim($validated['kode_pickup']));
 
-        if (! $konfirmasi) {
-            return back()->with('error', 'Kode Pickup tidak valid atau tidak ditemukan.');
+        $konfirmasi = KonfirmasiSerahTerima::with('jadwalPickup')
+            ->where('kode_pickup', $kode)
+            ->first();
+
+        if (! $konfirmasi || ! $konfirmasi->jadwalPickup || (int) $konfirmasi->jadwalPickup->id_donatur !== (int) $user->id_pengguna) {
+            return back()
+                ->withInput()
+                ->with('galat', 'Kode pickup tidak valid atau bukan milik jadwal pickup Anda.');
         }
 
-        $konfirmasi->update([
-            'status_serah_terima' => 'Berhasil',
-        ]);
+        if ($konfirmasi->status_serah_terima !== 'Menunggu') {
+            return back()
+                ->withInput()
+                ->with('galat', 'Kode pickup ini sudah pernah diverifikasi atau tidak lagi berstatus Menunggu.');
+        }
 
-        if ($konfirmasi->jadwalPickup) {
-            $konfirmasi->jadwalPickup->update([
-                'status_pickup' => 'Selesai',
+        DB::transaction(function () use ($konfirmasi) {
+            $konfirmasi->update([
+                'status_serah_terima' => 'Berhasil',
             ]);
-        }
 
-        return redirect()->back()->with('success', 'Konfirmasi serah terima berhasil! Makanan telah diserahkan.');
+            $konfirmasi->jadwalPickup->update([
+                'status_jadwal' => 'Selesai',
+            ]);
+        });
+
+        return redirect()
+            ->route('pickup.konfirmasi')
+            ->with('sukses', 'Konfirmasi serah terima berhasil! Status jadwal pickup telah diperbarui menjadi Selesai.');
     }
 }

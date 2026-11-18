@@ -1,55 +1,75 @@
-@extends('layouts.app') <!-- Ini layout utama dari branch main -->
+@extends('layouts.app')
+
+@section('title', 'Konfirmasi Serah Terima')
 
 @section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <!-- Komponen Kartu (Card) standar dari PM -->
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-success text-white text-center py-3">
-                    <h5 class="mb-0 fw-bold">Konfirmasi Kode Pickup</h5>
-                </div>
-                <div class="card-body p-4">
-                    
-                    <!-- Alert Notifikasi -->
-                    @if(session('success'))
-                        <div class="alert alert-success d-flex align-items-center" role="alert">
-                            <div>{{ session('success') }}</div>
-                        </div>
-                    @endif
-                    
-                    @if(session('error'))
-                        <div class="alert alert-danger d-flex align-items-center" role="alert">
-                            <div>{{ session('error') }}</div>
-                        </div>
-                    @endif
+    <x-kepala-halaman judul="Konfirmasi Serah Terima"
+        keterangan="Masukkan kode unik pickup dari penerima atau relawan untuk memvalidasi penyerahan donasi." />
 
-                    <p class="text-muted text-center mb-4">
-                        Masukkan kode unik yang ditunjukkan oleh Relawan atau Penerima untuk memvalidasi proses serah terima donasi.
-                    </p>
+    @include('partials.pesan')
 
-                    <!-- Form Input -->
-                    <form action="{{ route('pickup.konfirmasi.store') }}" method="POST">
-                        @csrf
-                        <div class="mb-4">
-                            <label for="kode_pickup" class="form-label fw-bold">Kode Pickup</label>
-                            <input type="text" class="form-control form-control-lg @error('kode_pickup') is-invalid @enderror" 
-                                   id="kode_pickup" name="kode_pickup" placeholder="Contoh: FL-8921" required autofocus>
-                            
-                            @error('kode_pickup')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+    <div class="row g-4">
+        <div class="col-12 col-xl-5">
+            <x-panel judul="Validasi kode pickup">
+                <form action="{{ route('pickup.konfirmasi.store') }}" method="POST" class="mt-3">
+                    @csrf
+
+                    <div class="mb-3">
+                        <label for="kode_pickup" class="form-label">Kode pickup</label>
+                        <input type="text" id="kode_pickup" name="kode_pickup"
+                            class="form-control fl-data @error('kode_pickup') is-invalid @enderror"
+                            value="{{ old('kode_pickup') }}"
+                            placeholder="Mis. FL-1001" required autofocus>
+                        @error('kode_pickup')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="form-text">
+                            Minta penerima atau relawan menunjukkan kode pickup saat serah terima di lokasi.
                         </div>
+                    </div>
 
-                        <!-- Komponen Tombol standar -->
-                        <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">
-                            Validasi Kode
+                    <div class="fl-form-aksi">
+                        <button type="submit" class="btn btn-utama">
+                            Validasi kode
                         </button>
-                    </form>
+                    </div>
+                </form>
+            </x-panel>
+        </div>
 
-                </div>
-            </div>
+        <div class="col-12 col-xl-7">
+            <x-panel judul="Daftar serah terima Anda">
+                @if ($daftarKonfirmasi->isEmpty())
+                    <x-kosong judul="Belum ada data serah terima" ikon="kotak">
+                        Jadwal pickup yang menunggu konfirmasi serah terima akan tampil di sini.
+                    </x-kosong>
+                @else
+                    <div class="fl-tabel mt-3">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Jadwal</th>
+                                    <th>Slot waktu</th>
+                                    <th>Titik pengambilan</th>
+                                    <th>Penerima</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($daftarKonfirmasi as $item)
+                                    <tr>
+                                        <td class="fl-data">#{{ $item->id_jadwal_pickup }}</td>
+                                        <td class="fl-data">{{ $item->jadwalPickup?->slot_waktu?->translatedFormat('d M Y, H.i') }} WIB</td>
+                                        <td>{{ $item->jadwalPickup?->titikPengambilan?->nama_titik ?? '-' }}</td>
+                                        <td>{{ $item->jadwalPickup?->penerima?->nama ?? '-' }}</td>
+                                        <td><x-status :nilai="$item->status_serah_terima" /></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </x-panel>
         </div>
     </div>
-</div>
 @endsection
