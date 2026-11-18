@@ -3,16 +3,42 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JadwalPickup extends Model
 {
-    // Beri tahu Laravel nama tabel yang benar
     protected $table = 'jadwal_pickup';
 
-    // Beri tahu Laravel kolom apa saja yang boleh diisi dari form
+    protected $primaryKey = 'id_jadwal_pickup';
+
     protected $fillable = [
-        'waktu_pickup',  // Kita hanya izinkan ini
+        'id_donatur',
+        'id_penerima',
+        'id_permintaan',
+        'slot_waktu',
         'id_titik',
-        'status_pickup'
+        'status_jadwal',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'slot_waktu' => 'datetime',
+        ];
+    }
+
+    public function donatur(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'id_donatur', 'id_pengguna');
+    }
+
+    public function penerima(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'id_penerima', 'id_pengguna');
+    }
+
+    public function titikPengambilan(): BelongsTo
+    {
+        return $this->belongsTo(TitikPengambilan::class, 'id_titik', 'id_titik');
+    }
 }

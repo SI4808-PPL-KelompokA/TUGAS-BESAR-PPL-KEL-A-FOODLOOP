@@ -1,62 +1,68 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Pickup;
 
+use App\Http\Controllers\Controller;
 use App\Models\JadwalPickup;
+use App\Models\Pengguna;
+use App\Models\TitikPengambilan;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class JadwalPickupController extends Controller
 {
-    // 1. Menampilkan daftar jadwal pickup (Read)
     public function index()
     {
-        // Mengambil semua data jadwal pickup
-        $jadwals = JadwalPickup::all();
-        
-        // Nanti akan diarahkan ke halaman view (frontend)
-        // return view('jadwal.index', compact('jadwals'));
-        return view('jadwal.index', compact('jadwals')); // Untuk uji coba sementara
+        $user = auth()->user();
+
+        $titikList = TitikPengambilan::with('mitra')
+            ->orderBy('nama_titik')
+            ->get();
+
+        $query = JadwalPickup::with(['titikPengambilan', 'donatur', 'penerima'])
+            ->latest('id_jadwal_pickup');
+
+        $namaPeran = $user->peran?->nama_peran;
+        if ($namaPeran === 'Mitra/Donatur') {
+            $query->where('id_donatur', $user->id_pengguna);
+        } elseif ($namaPeran === 'Penerima') {
+            $query->where('id_penerima', $user->id_pengguna);
+        }
+
+        $jadwals = $query->get();
+
+        return view('pickup.index', compact('jadwals', 'titikList'));
     }
 
-    // 2. Menyimpan jadwal pickup baru (Create)
     public function store(Request $request)
     {
-        // Validasi input
-    $request->validate([
-    'tanggal' => 'required|date',
-    'waktu_pickup' => 'required',
-    'status_pickup' => 'in:Dijadwalkan,Dalam pengantaran,Diserahkan,Selesai,Dibatalkan',
-    ]);
-    
-// Gabungkan tanggal dan jam menjadi format datetime MySQL
-        $waktu_pickup_lengkap = $request->tanggal . ' ' . $request->waktu_pickup . ':00';
-
-        // Simpan ke database dengan kolom yang tepat
-        JadwalPickup::create([
-            'id_titik' => $request->id_titik,
-            'waktu_pickup' => $waktu_pickup_lengkap,
-            'status_pickup' => $request->status_pickup,
+        $validated = $request->validate([
+            'tanggal' => ['required', 'date'],
+            'jam' => ['required', 'date_format:H:i'],
+            'id_titik' => ['required', 'integer', Rule::exists('titik_pengambilan', 'id_titik')],
         ]);
-        return redirect('/jadwal-pickup')->with('success', 'Jadwal Pickup berhasil diajukan!');
-    }
 
-    // 3. Mengubah data/status jadwal (Update)
-    public function update(Request $request, $id_jadwal_pickup)
-    {
-        $jadwal = JadwalPickup::findOrFail($id_jadwal_pickup);
-        
-        // Memperbarui status 
-        $jadwal->update($request->all());
+        $titik = TitikPengambilan::with('mitra')->findOrFail($validated['id_titik']);
+        $user = auth()->user();
 
-        return response()->json(['message' => 'Status Jadwal berhasil diperbarui!']);
-    }
+        $idDonatur = $titik->mitra->id_pengguna;
+        $idPenerima = $user->peran?->nama_peran === 'Penerima'
+            ? $user->id_pengguna
+            : (Pengguna::whereHas('peran', fn ($q) => $q->where('nama_peran', 'Penerima'))->value('id_pengguna') ?? $user->id_pengguna);
 
-    // 4. Membatalkan/Menghapus jadwal (Delete)
-    public function destroy($id_jadwal_pickup)
-    {
-        $jadwal = JadwalPickup::findOrFail($id_jadwal_pickup);
-        $jadwal->delete();
+        $slotWaktu = $validated['tanggal'].' '.$validated['jam'].':00';
 
-        return response()->json(['message' => 'Jadwal berhasil dibatalkan.']);
+        JadwalPickup::create([
+            'id_donatur' => $idDonatur,
+            'id_penerima' => $idPenerima,
+            'id_permintaan' => null,
+            'slot_waktu' => $slotWaktu,
+            'id_titik' => $titik->id_titik,
+            'status_jadwal' => 'Dijadwalkan',
+        ]);
+
+        return redirect()
+            ->route('pickup.index')
+            ->with('sukses', 'Jadwal pickup berhasil diajukan.');
     }
 }

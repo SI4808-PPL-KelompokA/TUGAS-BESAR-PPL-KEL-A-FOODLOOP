@@ -5,7 +5,6 @@ use App\Http\Controllers\Auth\DaftarMitraController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\JadwalPickupController;
 
 /*
 | File bersama (milik Nug). Jangan menambah route modul di sini.
