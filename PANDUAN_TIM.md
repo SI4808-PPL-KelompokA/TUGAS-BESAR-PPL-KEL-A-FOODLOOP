@@ -14,8 +14,8 @@ Baca sekali, simpan. Cuma 5 menit. Kalau bingung, tanya Nug di grup, jangan neba
 | Siapa | Kerjain duluan (minggu 1) | Lanjut (minggu 2) |
 |---|---|---|
 | Nug | Layout + login + registrasi (FOOD-30, 31, 32), PBI-03 (FOOD-11) | Verifikasi mitra (FOOD-33), PBI-02 (FOOD-10) |
-| Ica | PBI-04 Buat listing (FOOD-12) | PBI-05 (FOOD-13) |
-| Nico | PBI-07 Pencarian (FOOD-15) | PBI-08 (FOOD-16) |
+| Ica | PBI-04 Listing (CRUD + pencarian) (FOOD-12) | PBI-05 (FOOD-13) |
+| Nico | PBI-07 Permintaan (FOOD-15) | PBI-08 (FOOD-16) |
 | Bitha | PBI-10 (FOOD-18) | PBI-12 (FOOD-20) |
 | Intan | PBI-13 (FOOD-21) | PBI-14 (FOOD-22) |
 | Rhein | PBI-16 (FOOD-24) | PBI-17 (FOOD-25) |
@@ -76,9 +76,9 @@ Kalau butuh perubahan di file orang lain, chat orangnya, jangan edit sendiri.
 
 ## 5. Biar tampilannya mirip Figma
 - Buka frame Figma halamanmu (daftar di `docs/mockup/mockup_README.md`).
-- Figma kita masih wireframe abu-abu, jadi tiru **susunan dan isinya**: sidebar kiri, topbar, kartu putih, form label di atas.
+- Figma kita masih wireframe abu-abu dan hanya rujukan, jadi dari Figma cukup tiru **susunan dan isinya** (sidebar kiri, topbar, kartu, form label di atas); tampilan asli boleh sedikit berbeda.
 - Pakai Bootstrap 5 standar. Pakai layout bersama dari Nug (`layouts/app.blade.php`), jangan bikin layout sendiri.
-- Jangan nambah warna/dekorasi sendiri. Warna brand dipasang belakangan di satu file CSS.
+- Warna, huruf, dan bentuk sudah jadi di `public/css/foodloop.css` (latar krem, hijau gelap dari logo, garis tipis, sudut membulat). Jangan nulis warna atau `<style>` sendiri di view: pakai kelas Bootstrap biasa dan komponen bersama (`<x-kepala-halaman>`, `<x-panel>`, `<x-statistik>`, `<x-status>`, `<x-kosong>`, `<x-ikon>`). Daftar lengkapnya di `CLAUDE.md` bagian "Komponen tampilan", contoh hidupnya di halaman `/komponen` setelah login. Butuh komponen baru? Chat Nug.
 - Export frame Figma-mu jadi PNG ke `docs/mockup/<modul>/` biar Claude Code bisa lihat.
 
 ## 6. Pakai Claude buat ngoding (Claude biasa atau Claude Code)

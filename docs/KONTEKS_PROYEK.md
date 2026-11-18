@@ -70,6 +70,7 @@ Catatan penting:
 - `ulasan` mengacu ke `id_jadwal_pickup` (relasi 1:1).
 - `laporan_masalah` dan `notifikasi` mengacu ke objek lain secara polimorfik (jenis objek + id objek), bukan FK biasa. Bukti foto laporan wajib untuk postingan sharing, maks 5 MB.
 - Tabel `pengguna`: `id_pengguna`, `id_peran`, `nama`, `email` (unik), `kata_sandi`, `status_akun` (Aktif/Ditangguhkan).
+- Tabel `listing` punya kolom tambahan `nama_makanan` (keputusan 12 Nov, karena mockup menampilkannya).
 
 Urutan ketergantungan: titik_pengambilan (PBI-03) lalu listing lalu permintaan lalu jadwal_pickup lalu serah terima, ulasan, laporan dampak. Notifikasi (PBI-21) dipakai modul 3 dan 4.
 

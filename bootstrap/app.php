@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\PastikanAkunAktif;
+use App\Http\Middleware\PastikanMitraTerverifikasi;
 use App\Http\Middleware\PastikanPeran;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Pembatas akses per peran, contoh: ->middleware('peran:Admin').
         $middleware->alias([
             'peran' => PastikanPeran::class,
+            // Hanya mitra Terverifikasi, contoh: ->middleware('mitra.terverifikasi').
+            'mitra.terverifikasi' => PastikanMitraTerverifikasi::class,
         ]);
 
         // Belum login -> halaman masuk. Sudah login membuka halaman tamu -> dashboard.
