@@ -76,24 +76,28 @@
                                     <x-status :nilai="$listing->status_listing" />
                                 </td>
 
-                                <td>
-                                    <div class="d-flex gap-2">
-                                        <a
-                                            href="{{ route('listing.show', $listing) }}"
-                                            class="btn btn-sekunder btn-sm"
-                                        >
-                                            <x-ikon nama="mata" />
-                                            Detail
-                                        </a>
+                                
+<td>
+    <div class="d-flex gap-2">
+        <a
+            href="{{ route('listing.show', $listing) }}"
+            class="btn btn-sekunder btn-sm"
+        >
+            <x-ikon nama="kotak" />
+            Detail
+        </a>
 
-                                        <a
-                                            href="{{ route('listing.edit', $listing) }}"
-                                            class="btn btn-sekunder btn-sm"
-                                        >
-                                            Edit
-                                        </a>
-                                    </div>
-                                </td>
+        @if ($listing->status_listing === \App\Models\Listing::STATUS_AKTIF)
+            <a
+                href="{{ route('listing.edit', $listing) }}"
+                class="btn btn-sekunder btn-sm"
+            >
+                Edit
+            </a>
+        @endif
+    </div>
+</td>
+
                             </tr>
                         @endforeach
                     </tbody>

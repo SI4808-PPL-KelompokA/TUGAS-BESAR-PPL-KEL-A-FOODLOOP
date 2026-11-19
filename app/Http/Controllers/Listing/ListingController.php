@@ -21,11 +21,13 @@ class ListingController extends Controller
     public function katalog(Request $request): View
     {
         $query = Listing::with([
-            'kategori',
-            'mitra',
-            'titikPengambilan',
-        ])
-            ->where('status_listing', Listing::STATUS_AKTIF);
+    'kategori',
+    'mitra',
+    'titikPengambilan',
+])
+    ->where('status_listing', Listing::STATUS_AKTIF)
+    ->where('jumlah_porsi', '>', 0)
+    ->where('batas_kedaluwarsa', '>', now());
 
         // Pencarian berdasarkan nama makanan.
         if ($request->filled('cari')) {
@@ -165,67 +167,84 @@ class ListingController extends Controller
     }
 
 
-    /**
-     * Menampilkan form edit listing milik mitra yang sedang login.
-     */
-    public function edit(Request $request, Listing $listing): View
-    {
-        $mitra = $this->mitra($request);
+/**
+ * Menampilkan form edit listing milik mitra yang sedang login.
+ */
+public function edit(Request $request, Listing $listing): View
+{
+    $mitra = $this->mitra($request);
 
-        // Mitra hanya boleh mengedit listing miliknya.
-        abort_unless(
-            $listing->id_mitra == $mitra->id_mitra,
-            404
-        );
+    // Mitra hanya boleh mengedit listing miliknya.
+    abort_unless(
+        $listing->id_mitra == $mitra->id_mitra,
+        404
+    );
 
-        return view('listing.form', $this->dataForm($mitra, $listing));
+    // Hanya listing aktif yang bisa diedit.
+    abort_unless(
+        $listing->status_listing === Listing::STATUS_AKTIF,
+        403
+    );
+
+    return view('listing.form', $this->dataForm($mitra, $listing));
+}
+
+
+/**
+ * Memperbarui listing milik mitra yang sedang login.
+ */
+public function update(
+    SimpanListingRequest $request,
+    Listing $listing
+): RedirectResponse {
+    $mitra = $this->mitra($request);
+
+    // Mitra hanya boleh memperbarui listing miliknya.
+    abort_unless(
+        $listing->id_mitra == $mitra->id_mitra,
+        404
+    );
+
+    // Hanya listing aktif yang bisa diperbarui.
+    abort_unless(
+        $listing->status_listing === Listing::STATUS_AKTIF,
+        403
+    );
+
+    $data = $request->validated();
+
+    // Listing Gratis tidak membutuhkan harga.
+    $data['harga'] = $data['tipe_listing'] === Listing::TIPE_DISKON
+        ? $data['harga']
+        : null;
+
+    // Foto lama tetap digunakan jika tidak ada foto baru.
+    if ($request->hasFile('foto')) {
+        $fotoLama = $listing->foto;
+
+        $data['foto'] = $request->file('foto')
+            ->store('listing', 'public');
     }
 
-    /**
-     * Memperbarui listing milik mitra yang sedang login.
-     */
-    public function update(
-        SimpanListingRequest $request,
-        Listing $listing
-    ): RedirectResponse {
-        $mitra = $this->mitra($request);
-
-        // Mitra hanya boleh memperbarui listing miliknya.
-        abort_unless(
-            $listing->id_mitra == $mitra->id_mitra,
-            404
-        );
-
-        $data = $request->validated();
-
-        // Listing Gratis tidak membutuhkan harga.
-        $data['harga'] = $data['tipe_listing'] === Listing::TIPE_DISKON
-            ? $data['harga']
-            : null;
-
-        // Foto lama tetap digunakan jika tidak ada foto baru.
-        if ($request->hasFile('foto')) {
-            $fotoLama = $listing->foto;
-
-            $data['foto'] = $request->file('foto')
-                ->store('listing', 'public');
-        }
-
-        $listing->update($data);
-
-        // Hapus foto lama setelah data berhasil diperbarui.
-        if (isset($fotoLama)) {
-            Storage::disk('public')->delete($fotoLama);
-        }
-
-        return redirect()
-            ->route('listing.show', $listing)
-            ->with(
-                'sukses',
-                "Listing \"{$listing->nama_makanan}\" berhasil diperbarui."
-            );
+    // Jika jumlah porsi menjadi 0, status listing berubah menjadi Habis.
+    if ((int) $data['jumlah_porsi'] === 0) {
+        $data['status_listing'] = Listing::STATUS_HABIS;
     }
- 
+
+    $listing->update($data);
+
+    // Hapus foto lama setelah data berhasil diperbarui.
+    if (isset($fotoLama)) {
+        Storage::disk('public')->delete($fotoLama);
+    }
+
+    return redirect()
+        ->route('listing.show', $listing)
+        ->with(
+            'sukses',
+            "Listing \"{$listing->nama_makanan}\" berhasil diperbarui."
+        );
+}
 
     /**
      * Menutup listing milik mitra yang sedang login.
