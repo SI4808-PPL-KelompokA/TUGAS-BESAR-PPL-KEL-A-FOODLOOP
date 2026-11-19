@@ -22,7 +22,7 @@ class SimpanPostinganRequest extends FormRequest
             'nama_makanan' => ['required', 'string', 'max:150'],
             'jumlah_porsi' => ['required', 'integer', 'min:1'],
             'lokasi_pengambilan' => ['required', 'string', 'max:255'],
-            'batas_waktu' => ['required', 'date'],
+            'batas_waktu' => ['required', 'date', 'after:now'],
         ];
     }
 
@@ -37,6 +37,7 @@ class SimpanPostinganRequest extends FormRequest
             'jumlah_porsi.integer' => 'Jumlah porsi harus bilangan bulat lebih dari 0.',
             'jumlah_porsi.min' => 'Jumlah porsi harus bilangan bulat lebih dari 0.',
             'batas_waktu.date' => 'Format batas waktu tidak valid.',
+            'batas_waktu.after' => 'Batas waktu harus setelah waktu sekarang.',
             'nama_makanan.max' => 'Nama makanan maksimal 150 karakter.',
             'lokasi_pengambilan.max' => 'Lokasi pengambilan maksimal 255 karakter.',
         ];
