@@ -72,11 +72,11 @@ class Listing extends Model
     }
 
     public function getFotoUrlAttribute(): ?string
-    {
-        return $this->foto && Storage::disk('public')->exists($this->foto)
-            ? Storage::disk('public')->url($this->foto)
-            : null;
-    }
+{
+    return $this->foto && Storage::disk('public')->exists($this->foto)
+        ? '/storage/'.$this->foto
+        : null;
+}
 
     public function getTipeHargaTeksAttribute(): string
     {

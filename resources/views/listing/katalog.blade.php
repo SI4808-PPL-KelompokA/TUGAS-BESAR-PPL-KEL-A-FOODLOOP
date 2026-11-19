@@ -9,7 +9,7 @@
         keterangan="Temukan makanan berlebih yang tersedia dari mitra FoodLoop."
     />
 
-    <x-panel judul="Cari makanan">
+    <x-panel judul="Cari makanan" class="mb-4">
         <form
             action="{{ route('cari.index') }}"
             method="GET"
