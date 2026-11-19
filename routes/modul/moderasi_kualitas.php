@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\ModerasiKualitas\LaporanMasalahController;
 use App\Http\Controllers\ModerasiKualitas\NotifikasiController;
 use App\Http\Controllers\ModerasiKualitas\UlasanController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
+    // PBI-19: Laporan Masalah
+    Route::post('/laporan-masalah', [LaporanMasalahController::class, 'store'])
+        ->name('laporan-masalah.store');
+
     // PBI-21: Notifikasi
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])
         ->name('notifikasi.index');
