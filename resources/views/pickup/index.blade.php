@@ -3,13 +3,27 @@
 @section('title', 'Jadwal Pickup')
 
 @section('content')
+    @php
+        $bisaAjukan = auth()->user()->punyaPeran(\App\Models\Peran::PENERIMA);
+        $donatur = auth()->user()->punyaPeran(\App\Models\Peran::MITRA);
+    @endphp
+
     <x-kepala-halaman judul="Jadwal Pickup"
-        keterangan="Pilih waktu dan titik pengambilan donasi makanan yang telah disepakati." />
+        :keterangan="$bisaAjukan
+            ? 'Pilih waktu dan titik pengambilan donasi makanan yang telah disepakati.'
+            : 'Jadwal pengambilan donasi makanan yang sudah diajukan.'">
+        @if ($donatur)
+            <a href="{{ route('pickup.konfirmasi') }}" class="btn btn-utama">
+                <x-ikon nama="centang" />Konfirmasi serah terima
+            </a>
+        @endif
+    </x-kepala-halaman>
 
     @include('partials.pesan')
 
     <div class="row g-4">
-        <div class="col-12 col-xl-5">
+        @if ($bisaAjukan)
+        <div class="col-12 col-xxl-5">
             <x-panel judul="Ajukan jadwal pickup">
                 <form action="{{ route('pickup.store') }}" method="POST" class="mt-3">
                     @csrf
@@ -75,12 +89,17 @@
                 </form>
             </x-panel>
         </div>
+        @endif
 
-        <div class="col-12 col-xl-7">
+        <div class="{{ $bisaAjukan ? 'col-12 col-xxl-7' : 'col-12' }}">
             <x-panel judul="Riwayat jadwal pickup">
                 @if ($jadwals->isEmpty())
                     <x-kosong judul="Belum ada jadwal pickup" ikon="jam">
-                        Ajukan jadwal pengambilan melalui formulir di samping untuk mulai menjadwalkan pickup.
+                        @if ($bisaAjukan)
+                            Ajukan jadwal pengambilan melalui formulir untuk mulai menjadwalkan pickup.
+                        @else
+                            Jadwal pickup yang diajukan penerima akan tampil di sini.
+                        @endif
                     </x-kosong>
                 @else
                     <div class="fl-tabel mt-3">

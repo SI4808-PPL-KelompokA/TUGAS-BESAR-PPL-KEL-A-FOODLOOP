@@ -4,9 +4,11 @@ use App\Http\Controllers\Pickup\JadwalPickupController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth'])->group(function () {
-    // PBI-10: Penjadwalan Pickup
+    // PBI-10: Penjadwalan Pickup (yang mengajukan jadwal hanya Penerima, UC 4.1.10)
     Route::get('/pickup', [JadwalPickupController::class, 'index'])->name('pickup.index');
-    Route::post('/pickup', [JadwalPickupController::class, 'store'])->name('pickup.store');
+    Route::post('/pickup', [JadwalPickupController::class, 'store'])
+        ->middleware('peran:Penerima')
+        ->name('pickup.store');
 
     // PBI-12: Konfirmasi Kode Pickup (khusus Mitra/Donatur)
     Route::middleware(['peran:Mitra/Donatur'])->group(function () {

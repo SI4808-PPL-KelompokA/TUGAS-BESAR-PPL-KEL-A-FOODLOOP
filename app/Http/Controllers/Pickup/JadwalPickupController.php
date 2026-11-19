@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Pickup;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalPickup;
 use App\Models\KonfirmasiSerahTerima;
-use App\Models\Pengguna;
 use App\Models\TitikPengambilan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,18 +38,23 @@ class JadwalPickupController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'tanggal' => ['required', 'date'],
+            'tanggal' => ['required', 'date', 'after_or_equal:today'],
             'jam' => ['required', 'date_format:H:i'],
             'id_titik' => ['required', 'integer', Rule::exists('titik_pengambilan', 'id_titik')],
+        ], [
+            'required' => 'Kolom ini wajib diisi.',
+            'tanggal.date' => 'Format tanggal tidak valid.',
+            'tanggal.after_or_equal' => 'Tanggal pengambilan tidak boleh sebelum hari ini.',
+            'jam.date_format' => 'Pilih slot waktu yang tersedia.',
+            'id_titik.exists' => 'Titik pengambilan tidak ditemukan.',
+            'id_titik.integer' => 'Titik pengambilan tidak ditemukan.',
         ]);
 
         $titik = TitikPengambilan::with('mitra')->findOrFail($validated['id_titik']);
-        $user = auth()->user();
 
+        // Route ini hanya untuk Penerima (middleware peran:Penerima).
         $idDonatur = $titik->mitra->id_pengguna;
-        $idPenerima = $user->peran?->nama_peran === 'Penerima'
-            ? $user->id_pengguna
-            : (Pengguna::whereHas('peran', fn ($q) => $q->where('nama_peran', 'Penerima'))->value('id_pengguna') ?? $user->id_pengguna);
+        $idPenerima = auth()->id();
 
         $slotWaktu = $validated['tanggal'].' '.$validated['jam'].':00';
 
@@ -84,6 +88,9 @@ class JadwalPickupController extends Controller
     {
         $validated = $request->validate([
             'kode_pickup' => ['required', 'string', 'max:32'],
+        ], [
+            'kode_pickup.required' => 'Masukkan kode pickup.',
+            'kode_pickup.max' => 'Kode pickup maksimal 32 karakter.',
         ]);
 
         $user = auth()->user();
