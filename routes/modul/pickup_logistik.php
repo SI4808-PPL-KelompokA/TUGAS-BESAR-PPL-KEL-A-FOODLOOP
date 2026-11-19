@@ -9,6 +9,11 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/pickup', [JadwalPickupController::class, 'store'])
         ->middleware('peran:Penerima')
         ->name('pickup.store');
+    Route::patch('/pickup/{jadwal}/setujui', [JadwalPickupController::class, 'setujui'])
+        ->middleware('peran:Mitra/Donatur')
+        ->name('pickup.setujui');
+    Route::patch('/pickup/{jadwal}/batalkan', [JadwalPickupController::class, 'batalkan'])
+        ->name('pickup.batalkan');
 
     // PBI-12: Konfirmasi Kode Pickup (khusus Mitra/Donatur)
     Route::middleware(['peran:Mitra/Donatur'])->group(function () {
