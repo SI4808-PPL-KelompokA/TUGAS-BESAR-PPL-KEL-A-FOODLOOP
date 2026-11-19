@@ -11,7 +11,7 @@
 
     <x-panel judul="Cari makanan">
         <form
-            action="{{ route('penerima.listing.index') }}"
+            action="{{ route('cari.index') }}"
             method="GET"
         >
             <div class="row g-3 align-items-end">
@@ -62,7 +62,7 @@
                     </button>
 
                     <a
-                        href="{{ route('penerima.listing.index') }}"
+                        href="{{ route('cari.index') }}"
                         class="btn btn-sekunder"
                     >
                         Reset

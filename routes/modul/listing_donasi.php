@@ -45,12 +45,12 @@ Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])
          ->name('destroy');
     });
 
-        // Katalog listing untuk penerima.
+       // Katalog listing untuk penerima.
         Route::middleware(['auth', 'peran:Penerima'])
-            ->prefix('katalog-makanan')
-            ->name('penerima.listing.')
-            ->group(function () {
-                Route::get('/', [ListingController::class, 'katalog'])
-                    ->name('index');
-            });
+        ->prefix('cari-makanan')
+        ->name('cari.')
+        ->group(function () {
+        Route::get('/', [ListingController::class, 'katalog'])
+            ->name('index');
+    });
 
