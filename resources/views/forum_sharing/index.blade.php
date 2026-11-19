@@ -21,7 +21,7 @@
         <label for="urut" class="mb-0">Urutkan:</label>
 
         <form method="GET" action="{{ route('forum.index') }}">
-            <select name="urut" id="urut" class="form-select w-auto"
+            <select name="urut" id="urut" class="form-select w-auto pe-5"
                     onchange="this.form.submit()">
                 <option value="terbaru" @selected($urut === 'terbaru')>
                     Terbaru

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -56,7 +55,7 @@
                     </dl>
 
                     @if ($bisaKelola)
-                        <div class="d-flex flex-wrap gap-2 mb-2">
+                        <div class="d-flex flex-wrap gap-2 mt-3 mb-2">
                             <a href="{{ route('forum.edit', $postingan) }}"
                                class="btn btn-outline-secondary">
                                 Ubah Postingan

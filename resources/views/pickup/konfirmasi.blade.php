@@ -4,12 +4,13 @@
 
 @section('content')
     <x-kepala-halaman judul="Konfirmasi Serah Terima"
+        :kembali="route('pickup.index')" teks-kembali="Kembali ke jadwal pickup"
         keterangan="Masukkan kode unik pickup dari penerima atau relawan untuk memvalidasi penyerahan donasi." />
 
     @include('partials.pesan')
 
     <div class="row g-4">
-        <div class="col-12 col-xl-5">
+        <div class="col-12 col-xxl-5">
             <x-panel judul="Validasi kode pickup">
                 <form action="{{ route('pickup.konfirmasi.store') }}" method="POST" class="mt-3">
                     @csrf
@@ -37,7 +38,7 @@
             </x-panel>
         </div>
 
-        <div class="col-12 col-xl-7">
+        <div class="col-12 col-xxl-7">
             <x-panel judul="Daftar serah terima Anda">
                 @if ($daftarKonfirmasi->isEmpty())
                     <x-kosong judul="Belum ada data serah terima" ikon="kotak">
