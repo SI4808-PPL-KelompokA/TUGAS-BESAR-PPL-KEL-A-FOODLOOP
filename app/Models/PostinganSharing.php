@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PostinganSharing extends Model
 {
@@ -58,5 +59,23 @@ class PostinganSharing extends Model
         }
 
         return null;
+    }
+
+        public function klaimPorsi(): HasMany
+    {
+        return $this->hasMany(
+            KlaimPorsi::class,
+            'id_postingan_sharing',
+            'id_postingan_sharing'
+        );
+    }
+
+    public function komentar(): HasMany
+    {
+        return $this->hasMany(
+            Komentar::class,
+            'id_postingan_sharing',
+            'id_postingan_sharing'
+        );
     }
 }
