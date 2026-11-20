@@ -21,11 +21,15 @@ class SimpanLaporanMasalahRequest extends FormRequest
             'min:1',
         ];
 
-        if ($this->input('jenis_objek') === LaporanMasalah::OBJEK_POSTINGAN_SHARING) {
-            $aturanIdObjek[] = Rule::exists(
-                'postingan_sharing',
-                'id_postingan_sharing'
-            );
+        // Pastikan objek yang dilaporkan benar-benar ada.
+        $tabelObjek = [
+            LaporanMasalah::OBJEK_LISTING => ['listing', 'id_listing'],
+            LaporanMasalah::OBJEK_AKUN => ['pengguna', 'id_pengguna'],
+            LaporanMasalah::OBJEK_POSTINGAN_SHARING => ['postingan_sharing', 'id_postingan_sharing'],
+        ][$this->input('jenis_objek')] ?? null;
+
+        if ($tabelObjek !== null) {
+            $aturanIdObjek[] = Rule::exists(...$tabelObjek);
         }
 
         return [
@@ -74,7 +78,7 @@ class SimpanLaporanMasalahRequest extends FormRequest
             'jenis_objek.in' => 'Jenis objek tidak valid.',
             'id_objek.required' => 'ID objek wajib diisi.',
             'id_objek.integer' => 'ID objek harus berupa angka.',
-            'id_objek.exists' => 'Postingan sharing yang dilaporkan tidak ditemukan.',
+            'id_objek.exists' => ($this->input('jenis_objek') ?: 'Objek').' yang dilaporkan tidak ditemukan.',
             'kategori_masalah.required' => 'Kategori masalah wajib dipilih.',
             'kategori_masalah.in' => 'Kategori masalah tidak valid.',
             'bukti_foto.required' => 'Bukti foto wajib diunggah untuk laporan postingan sharing.',
