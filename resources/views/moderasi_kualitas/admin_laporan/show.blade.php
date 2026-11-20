@@ -1,273 +1,181 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Laporan Masalah')
+@section('title', 'Tinjau Laporan #'.$laporan->id_laporan_masalah)
+
+@php
+    use App\Models\LaporanMasalah;
+    use App\Support\Waktu;
+
+    $bisaDitangguhkan = $alasanTidakBisaDitangguhkan === null;
+    $namaJenis = strtolower($laporan->jenis_objek);
+    $statusDipilih = old('status_laporan', in_array($laporan->status_laporan, LaporanMasalah::STATUS_TINDAK_LANJUT, true) ? $laporan->status_laporan : '');
+    $aksiDipilih = old('aksi_penangguhan', 'tidak_ada');
+@endphp
 
 @section('content')
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3 class="mb-1">Detail Laporan Masalah</h3>
-            <p class="text-muted mb-0">
-                Laporan #{{ $laporan->id_laporan_masalah }}
-            </p>
-        </div>
-
-        <a href="{{ route('laporan-masalah.index') }}"
-           class="btn btn-outline-secondary">
-            Kembali
-        </a>
-    </div>
+    <x-kepala-halaman judul="Tinjau laporan masalah" :kembali="route('laporan-masalah.index')" teks-kembali="Kembali ke laporan masuk">
+        <x-status :nilai="$laporan->status_laporan" />
+    </x-kepala-halaman>
 
     @include('partials.pesan')
 
     <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Informasi Laporan</h5>
-                </div>
-
-                <div class="card-body">
-                    <div class="row mb-3">
-                        <div class="col-md-4 text-muted">Pelapor</div>
-                        <div class="col-md-8">
-                            {{ $laporan->pelapor?->nama ?? 'Pengguna tidak ditemukan' }}
-                        </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-4 text-muted">Jenis Objek</div>
-                        <div class="col-md-8">{{ $laporan->jenis_objek }}</div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-4 text-muted">ID Objek</div>
-                        <div class="col-md-8">{{ $laporan->id_objek }}</div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-4 text-muted">Kategori Masalah</div>
-                        <div class="col-md-8">{{ $laporan->kategori_masalah }}</div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-4 text-muted">Deskripsi</div>
-                        <div class="col-md-8">
-                            {{ $laporan->deskripsi_masalah ?: '-' }}
-                        </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-4 text-muted">Waktu Laporan</div>
-                        <div class="col-md-8">
-                            {{ $laporan->waktu_laporan?->format('d/m/Y H:i') ?? '-' }}
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-4 text-muted">Status</div>
-                        <div class="col-md-8">
-                            {{ $laporan->status_laporan }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Bukti Foto</h5>
-                </div>
-
-                <div class="card-body">
-                    @if ($laporan->bukti_foto)
-                        <a href="{{ asset('storage/' . $laporan->bukti_foto) }}"
-                           target="_blank"
-                           rel="noopener noreferrer">
-                            <img
-                                src="{{ asset('storage/' . $laporan->bukti_foto) }}"
-                                alt="Bukti laporan"
-                                class="img-fluid rounded"
-                                style="max-height: 400px;"
-                            >
-                        </a>
-                    @else
-                        <p class="text-muted mb-0">Tidak ada bukti foto.</p>
-                    @endif
-                </div>
-            </div>
-
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Tindak Lanjut Laporan</h5>
-                </div>
-
-                <div class="card-body">
-                    <form
-                        action="{{ route('laporan-masalah.tindak-lanjuti', $laporan->id_laporan_masalah) }}"
-                        method="POST"
-                    >
-                        @csrf
-
-                        <div class="mb-3">
-                            <label for="status_laporan" class="form-label">
-                                Status Laporan
-                            </label>
-
-                            <select
-                                name="status_laporan"
-                                id="status_laporan"
-                                class="form-select @error('status_laporan') is-invalid @enderror"
-                                required
-                            >
-                                <option value="">Pilih status</option>
-
-                                <option value="Ditinjau"
-                                    @selected(old('status_laporan', $laporan->status_laporan) === 'Ditinjau')>
-                                    Ditinjau
-                                </option>
-
-                                <option value="Ditindaklanjuti"
-                                    @selected(old('status_laporan', $laporan->status_laporan) === 'Ditindaklanjuti')>
-                                    Ditindaklanjuti
-                                </option>
-
-                                <option value="Ditolak"
-                                    @selected(old('status_laporan', $laporan->status_laporan) === 'Ditolak')>
-                                    Ditolak
-                                </option>
-                            </select>
-
-                            @error('status_laporan')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="jenis_tindakan" class="form-label">
-                                Jenis Tindakan
-                            </label>
-
-                            <input
-                                type="text"
-                                name="jenis_tindakan"
-                                id="jenis_tindakan"
-                                class="form-control @error('jenis_tindakan') is-invalid @enderror"
-                                value="{{ old('jenis_tindakan') }}"
-                                placeholder="Contoh: Pemeriksaan laporan"
-                                maxlength="255"
-                                required
-                            >
-
-                            @error('jenis_tindakan')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        @if (in_array($laporan->jenis_objek, [
-                            \App\Models\LaporanMasalah::OBJEK_LISTING,
-                            \App\Models\LaporanMasalah::OBJEK_AKUN,
-                        ], true))
-                            <div class="mb-3">
-                                <label for="aksi_penangguhan" class="form-label">
-                                    Tindakan Penangguhan
-                                </label>
-
-                                <select
-                                    name="aksi_penangguhan"
-                                    id="aksi_penangguhan"
-                                    class="form-select @error('aksi_penangguhan') is-invalid @enderror"
-                                    required
-                                >
-                                    <option value="tidak_ada"
-                                        @selected(old('aksi_penangguhan', 'tidak_ada') === 'tidak_ada')>
-                                        Tidak menangguhkan objek
-                                    </option>
-
-                                    <option value="tangguhkan"
-                                        @selected(old('aksi_penangguhan') === 'tangguhkan')>
-                                        Tangguhkan objek yang dilaporkan
-                                    </option>
-                                </select>
-
-                                @error('aksi_penangguhan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+        <div class="col-12 col-xl-7 d-grid gap-4 align-content-start">
+            <x-panel judul="Data laporan">
+                <dl class="fl-rincian">
+                    <dt>Objek dilaporkan</dt>
+                    <dd>
+                        {{ $laporan->nama_objek }}
+                        <span class="fl-cap ms-1">{{ $laporan->jenis_objek }}</span>
+                        @if ($laporan->status_objek)
+                            <div class="mt-1"><x-status :nilai="$laporan->status_objek" /></div>
                         @endif
+                    </dd>
+                    <dt>Kategori masalah</dt>
+                    <dd>{{ $laporan->kategori_masalah }}</dd>
+                    <dt>Deskripsi</dt>
+                    <dd>
+                        @if ($laporan->deskripsi_masalah)
+                            {{ $laporan->deskripsi_masalah }}
+                        @else
+                            <span class="text-muted">Tidak ada deskripsi.</span>
+                        @endif
+                    </dd>
+                    <dt>Pelapor</dt>
+                    <dd>{{ $laporan->pelapor?->nama ?? 'Pengguna tidak ditemukan' }}</dd>
+                    <dt>Dilaporkan pada</dt>
+                    <dd class="fl-data">{{ $laporan->waktu_laporan ? Waktu::lengkap($laporan->waktu_laporan) : '-' }}</dd>
+                </dl>
+            </x-panel>
 
-                        <div class="mb-3">
-                            <label for="balasan_pelapor" class="form-label">
-                                Balasan kepada Pelapor
-                            </label>
-
-                            <textarea
-                                name="balasan_pelapor"
-                                id="balasan_pelapor"
-                                class="form-control @error('balasan_pelapor') is-invalid @enderror"
-                                rows="4"
-                                placeholder="Tuliskan hasil pemeriksaan atau tanggapan kepada pelapor..."
-                            >{{ old('balasan_pelapor') }}</textarea>
-
-                            @error('balasan_pelapor')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <button type="submit" class="btn btn-primary">
-                            Simpan Tindak Lanjut
-                        </button>
-                    </form>
-                </div>
-            </div>
+            <x-panel judul="Riwayat tindak lanjut">
+                <ol class="fl-linimasa">
+                    <li>
+                        <span class="fl-linimasa-judul">Laporan dikirim oleh {{ $laporan->pelapor?->nama ?? 'pengguna' }}</span>
+                        <span class="fl-linimasa-waktu">{{ $laporan->waktu_laporan ? Waktu::lengkap($laporan->waktu_laporan) : '-' }}</span>
+                    </li>
+                    @forelse ($laporan->tindakLanjut as $tindak)
+                        <li @class(['negatif' => $tindak->objek_ditangguhkan])>
+                            <span class="fl-linimasa-judul">{{ $tindak->jenis_tindakan }} oleh {{ $tindak->admin?->nama ?? 'Admin' }}</span>
+                            <span class="fl-linimasa-waktu">{{ $tindak->waktu_tindak_lanjut ? Waktu::lengkap($tindak->waktu_tindak_lanjut) : '-' }}</span>
+                            @if ($tindak->objek_ditangguhkan)
+                                <span class="fl-linimasa-ket">{{ $tindak->objek_ditangguhkan }} ditangguhkan.</span>
+                            @endif
+                            @if ($tindak->balasan_pelapor)
+                                <span class="fl-linimasa-ket">Balasan: {{ $tindak->balasan_pelapor }}</span>
+                            @endif
+                        </li>
+                    @empty
+                        <li class="tunggu">
+                            <span class="fl-linimasa-judul">Menunggu tinjauan admin</span>
+                            <span class="fl-linimasa-waktu">-</span>
+                        </li>
+                    @endforelse
+                </ol>
+            </x-panel>
         </div>
 
-        <div class="col-lg-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Riwayat Tindak Lanjut</h5>
-                </div>
+        <div class="col-12 col-xl-5 d-grid gap-4 align-content-start">
+            <x-panel judul="Bukti foto">
+                @if ($laporan->bukti_foto)
+                    @php $urlFoto = asset('storage/'.$laporan->bukti_foto); @endphp
+                    <img src="{{ $urlFoto }}" alt="Bukti laporan {{ $laporan->nama_objek }}" class="fl-pratinjau">
+                    <div class="fl-pratinjau-berkas">
+                        <span class="fl-data small">{{ basename($laporan->bukti_foto) }}</span>
+                        <a href="{{ $urlFoto }}" target="_blank" rel="noopener" class="fw-bold">Buka</a>
+                    </div>
+                @else
+                    <x-kosong judul="Tidak ada bukti foto" ikon="unggah">
+                        Admin tetap dapat memeriksa informasi laporan lainnya.
+                    </x-kosong>
+                @endif
+            </x-panel>
 
-                <div class="card-body">
-                    @forelse ($laporan->tindakLanjut as $tindak)
-                        <div class="border-bottom pb-3 mb-3">
-                            <div class="fw-semibold">
-                                {{ $tindak->jenis_tindakan }}
+            <x-panel judul="Tindak lanjut">
+                <form method="POST" action="{{ route('laporan-masalah.tindak-lanjuti', $laporan->id_laporan_masalah) }}"
+                    id="formTindakLanjut" novalidate>
+                    @csrf
+                    <input type="hidden" name="konfirmasi_penangguhan" id="konfirmasiPenangguhan" value="0">
+
+                    <div class="mb-3">
+                        <label for="status_laporan" class="form-label">Status laporan</label>
+                        <select name="status_laporan" id="status_laporan" required
+                            class="form-select @error('status_laporan') is-invalid @enderror">
+                            <option value="">Pilih status</option>
+                            @foreach (LaporanMasalah::STATUS_TINDAK_LANJUT as $status)
+                                <option value="{{ $status }}" @selected($statusDipilih === $status)>{{ $status }}</option>
+                            @endforeach
+                        </select>
+                        <div class="form-text">Pilih Ditolak bila laporan tidak terbukti.</div>
+                        @error('status_laporan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="jenis_tindakan" class="form-label">Jenis tindakan</label>
+                        <input type="text" name="jenis_tindakan" id="jenis_tindakan" maxlength="255" required
+                            class="form-control @error('jenis_tindakan') is-invalid @enderror"
+                            value="{{ old('jenis_tindakan') }}" placeholder="Mis. Pemeriksaan laporan">
+                        @error('jenis_tindakan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <fieldset class="mb-3">
+                        <legend class="form-label">Penangguhan</legend>
+                        @if ($bisaDitangguhkan)
+                            <div class="fl-pilihan fl-pilihan-tumpuk @error('aksi_penangguhan') is-invalid @enderror @error('konfirmasi_penangguhan') is-invalid @enderror">
+                                <label class="fl-pilihan-kartu">
+                                    <input type="radio" name="aksi_penangguhan" value="tidak_ada" @checked($aksiDipilih !== 'tangguhkan')>
+                                    <span class="fl-pilihan-ikon"><x-ikon nama="centang" /></span>
+                                    <span class="fl-pilihan-judul">Tidak menangguhkan</span>
+                                    <span class="fl-pilihan-ket">{{ $laporan->jenis_objek }} tetap aktif.</span>
+                                </label>
+                                <label class="fl-pilihan-kartu fl-pilihan-bahaya">
+                                    <input type="radio" name="aksi_penangguhan" value="tangguhkan" @checked($aksiDipilih === 'tangguhkan')>
+                                    <span class="fl-pilihan-ikon"><x-ikon nama="perisai" /></span>
+                                    <span class="fl-pilihan-judul">Tangguhkan {{ $namaJenis }}</span>
+                                    <span class="fl-pilihan-ket">
+                                        @if ($laporan->jenis_objek === LaporanMasalah::OBJEK_AKUN)
+                                            Pemilik akun langsung dikeluarkan dan tidak bisa masuk.
+                                        @else
+                                            Listing tidak tampil lagi di katalog.
+                                        @endif
+                                    </span>
+                                </label>
                             </div>
+                            @error('aksi_penangguhan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            @error('konfirmasi_penangguhan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        @else
+                            <input type="hidden" name="aksi_penangguhan" value="tidak_ada">
+                            <p class="form-text mt-0 mb-0">{{ $alasanTidakBisaDitangguhkan }}</p>
+                        @endif
+                    </fieldset>
 
-                            <div class="small text-muted mb-2">
-                                Admin: {{ $tindak->admin?->nama ?? '-' }}
-                            </div>
+                    <div class="mb-3">
+                        <label for="balasan_pelapor" class="form-label">Balasan kepada pelapor <span class="fl-opsional">opsional</span></label>
+                        <textarea name="balasan_pelapor" id="balasan_pelapor" rows="3"
+                            class="form-control @error('balasan_pelapor') is-invalid @enderror"
+                            placeholder="Tuliskan hasil pemeriksaan atau tanggapan kepada pelapor.">{{ old('balasan_pelapor') }}</textarea>
+                        @error('balasan_pelapor')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                            @if ($tindak->objek_ditangguhkan)
-                                <div class="small">
-                                    Objek: {{ $tindak->objek_ditangguhkan }}
-                                </div>
-                            @endif
-
-                            <div class="small">
-                                @if ($tindak->id_objek_ditangguhkan)
-                                    ID Objek: {{ $tindak->id_objek_ditangguhkan }}
-                                @endif
-                            </div>
-
-                            @if ($tindak->balasan_pelapor)
-                                <div class="mt-2">
-                                    {{ $tindak->balasan_pelapor }}
-                                </div>
-                            @endif
-
-                            <div class="small text-muted mt-2">
-                                {{ $tindak->waktu_tindak_lanjut?->format('d/m/Y H:i') ?? '-' }}
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-muted mb-0">
-                            Belum ada tindak lanjut untuk laporan ini.
-                        </p>
-                    @endforelse
-                </div>
-            </div>
+                    <div class="fl-form-aksi">
+                        <button type="submit" class="btn btn-utama" data-memproses="Menyimpan">Simpan tindak lanjut</button>
+                    </div>
+                </form>
+            </x-panel>
         </div>
     </div>
-</div>
+
+    @if ($bisaDitangguhkan)
+        @include('moderasi_kualitas.admin_laporan._modal-tangguhkan')
+    @endif
 @endsection
