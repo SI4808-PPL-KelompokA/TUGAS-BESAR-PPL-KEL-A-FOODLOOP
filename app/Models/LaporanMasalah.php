@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LaporanMasalah extends Model
 {
+    public const OBJEK_LISTING = 'Listing';
+    public const OBJEK_AKUN = 'Akun';
+    public const OBJEK_POSTINGAN_SHARING = 'Postingan sharing';
+
     protected $table = 'laporan_masalah';
 
     protected $primaryKey = 'id_laporan_masalah';

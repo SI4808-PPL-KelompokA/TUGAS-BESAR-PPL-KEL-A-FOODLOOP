@@ -10,13 +10,24 @@ use Illuminate\Support\Facades\Storage;
 class LaporanMasalahController extends Controller
 {
     /**
+     * Menampilkan semua laporan masalah untuk Admin.
+     */
+    public function index()
+    {
+        $laporan = LaporanMasalah::with('pelapor')
+            ->orderByDesc('waktu_laporan')
+            ->paginate(15);
+
+        return view('moderasi_kualitas.laporan_masalah.index', compact('laporan'));
+    }
+
+    /**
      * Menyimpan laporan masalah dari pengguna.
      */
     public function store(SimpanLaporanMasalahRequest $request)
     {
         $validated = $request->validated();
 
-        // Foto disimpan pada storage/app/public/bukti_laporan.
         $pathFoto = null;
 
         if ($request->hasFile('bukti_foto')) {
@@ -34,7 +45,6 @@ class LaporanMasalahController extends Controller
                 'bukti_foto' => $pathFoto,
             ]);
         } catch (\Throwable $exception) {
-            // Hapus foto jika penyimpanan laporan gagal.
             if ($pathFoto !== null) {
                 Storage::disk('public')->delete($pathFoto);
             }

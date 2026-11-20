@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\ModerasiKualitas;
 
+use App\Models\LaporanMasalah;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,8 +21,7 @@ class SimpanLaporanMasalahRequest extends FormRequest
             'min:1',
         ];
 
-        // Pastikan ID postingan benar-benar tersedia di Forum Sharing.
-        if ($this->input('jenis_objek') === 'Postingan sharing') {
+        if ($this->input('jenis_objek') === LaporanMasalah::OBJEK_POSTINGAN_SHARING) {
             $aturanIdObjek[] = Rule::exists(
                 'postingan_sharing',
                 'id_postingan_sharing'
@@ -32,7 +32,11 @@ class SimpanLaporanMasalahRequest extends FormRequest
             'jenis_objek' => [
                 'required',
                 'string',
-                'max:100',
+                Rule::in([
+                    LaporanMasalah::OBJEK_LISTING,
+                    LaporanMasalah::OBJEK_AKUN,
+                    LaporanMasalah::OBJEK_POSTINGAN_SHARING,
+                ]),
             ],
 
             'id_objek' => $aturanIdObjek,
@@ -53,7 +57,7 @@ class SimpanLaporanMasalahRequest extends FormRequest
 
             'bukti_foto' => [
                 Rule::requiredIf(
-                    fn () => $this->input('jenis_objek') === 'Postingan sharing'
+                    fn () => $this->input('jenis_objek') === LaporanMasalah::OBJEK_POSTINGAN_SHARING
                 ),
                 'nullable',
                 'file',
@@ -67,6 +71,7 @@ class SimpanLaporanMasalahRequest extends FormRequest
     {
         return [
             'jenis_objek.required' => 'Jenis objek wajib dipilih.',
+            'jenis_objek.in' => 'Jenis objek tidak valid.',
             'id_objek.required' => 'ID objek wajib diisi.',
             'id_objek.integer' => 'ID objek harus berupa angka.',
             'id_objek.exists' => 'Postingan sharing yang dilaporkan tidak ditemukan.',
