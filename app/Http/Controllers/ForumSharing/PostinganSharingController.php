@@ -49,16 +49,58 @@ class PostinganSharingController extends Controller
         return redirect()->route('forum.index')->with('sukses', 'Postingan berhasil diterbitkan.');
     }
 
-    /** SCR-13.3: detail. Pemilik + Aktif melihat tombol kelola; lainnya hanya baca. */
+    
+    /** SCR-13.3: detail postingan + data PBI-14. */
     public function show(PostinganSharing $postingan)
     {
         $postingan->load('pengunggah');
 
-        $adalahPemilik = $postingan->dimilikiOleh(auth()->id());
+        // Ambil komentar beserta nama penulis, urut dari terlama.
+        $komentar = $postingan->komentar()
+            ->with('penulis')
+            ->orderBy('waktu_komentar')
+            ->get();
+
+        $idPengguna = auth()->id();
+
+        // Cek apakah pengguna adalah pemilik postingan.
+        $adalahPemilik = $postingan->dimilikiOleh($idPengguna);
+
         $bisaKelola = $adalahPemilik && $postingan->berstatusAktif();
 
-        return view('forum_sharing.show', compact('postingan', 'adalahPemilik', 'bisaKelola'));
+        // Ambil klaim milik pengguna yang sedang login.
+        $klaimSaya = $postingan->klaimPorsi()
+            ->where('id_pengklaim', $idPengguna)
+            ->orderByDesc('waktu_pengajuan')
+            ->get();
+        
+        // Ambil semua klaim beserta data pengguna yang mengklaim.
+        $semuaKlaim = $postingan->klaimPorsi()
+            ->with('pengklaim')
+            ->orderByDesc('waktu_pengajuan')
+            ->get();
+
+        // Pemilik atau pengguna yang pernah mengklaim boleh berkomentar.
+        $bolehKomentar = $adalahPemilik || $klaimSaya->isNotEmpty();
+
+        // Pengguna tidak boleh mengklaim postingannya sendiri.
+        $bisaKlaim = !$adalahPemilik
+            && $postingan->berstatusAktif()
+            && $postingan->batas_waktu->isFuture()
+            && $postingan->sisa_porsi > 0;
+
+        return view('forum_sharing.show', compact(
+            'postingan',
+            'adalahPemilik',
+            'bisaKelola',
+            'komentar',
+            'klaimSaya',
+            'semuaKlaim',
+            'bolehKomentar',
+            'bisaKlaim'
+        ));
     }
+
 
     /** SCR-13.4: form ubah. */
     public function edit(PostinganSharing $postingan)
