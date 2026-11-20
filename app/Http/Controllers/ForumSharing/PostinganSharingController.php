@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ForumSharing;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ForumSharing\SimpanPostinganRequest;
+use App\Models\KlaimPorsi;
 use App\Models\PostinganSharing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,8 +81,9 @@ class PostinganSharingController extends Controller
             ->orderByDesc('waktu_pengajuan')
             ->get();
 
-        // Pemilik atau pengguna yang pernah mengklaim boleh berkomentar.
-        $bolehKomentar = $adalahPemilik || $klaimSaya->isNotEmpty();
+        // Pemilik atau pengguna dengan klaim yang tidak dibatalkan boleh berkomentar.
+        $bolehKomentar = $adalahPemilik
+            || $klaimSaya->contains(fn ($klaim) => $klaim->status_klaim !== KlaimPorsi::STATUS_DIBATALKAN);
 
         // Pengguna tidak boleh mengklaim postingannya sendiri.
         $bisaKlaim = !$adalahPemilik
