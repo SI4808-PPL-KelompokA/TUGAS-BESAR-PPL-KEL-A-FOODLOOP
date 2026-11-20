@@ -107,23 +107,50 @@
                             <thead>
                                 <tr>
                                     <th>ID</th>
+                                    <th>Kode pickup</th>
                                     <th>Slot waktu</th>
                                     <th>Titik pengambilan</th>
-                                    <th>Donatur</th>
+                                    <th>{{ $donatur ? 'Penerima' : 'Donatur' }}</th>
                                     <th>Status</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($jadwals as $jadwal)
                                     <tr>
                                         <td class="fl-data">#{{ $jadwal->id_jadwal_pickup }}</td>
+                                        <td class="fl-data">{{ $jadwal->konfirmasiSerahTerima?->kode_pickup ?? '-' }}</td>
                                         <td class="fl-data">{{ $jadwal->slot_waktu?->translatedFormat('d M Y, H.i') }} WIB</td>
                                         <td>
                                             <div class="fw-semibold">{{ $jadwal->titikPengambilan->nama_titik ?? '-' }}</div>
                                             <small class="text-muted">{{ $jadwal->titikPengambilan->alamat ?? '' }}</small>
                                         </td>
-                                        <td>{{ $jadwal->donatur->nama ?? '-' }}</td>
+                                        <td>{{ $donatur ? ($jadwal->penerima->nama ?? '-') : ($jadwal->donatur->nama ?? '-') }}</td>
                                         <td><x-status :nilai="$jadwal->status_jadwal" /></td>
+                                        <td>
+                                            @if ($donatur && $jadwal->status_jadwal === 'Menunggu')
+                                                <div class="d-flex gap-1">
+                                                    <form action="{{ route('pickup.setujui', $jadwal->id_jadwal_pickup) }}" method="POST">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" class="btn btn-utama btn-sm">Setujui</button>
+                                                    </form>
+                                                    <form action="{{ route('pickup.batalkan', $jadwal->id_jadwal_pickup) }}" method="POST">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Tolak</button>
+                                                    </form>
+                                                </div>
+                                            @elseif ($bisaAjukan && $jadwal->status_jadwal === 'Menunggu')
+                                                <form action="{{ route('pickup.batalkan', $jadwal->id_jadwal_pickup) }}" method="POST">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Batalkan</button>
+                                                </form>
+                                            @else
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
