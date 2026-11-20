@@ -77,22 +77,244 @@
                         </div>
 
                         {{-- TODO PBI-15: sambungkan ke halaman Klaim Masuk (beserta jumlah klaim) --}}
-                        <a class="btn btn-dark disabled" aria-disabled="true">
+                        <a class="btn btn-sekunder disabled" aria-disabled="true">
                             Lihat Klaim Masuk
                         </a>
+                    @endif
+
+                    @if (! $adalahPemilik)
+                        <button type="button"
+                                class="btn btn-outline-danger mt-3"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalLaporkan">
+                            Laporkan Postingan
+                        </button>
                     @endif
                 </div>
             </div>
 
             <hr class="my-4">
 
-            <h3 class="h5 fw-bold">Komentar</h3>
-            {{-- TODO PBI-14: daftar komentar dan form tulis komentar --}}
-            <p class="text-muted mb-0">
-                Fitur komentar akan tersedia pada PBI-14.
-            </p>
+            {{-- PBI-14: Klaim Porsi --}}
+            <h3 class="h5 fw-bold mb-3">Klaim Porsi</h3>
+
+            @if ($bisaKlaim)
+                <form method="POST" action="{{ route('forum.klaim.store', $postingan) }}" class="mb-4">
+                    @csrf
+
+                    <label for="jumlah_porsi" class="form-label">Jumlah Porsi yang Ingin Diklaim</label>
+
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <input type="number"
+                                   name="jumlah_porsi"
+                                   id="jumlah_porsi"
+                                   class="form-control @error('jumlah_porsi') is-invalid @enderror"
+                                   min="1"
+                                   max="{{ $postingan->sisa_porsi }}"
+                                   value="{{ old('jumlah_porsi') }}"
+                                   required>
+
+                            @error('jumlah_porsi')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-auto">
+                            <button type="submit" class="btn btn-utama">Ajukan Klaim</button>
+                        </div>
+                    </div>
+
+                    <small class="text-muted">Maksimal {{ $postingan->sisa_porsi }} porsi.</small>
+                </form>
+            @elseif (! $adalahPemilik)
+                <p class="text-muted">
+                    Postingan ini tidak dapat diklaim karena sudah tidak tersedia
+                    atau batas waktu pengambilan telah berakhir.
+                </p>
+            @endif
+
+            @if ($klaimSaya->isNotEmpty())
+                <h4 class="h6 fw-bold">Riwayat Klaim Saya</h4>
+
+                @foreach ($klaimSaya as $klaim)
+                    <div class="border rounded p-3 mb-2">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <div class="fw-semibold">{{ $klaim->jumlah_porsi }} porsi</div>
+                                <small class="text-muted">{{ $klaim->waktu_pengajuan->format('d M Y, H:i') }}</small>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <x-status :nilai="$klaim->status_klaim" />
+
+                                @if ($klaim->status_klaim === \App\Models\KlaimPorsi::STATUS_MENUNGGU)
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalBatalKlaim"
+                                            data-nama="{{ $klaim->jumlah_porsi }} porsi"
+                                            data-aksi="{{ route('forum.klaim.destroy', [$postingan, $klaim]) }}">
+                                        Batalkan
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            @endif
+
+            <hr class="my-4">
+
+            {{-- PBI-14: Komentar --}}
+            <h3 class="h5 fw-bold mb-3">Komentar</h3>
+
+            @if ($bolehKomentar)
+                <form method="POST" action="{{ route('forum.komentar.store', $postingan) }}" class="mb-4">
+                    @csrf
+
+                    <label for="isi_komentar" class="form-label">Tulis Komentar</label>
+
+                    <textarea name="isi_komentar"
+                              id="isi_komentar"
+                              rows="3"
+                              maxlength="1000"
+                              class="form-control @error('isi_komentar') is-invalid @enderror"
+                              placeholder="Tulis komentar kamu..."
+                              required>{{ old('isi_komentar') }}</textarea>
+
+                    @error('isi_komentar')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    <div class="form-text">Maksimal 1000 karakter.</div>
+
+                    <button type="submit" class="btn btn-sekunder mt-2">Kirim Komentar</button>
+                </form>
+            @else
+                <p class="text-muted">
+                    Kamu harus menjadi pemilik postingan atau punya klaim yang tidak dibatalkan
+                    untuk menulis komentar.
+                </p>
+            @endif
+
+            @if ($komentar->isNotEmpty())
+                @foreach ($komentar as $item)
+                    <div class="border rounded p-3 mb-2">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-semibold">{{ $item->penulis->nama }}</div>
+                                <small class="text-muted">{{ $item->waktu_komentar->format('d M Y, H:i') }}</small>
+                            </div>
+
+                            @if ((int) $item->id_penulis === (int) auth()->id())
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalHapusKomentar"
+                                        data-aksi="{{ route('forum.komentar.destroy', [$postingan, $item]) }}">
+                                    Hapus
+                                </button>
+                            @endif
+                        </div>
+
+                        <p class="mb-0 mt-2">{{ $item->isi_komentar }}</p>
+                    </div>
+                @endforeach
+            @else
+                <p class="text-muted mb-0">Belum ada komentar pada postingan ini.</p>
+            @endif
         </div>
     </div>
+
+    @include('forum_sharing._modal-klaim-komentar')
+    {{-- PBI-19: Modal Laporkan Postingan --}}
+    @if (! $adalahPemilik)
+        <div class="modal fade" id="modalLaporkan" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form method="POST"
+                        action="{{ route('laporan-masalah.store') }}"
+                        enctype="multipart/form-data">
+                        @csrf
+
+                        <input type="hidden"
+                            name="jenis_objek"
+                            value="{{ \App\Models\LaporanMasalah::OBJEK_POSTINGAN_SHARING }}">
+
+                        <input type="hidden"
+                            name="id_objek"
+                            value="{{ $postingan->id_postingan_sharing }}">
+
+                        <div class="modal-body p-4">
+                            <h4 class="fw-bold">Laporkan Postingan</h4>
+
+                            <p class="text-muted">
+                                Bantu kami menjaga Forum Sharing dengan melaporkan
+                                postingan yang bermasalah.
+                            </p>
+
+                            <div class="mb-3">
+                                <label for="kategori_masalah" class="form-label">
+                                    Kategori Masalah
+                                </label>
+
+                                <select name="kategori_masalah"
+                                        id="kategori_masalah"
+                                        class="form-select"
+                                        required>
+                                    <option value="">Pilih kategori</option>
+                                    <option value="Kedaluwarsa">Kedaluwarsa</option>
+                                    <option value="Tidak sesuai">Tidak sesuai</option>
+                                    <option value="Spam">Spam</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="deskripsi_masalah" class="form-label">
+                                    Deskripsi Masalah
+                                </label>
+
+                                <textarea name="deskripsi_masalah"
+                                        id="deskripsi_masalah"
+                                        class="form-control"
+                                        rows="3"
+                                        placeholder="Jelaskan masalah postingan ini..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="bukti_foto" class="form-label">
+                                    Bukti Foto
+                                </label>
+
+                                <input type="file"
+                                    name="bukti_foto"
+                                    id="bukti_foto"
+                                    class="form-control"
+                                    accept=".jpg,.jpeg,.png"
+                                    required>
+
+                                <small class="text-muted">
+                                    Format JPG, JPEG, atau PNG. Maksimal 5 MB.
+                                </small>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal">
+                                    Batal
+                                </button>
+
+                                <button type="submit" class="btn btn-danger">
+                                    Kirim Laporan
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
 
     @if ($bisaKelola)
         {{-- SCR-13.5 Konfirmasi Tutup Postingan --}}

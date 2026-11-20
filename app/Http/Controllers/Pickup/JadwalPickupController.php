@@ -20,7 +20,7 @@ class JadwalPickupController extends Controller
             ->orderBy('nama_titik')
             ->get();
 
-        $query = JadwalPickup::with(['titikPengambilan', 'donatur', 'penerima'])
+        $query = JadwalPickup::with(['titikPengambilan', 'donatur', 'penerima', 'konfirmasiSerahTerima'])
             ->latest('id_jadwal_pickup');
 
         $namaPeran = $user->peran?->nama_peran;
@@ -52,24 +52,89 @@ class JadwalPickupController extends Controller
 
         $titik = TitikPengambilan::with('mitra')->findOrFail($validated['id_titik']);
 
-        // Route ini hanya untuk Penerima (middleware peran:Penerima).
         $idDonatur = $titik->mitra->id_pengguna;
         $idPenerima = auth()->id();
-
         $slotWaktu = $validated['tanggal'].' '.$validated['jam'].':00';
 
-        JadwalPickup::create([
-            'id_donatur' => $idDonatur,
-            'id_penerima' => $idPenerima,
-            'id_permintaan' => null,
-            'slot_waktu' => $slotWaktu,
-            'id_titik' => $titik->id_titik,
-            'status_jadwal' => 'Dijadwalkan',
+        $kodePickup = DB::transaction(function () use ($idDonatur, $idPenerima, $slotWaktu, $titik) {
+            $jadwal = JadwalPickup::create([
+                'id_donatur' => $idDonatur,
+                'id_penerima' => $idPenerima,
+                'id_permintaan' => null,
+                'slot_waktu' => $slotWaktu,
+                'id_titik' => $titik->id_titik,
+                'status_jadwal' => 'Menunggu',
+            ]);
+
+            $kode = $this->buatKodePickupUnik();
+
+            KonfirmasiSerahTerima::create([
+                'id_jadwal_pickup' => $jadwal->id_jadwal_pickup,
+                'kode_pickup' => $kode,
+                'status_serah_terima' => 'Menunggu',
+            ]);
+
+            return $kode;
+        });
+
+        return redirect()
+            ->route('pickup.index')
+            ->with('sukses', "Jadwal pickup berhasil diajukan (Kode Pickup: {$kodePickup}). Menunggu persetujuan donatur.");
+    }
+
+    public function setujui(JadwalPickup $jadwal)
+    {
+        if ((int) $jadwal->id_donatur !== (int) auth()->id()) {
+            return back()->with('galat', 'Anda tidak memiliki akses untuk menyetujui jadwal pickup ini.');
+        }
+
+        if ($jadwal->status_jadwal !== 'Menunggu') {
+            return back()->with('galat', 'Hanya jadwal berstatus Menunggu yang dapat disetujui.');
+        }
+
+        DB::transaction(function () use ($jadwal) {
+            $jadwal->update([
+                'status_jadwal' => 'Disetujui',
+            ]);
+
+            if (! $jadwal->konfirmasiSerahTerima) {
+                KonfirmasiSerahTerima::create([
+                    'id_jadwal_pickup' => $jadwal->id_jadwal_pickup,
+                    'kode_pickup' => $this->buatKodePickupUnik(),
+                    'status_serah_terima' => 'Menunggu',
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('pickup.index')
+            ->with('sukses', 'Jadwal pickup berhasil disetujui.');
+    }
+
+    public function batalkan(JadwalPickup $jadwal)
+    {
+        $userId = (int) auth()->id();
+
+        if ((int) $jadwal->id_donatur !== $userId && (int) $jadwal->id_penerima !== $userId) {
+            return back()->with('galat', 'Anda tidak memiliki akses untuk membatalkan jadwal pickup ini.');
+        }
+
+        if (! in_array($jadwal->status_jadwal, ['Menunggu', 'Disetujui', 'Dijadwalkan'], true)) {
+            return back()->with('galat', 'Jadwal pickup ini sudah tidak dapat dibatalkan.');
+        }
+
+        // Penerima hanya boleh membatalkan jadwal yang belum disetujui donatur.
+        if ((int) $jadwal->id_penerima === $userId && $jadwal->status_jadwal !== 'Menunggu') {
+            return back()->with('galat', 'Jadwal yang sudah disetujui donatur tidak dapat dibatalkan.');
+        }
+
+        $jadwal->update([
+            'status_jadwal' => 'Dibatalkan',
         ]);
 
         return redirect()
             ->route('pickup.index')
-            ->with('sukses', 'Jadwal pickup berhasil diajukan.');
+            ->with('sukses', 'Jadwal pickup telah dibatalkan.');
     }
 
     public function konfirmasi()
@@ -106,6 +171,18 @@ class JadwalPickupController extends Controller
                 ->with('galat', 'Kode pickup tidak valid atau bukan milik jadwal pickup Anda.');
         }
 
+        if ($konfirmasi->jadwalPickup->status_jadwal === 'Menunggu') {
+            return back()
+                ->withInput()
+                ->with('galat', 'Jadwal pickup belum disetujui. Silakan setujui jadwal terlebih dahulu di halaman Jadwal Pickup.');
+        }
+
+        if ($konfirmasi->jadwalPickup->status_jadwal === 'Dibatalkan') {
+            return back()
+                ->withInput()
+                ->with('galat', 'Jadwal pickup ini sudah dibatalkan sehingga kode tidak dapat dikonfirmasi.');
+        }
+
         if ($konfirmasi->status_serah_terima !== 'Menunggu') {
             return back()
                 ->withInput()
@@ -125,5 +202,14 @@ class JadwalPickupController extends Controller
         return redirect()
             ->route('pickup.konfirmasi')
             ->with('sukses', 'Konfirmasi serah terima berhasil! Status jadwal pickup telah diperbarui menjadi Selesai.');
+    }
+
+    private function buatKodePickupUnik(): string
+    {
+        do {
+            $kode = 'FL-'.random_int(1000, 9999);
+        } while (KonfirmasiSerahTerima::where('kode_pickup', $kode)->exists());
+
+        return $kode;
     }
 }

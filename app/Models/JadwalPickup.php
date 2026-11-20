@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class JadwalPickup extends Model
 {
@@ -40,5 +41,10 @@ class JadwalPickup extends Model
     public function titikPengambilan(): BelongsTo
     {
         return $this->belongsTo(TitikPengambilan::class, 'id_titik', 'id_titik');
+    }
+
+    public function konfirmasiSerahTerima(): HasOne
+    {
+        return $this->hasOne(KonfirmasiSerahTerima::class, 'id_jadwal_pickup', 'id_jadwal_pickup');
     }
 }
