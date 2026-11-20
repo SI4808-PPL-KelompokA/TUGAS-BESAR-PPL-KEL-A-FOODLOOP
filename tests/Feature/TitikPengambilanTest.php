@@ -2,16 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\KategoriMakanan;
+use App\Models\Listing;
 use App\Models\Mitra;
 use App\Models\Pengguna;
 use App\Models\Peran;
 use App\Models\TitikPengambilan;
 use Database\Seeders\PeranSeeder;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class TitikPengambilanTest extends TestCase
@@ -68,14 +67,23 @@ class TitikPengambilanTest extends TestCase
         ], $ubah);
     }
 
-    /** Tabel listing sementara (milik modul 2) untuk menguji aturan hapus. */
-    private function buatTabelListingSementara(): void
+    /** Listing (modul 2) yang memakai titik, untuk menguji aturan hapus. */
+    private function buatListing(TitikPengambilan $titik, string $status = Listing::STATUS_AKTIF): Listing
     {
-        Schema::create('listing', function (Blueprint $table) {
-            $table->id('id_listing');
-            $table->unsignedBigInteger('id_titik');
-            $table->string('status_listing');
-        });
+        $kategori = KategoriMakanan::firstOrCreate(['nama_kategori' => 'Makanan berat']);
+
+        return Listing::create([
+            'id_mitra' => $titik->id_mitra,
+            'id_titik' => $titik->id_titik,
+            'id_kategori_makanan' => $kategori->id_kategori_makanan,
+            'nama_makanan' => 'Nasi kotak',
+            'foto' => 'listing/uji.jpg',
+            'jumlah_porsi' => 10,
+            'tipe_listing' => Listing::TIPE_GRATIS,
+            'harga' => null,
+            'batas_kedaluwarsa' => now()->addDay(),
+            'status_listing' => $status,
+        ]);
     }
 
     // ---------- Middleware peran Mitra/Donatur (FOOD-32) ----------
@@ -294,13 +302,11 @@ class TitikPengambilanTest extends TestCase
 
     public function test_hapus_ditolak_bila_titik_dipakai_listing_aktif(): void
     {
-        $this->buatTabelListingSementara();
         $mitra = $this->buatMitra();
         $titik = $this->buatTitik($mitra);
-        DB::table('listing')->insert([
-            ['id_titik' => $titik->id_titik, 'status_listing' => 'Aktif'],
-            ['id_titik' => $titik->id_titik, 'status_listing' => 'Aktif'],
-        ]);
+        $this->buatListing($titik);
+        $this->buatListing($titik);
+        $this->buatListing($titik, Listing::STATUS_DITUTUP);
 
         $this->assertSame(2, $titik->cekTitikDipakaiListing());
 
@@ -313,22 +319,32 @@ class TitikPengambilanTest extends TestCase
         $this->assertDatabaseHas('titik_pengambilan', ['id_titik' => $titik->id_titik]);
     }
 
-    public function test_titik_yang_hanya_dipakai_listing_tidak_aktif_boleh_dihapus(): void
+    public function test_titik_yang_hanya_dipakai_listing_tidak_aktif_tidak_dihitung_tapi_tetap_tercatat(): void
     {
-        $this->buatTabelListingSementara();
         $mitra = $this->buatMitra();
         $titik = $this->buatTitik($mitra);
-        DB::table('listing')->insert(['id_titik' => $titik->id_titik, 'status_listing' => 'Kedaluwarsa']);
+        $this->buatListing($titik, Listing::STATUS_KEDALUWARSA);
 
         $this->assertSame(0, $titik->cekTitikDipakaiListing());
 
-        $this->actingAs($mitra->pengguna)->delete(route('titik-pengambilan.destroy', $titik))->assertSessionHas('sukses');
-        $this->assertDatabaseMissing('titik_pengambilan', ['id_titik' => $titik->id_titik]);
+        // Riwayat listing masih merujuk titik lewat foreign key, jadi titik tidak ikut terhapus.
+        $this->actingAs($mitra->pengguna)
+            ->from(route('titik-pengambilan.index'))
+            ->delete(route('titik-pengambilan.destroy', $titik))
+            ->assertRedirect(route('titik-pengambilan.index'))
+            ->assertSessionHas('galat', fn ($pesan) => str_contains($pesan, 'riwayat listing'));
+
+        $this->assertDatabaseHas('titik_pengambilan', ['id_titik' => $titik->id_titik]);
     }
 
-    public function test_cek_dipakai_listing_aman_sebelum_tabel_listing_ada(): void
+    public function test_cek_dipakai_listing_hanya_menghitung_titik_itu_sendiri(): void
     {
-        $this->assertFalse(Schema::hasTable('listing'));
-        $this->assertSame(0, $this->buatTitik($this->buatMitra())->cekTitikDipakaiListing());
+        $mitra = $this->buatMitra();
+        $titik = $this->buatTitik($mitra);
+        $titikLain = $this->buatTitik($mitra, 'Gerai Cabang');
+        $this->buatListing($titikLain);
+
+        $this->assertSame(0, $titik->cekTitikDipakaiListing());
+        $this->assertSame(1, $titikLain->cekTitikDipakaiListing());
     }
 }
