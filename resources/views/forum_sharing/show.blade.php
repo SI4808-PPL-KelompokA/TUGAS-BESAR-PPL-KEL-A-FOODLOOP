@@ -81,6 +81,15 @@
                             Lihat Klaim Masuk
                         </a>
                     @endif
+
+                    @if (! $adalahPemilik)
+                        <button type="button"
+                                class="btn btn-outline-danger mt-3"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalLaporkan">
+                            Laporkan Postingan
+                        </button>
+                    @endif
                 </div>
             </div>
 
@@ -218,6 +227,94 @@
     </div>
 
     @include('forum_sharing._modal-klaim-komentar')
+    {{-- PBI-19: Modal Laporkan Postingan --}}
+    @if (! $adalahPemilik)
+        <div class="modal fade" id="modalLaporkan" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form method="POST"
+                        action="{{ route('laporan-masalah.store') }}"
+                        enctype="multipart/form-data">
+                        @csrf
+
+                        <input type="hidden"
+                            name="jenis_objek"
+                            value="{{ \App\Models\LaporanMasalah::OBJEK_POSTINGAN_SHARING }}">
+
+                        <input type="hidden"
+                            name="id_objek"
+                            value="{{ $postingan->id_postingan_sharing }}">
+
+                        <div class="modal-body p-4">
+                            <h4 class="fw-bold">Laporkan Postingan</h4>
+
+                            <p class="text-muted">
+                                Bantu kami menjaga Forum Sharing dengan melaporkan
+                                postingan yang bermasalah.
+                            </p>
+
+                            <div class="mb-3">
+                                <label for="kategori_masalah" class="form-label">
+                                    Kategori Masalah
+                                </label>
+
+                                <select name="kategori_masalah"
+                                        id="kategori_masalah"
+                                        class="form-select"
+                                        required>
+                                    <option value="">Pilih kategori</option>
+                                    <option value="Kedaluwarsa">Kedaluwarsa</option>
+                                    <option value="Tidak sesuai">Tidak sesuai</option>
+                                    <option value="Spam">Spam</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="deskripsi_masalah" class="form-label">
+                                    Deskripsi Masalah
+                                </label>
+
+                                <textarea name="deskripsi_masalah"
+                                        id="deskripsi_masalah"
+                                        class="form-control"
+                                        rows="3"
+                                        placeholder="Jelaskan masalah postingan ini..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="bukti_foto" class="form-label">
+                                    Bukti Foto
+                                </label>
+
+                                <input type="file"
+                                    name="bukti_foto"
+                                    id="bukti_foto"
+                                    class="form-control"
+                                    accept=".jpg,.jpeg,.png"
+                                    required>
+
+                                <small class="text-muted">
+                                    Format JPG, JPEG, atau PNG. Maksimal 5 MB.
+                                </small>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal">
+                                    Batal
+                                </button>
+
+                                <button type="submit" class="btn btn-danger">
+                                    Kirim Laporan
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
 
     @if ($bisaKelola)
         {{-- SCR-13.5 Konfirmasi Tutup Postingan --}}
