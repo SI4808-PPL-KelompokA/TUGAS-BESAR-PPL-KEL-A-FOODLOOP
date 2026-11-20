@@ -30,27 +30,26 @@ Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])
 
         // Menampilkan form edit listing.
         Route::get('/{listing}/edit', [ListingController::class, 'edit'])
-             ->name('edit');
+            ->name('edit');
 
         // Memperbarui listing.
         Route::put('/{listing}', [ListingController::class, 'update'])
-        ->name('update');
+            ->name('update');
 
         // Menutup listing milik mitra.
         Route::post('/{listing}/tutup', [ListingController::class, 'close'])
-        ->name('close');
+            ->name('close');
 
         // Menghapus listing milik mitra.
         Route::delete('/{listing}', [ListingController::class, 'destroy'])
-         ->name('destroy');
+            ->name('destroy');
     });
 
-       // Katalog listing untuk penerima.
-        Route::middleware(['auth', 'peran:Penerima'])
-        ->prefix('cari-makanan')
-        ->name('cari.')
-        ->group(function () {
+// Katalog listing untuk penerima.
+Route::middleware(['auth', 'peran:Penerima'])
+    ->prefix('cari-makanan')
+    ->name('cari.')
+    ->group(function () {
         Route::get('/', [ListingController::class, 'katalog'])
             ->name('index');
     });
-

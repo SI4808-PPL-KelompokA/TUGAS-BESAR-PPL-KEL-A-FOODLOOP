@@ -123,6 +123,11 @@ class JadwalPickupController extends Controller
             return back()->with('galat', 'Jadwal pickup ini sudah tidak dapat dibatalkan.');
         }
 
+        // Penerima hanya boleh membatalkan jadwal yang belum disetujui donatur.
+        if ((int) $jadwal->id_penerima === $userId && $jadwal->status_jadwal !== 'Menunggu') {
+            return back()->with('galat', 'Jadwal yang sudah disetujui donatur tidak dapat dibatalkan.');
+        }
+
         $jadwal->update([
             'status_jadwal' => 'Dibatalkan',
         ]);

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @php
@@ -52,8 +51,7 @@
                         <img
                             src="{{ $listing->foto_url }}"
                             alt="{{ $listing->nama_makanan }}"
-                            class="img-fluid rounded"
-                            style="max-width: 240px;"
+                            class="fl-pratinjau"
                         >
                     </div>
                     <div class="form-text mb-2">

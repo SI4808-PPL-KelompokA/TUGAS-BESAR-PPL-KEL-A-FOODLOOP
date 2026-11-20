@@ -41,5 +41,27 @@ class PickupLogistikSeeder extends Seeder
                 'status_serah_terima' => 'Menunggu',
             ]
         );
+
+        // Satu jadwal yang menunggu persetujuan donatur, untuk contoh tombol Setujui/Tolak.
+        $jadwalMenunggu = JadwalPickup::firstOrCreate(
+            [
+                'id_donatur' => $donatur->id_pengguna,
+                'id_penerima' => $penerima->id_pengguna,
+                'id_titik' => $titik->id_titik,
+                'status_jadwal' => 'Menunggu',
+            ],
+            [
+                'id_permintaan' => null,
+                'slot_waktu' => now()->addDay()->setTime(10, 0),
+            ]
+        );
+
+        KonfirmasiSerahTerima::firstOrCreate(
+            ['kode_pickup' => 'FL-1002'],
+            [
+                'id_jadwal_pickup' => $jadwalMenunggu->id_jadwal_pickup,
+                'status_serah_terima' => 'Menunggu',
+            ]
+        );
     }
 }

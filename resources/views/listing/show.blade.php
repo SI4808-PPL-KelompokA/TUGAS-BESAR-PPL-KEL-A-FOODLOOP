@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Detail Listing')
@@ -20,6 +19,8 @@
                         alt="{{ $listing->nama_makanan }}"
                         class="img-fluid rounded w-100"
                     >
+                @else
+                    <x-kosong judul="Belum ada foto" ikon="kotak" />
                 @endif
             </div>
 

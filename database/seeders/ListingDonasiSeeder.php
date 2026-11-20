@@ -45,37 +45,34 @@ class ListingDonasiSeeder extends Seeder
         }
 
         $daftarListing = [
-    [
-        'nama_makanan' => 'Nasi dengan Lauk',
-        'kategori' => 'Makanan berat',
-        'titik' => 'Warung Utama',
-        'foto' => 'listing/demo-nasi-lauk.jpg',
-        'jumlah_porsi' => 20,
-        'tipe_listing' => Listing::TIPE_GRATIS,
-        'harga' => null,
-        'hari_kedaluwarsa' => 2,
-    ],
-    [
-        'nama_makanan' => 'Nasi Goreng Spesial',
-        'kategori' => 'Makanan berat',
-        'titik' => 'Dapur Produksi',
-        'foto' => 'listing/demo-nasi-goreng-diskon.jpg',
-        'jumlah_porsi' => 15,
-        'tipe_listing' => Listing::TIPE_DISKON,
-        'harga' => 12000,
-        'hari_kedaluwarsa' => 3,
-    ],
-    [
-        'nama_makanan' => 'Nasi Goreng Pedas',
-        'kategori' => 'Makanan berat',
-        'titik' => 'Gerai Cabang Dago',
-        'foto' => 'listing/demo-nasi-goreng-gratis.jpg',
-        'jumlah_porsi' => 10,
-        'tipe_listing' => Listing::TIPE_GRATIS,
-        'harga' => null,
-        'hari_kedaluwarsa' => 2,
-    ],
-];
+            [
+                'nama_makanan' => 'Nasi dengan Lauk',
+                'kategori' => 'Makanan berat',
+                'titik' => 'Warung Utama',
+                'jumlah_porsi' => 20,
+                'tipe_listing' => Listing::TIPE_GRATIS,
+                'harga' => null,
+                'hari_kedaluwarsa' => 2,
+            ],
+            [
+                'nama_makanan' => 'Nasi Goreng Spesial',
+                'kategori' => 'Makanan berat',
+                'titik' => 'Dapur Produksi',
+                'jumlah_porsi' => 15,
+                'tipe_listing' => Listing::TIPE_DISKON,
+                'harga' => 12000,
+                'hari_kedaluwarsa' => 3,
+            ],
+            [
+                'nama_makanan' => 'Nasi Goreng Pedas',
+                'kategori' => 'Makanan berat',
+                'titik' => 'Gerai Cabang Dago',
+                'jumlah_porsi' => 10,
+                'tipe_listing' => Listing::TIPE_GRATIS,
+                'harga' => null,
+                'hari_kedaluwarsa' => 2,
+            ],
+        ];
 
         foreach ($daftarListing as $data) {
             $kategori = KategoriMakanan::where(
@@ -103,7 +100,9 @@ class ListingDonasiSeeder extends Seeder
                 [
                     'id_titik' => $titik->id_titik,
                     'id_kategori_makanan' => $kategori->id_kategori_makanan,
-                    'foto' => $data['foto'],
+                    // Kolom foto wajib terisi; listing contoh tidak punya berkas foto,
+                    // jadi tampilannya memakai keadaan "Belum ada foto".
+                    'foto' => '',
                     'jumlah_porsi' => $data['jumlah_porsi'],
                     'tipe_listing' => $data['tipe_listing'],
                     'harga' => $data['harga'],

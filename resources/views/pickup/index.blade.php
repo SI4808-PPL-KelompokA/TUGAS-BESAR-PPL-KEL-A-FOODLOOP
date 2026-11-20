@@ -107,7 +107,9 @@
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Kode pickup</th>
+                                    @if ($bisaAjukan)
+                                        <th>Kode pickup</th>
+                                    @endif
                                     <th>Slot waktu</th>
                                     <th>Titik pengambilan</th>
                                     <th>{{ $donatur ? 'Penerima' : 'Donatur' }}</th>
@@ -119,7 +121,12 @@
                                 @foreach ($jadwals as $jadwal)
                                     <tr>
                                         <td class="fl-data">#{{ $jadwal->id_jadwal_pickup }}</td>
-                                        <td class="fl-data">{{ $jadwal->konfirmasiSerahTerima?->kode_pickup ?? '-' }}</td>
+                                        @if ($bisaAjukan)
+                                            {{-- Kode pickup hanya untuk penerima pemilik jadwal (UC 4.1.12). --}}
+                                            <td class="fl-data">
+                                                {{ (int) $jadwal->id_penerima === (int) auth()->id() ? ($jadwal->konfirmasiSerahTerima?->kode_pickup ?? '-') : '-' }}
+                                            </td>
+                                        @endif
                                         <td class="fl-data">{{ $jadwal->slot_waktu?->translatedFormat('d M Y, H.i') }} WIB</td>
                                         <td>
                                             <div class="fw-semibold">{{ $jadwal->titikPengambilan->nama_titik ?? '-' }}</div>
@@ -138,7 +145,7 @@
                                                     <form action="{{ route('pickup.batalkan', $jadwal->id_jadwal_pickup) }}" method="POST">
                                                         @csrf
                                                         @method('PATCH')
-                                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Tolak</button>
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
                                                     </form>
                                                 </div>
                                             @elseif ($bisaAjukan && $jadwal->status_jadwal === 'Menunggu')
