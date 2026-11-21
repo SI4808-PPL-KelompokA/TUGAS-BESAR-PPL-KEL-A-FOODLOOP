@@ -38,6 +38,11 @@ class JadwalPickup extends Model
         return $this->belongsTo(Pengguna::class, 'id_penerima', 'id_pengguna');
     }
 
+    public function permintaan(): BelongsTo
+    {
+        return $this->belongsTo(Permintaan::class, 'id_permintaan', 'id_permintaan');
+    }
+
     public function titikPengambilan(): BelongsTo
     {
         return $this->belongsTo(TitikPengambilan::class, 'id_titik', 'id_titik');
