@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 /**
  * Daftar menu sidebar per peran (file bersama, milik Nug).
  *
- * Tiap item: [label, nama route, pola route aktif].
+ * Tiap item: [label, nama route, pola route aktif (teks atau daftar pola)].
  * Menu yang nama route-nya belum terdaftar tampil nonaktif, dan otomatis aktif
  * begitu modul pemiliknya mendaftarkan route dengan nama tersebut.
  * Mau ganti nama route modulmu? Kabari Nug, jangan edit file ini sendiri.
@@ -27,8 +27,12 @@ class MenuSidebar
         ],
         Peran::MITRA => [
             ['Dashboard', 'dashboard'],
-            ['Jadwal Surplus', 'jadwal-surplus.index', 'jadwal-surplus.*'],
-            ['Listing Makanan', 'listing.index', 'listing.*'],
+            ['Jadwal Surplus', 'listing.jadwal-surplus.index', 'listing.jadwal-surplus.*'],
+            // Route jadwal surplus juga berawalan "listing.", jadi pola Listing Makanan disebut satu per satu.
+            ['Listing Makanan', 'listing.index', [
+                'listing.index', 'listing.create', 'listing.store', 'listing.show',
+                'listing.edit', 'listing.update', 'listing.close', 'listing.destroy',
+            ]],
             ['Permintaan Masuk', 'permintaan.masuk', 'permintaan.*'],
             ['Pickup', 'pickup.index', 'pickup.*'],
             ['Titik Pengambilan', 'titik-pengambilan.index', 'titik-pengambilan.*'],
@@ -71,7 +75,7 @@ class MenuSidebar
             return [
                 'label' => $label,
                 'url' => $tersedia ? route($namaRoute) : null,
-                'aktif' => $tersedia && request()->routeIs($pola),
+                'aktif' => $tersedia && request()->routeIs(...(array) $pola),
             ];
         }, $menu);
     }
