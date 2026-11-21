@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Listing\ListingController;
+use App\Http\Controllers\Listing\JadwalSurplusController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,6 +24,30 @@ Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])
         // Menyimpan listing baru.
         Route::post('/', [ListingController::class, 'store'])
             ->name('store');
+
+                // Menampilkan daftar jadwal surplus milik mitra.
+        Route::get('/jadwal-surplus', [JadwalSurplusController::class, 'index'])
+            ->name('jadwal-surplus.index');
+
+        // Menampilkan form tambah jadwal surplus.
+        Route::get('/jadwal-surplus/tambah', [JadwalSurplusController::class, 'create'])
+            ->name('jadwal-surplus.create');
+
+        // Menyimpan jadwal surplus baru.
+        Route::post('/jadwal-surplus', [JadwalSurplusController::class, 'store'])
+            ->name('jadwal-surplus.store');
+
+        // Menampilkan form edit jadwal surplus.
+        Route::get('/jadwal-surplus/{jadwalSurplus}/edit', [JadwalSurplusController::class, 'edit'])
+            ->name('jadwal-surplus.edit');
+
+        // Memperbarui jadwal surplus.
+        Route::put('/jadwal-surplus/{jadwalSurplus}', [JadwalSurplusController::class, 'update'])
+            ->name('jadwal-surplus.update');
+
+        // Menghapus jadwal surplus.
+        Route::delete('/jadwal-surplus/{jadwalSurplus}', [JadwalSurplusController::class, 'destroy'])
+            ->name('jadwal-surplus.destroy');
 
         // Menampilkan detail listing milik mitra.
         Route::get('/{listing}', [ListingController::class, 'show'])
