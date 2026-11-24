@@ -78,7 +78,8 @@
                                                 data-porsi="{{ $p->jumlah_porsi }}"
                                                 data-catatan="{{ $p->catatan }}"
                                                 data-status="{{ $p->status_permintaan }}"
-                                                data-waktu="{{ $p->waktu_pengajuan->format('d/m/Y H:i') }}">Detail</button>
+                                                data-waktu="{{ $p->waktu_pengajuan->format('d/m/Y H:i') }}"
+                                                data-batalkan="{{ route('permintaan.batalkan', $p) }}">Detail</button>
                                     </td>
                                 </tr>
                             @empty

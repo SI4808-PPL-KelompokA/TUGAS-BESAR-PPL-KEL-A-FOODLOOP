@@ -23,7 +23,13 @@
                     <dd class="col-sm-8 text-break" id="dsCatatan" style="white-space: pre-line;"></dd>
                 </dl>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer justify-content-between">
+                <form id="formBatalkan" method="POST" hidden>
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-outline-danger"
+                            onclick="return confirm('Batalkan permintaan ini?')">Batalkan permintaan</button>
+                </form>
                 <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
@@ -45,6 +51,11 @@
                     document.getElementById('dsWaktu').textContent = d.waktu;
                     document.getElementById('dsStatus').textContent = d.status;
                     document.getElementById('dsCatatan').textContent = d.catatan || '-';
+
+                    // Batalkan hanya untuk permintaan yang masih Menunggu.
+                    const form = document.getElementById('formBatalkan');
+                    form.action = d.batalkan;
+                    form.hidden = d.status !== 'Menunggu';
                 });
             })();
         </script>
