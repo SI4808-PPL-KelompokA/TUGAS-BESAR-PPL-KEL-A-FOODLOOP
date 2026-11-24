@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 /**
  * PBI-07 (sisi Penerima): ajukan permintaan atas sebuah listing dan lihat riwayatnya.
@@ -21,6 +22,7 @@ class PermintaanController extends Controller
         Permintaan::DISETUJUI,
         Permintaan::DITOLAK,
         Permintaan::SELESAI,
+        Permintaan::DIBATALKAN,
     ];
 
     /** Halaman riwayat permintaan + modal Tambah. */
@@ -84,6 +86,29 @@ class PermintaanController extends Controller
 
         return redirect()->route('permintaan.index')
             ->with('success', 'Permintaan berhasil dikirim. Menunggu persetujuan Donatur.');
+    }
+
+        public function batalkan(Permintaan $permintaan): RedirectResponse
+    {
+        abort_if((int) $permintaan->id_penerima !== (int) Auth::id(), 403);
+
+        $galat = DB::transaction(function () use ($permintaan) {
+            $saatIni = Permintaan::whereKey($permintaan->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($saatIni->status_permintaan !== Permintaan::MENUNGGU) {
+                return 'Permintaan ini sudah diproses dan tidak dapat dibatalkan.';
+            }
+
+            $saatIni->update(['status_permintaan' => Permintaan::DIBATALKAN]);
+
+            return null;
+        });
+
+        if ($galat) {
+            return back()->with('error', $galat);
+        }
+
+        return back()->with('success', 'Permintaan dibatalkan.');
     }
 
     /** Data untuk halaman riwayat: tabel (dengan pencarian + filter status) dan opsi modal. */
