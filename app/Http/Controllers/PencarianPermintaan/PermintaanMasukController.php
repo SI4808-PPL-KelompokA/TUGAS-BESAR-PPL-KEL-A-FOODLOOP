@@ -53,7 +53,13 @@ class PermintaanMasukController extends Controller
                 return 'Stok tidak cukup untuk menyetujui permintaan ini.';
             }
 
-            $listing->decrement('jumlah_porsi', $saatIni->jumlah_porsi);
+            $sisa = (int) $listing->jumlah_porsi - (int) $saatIni->jumlah_porsi;
+            // Stok habis -> listing ditandai Habis (satu query, dalam transaksi yang sama).
+            $listing->decrement(
+                'jumlah_porsi',
+                $saatIni->jumlah_porsi,
+                $sisa <= 0 ? ['status_listing' => 'Habis'] : []
+            );
             $saatIni->update(['status_permintaan' => Permintaan::DISETUJUI]);
 
             return null;
