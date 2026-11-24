@@ -12,8 +12,8 @@
         'data-stok'     => $l?->jumlah_porsi ?? 0,
         'data-catatan'  => $p->catatan ?? '',
         'data-status'   => $p->status_permintaan,
-        'data-setujui'  => route('permintaan-masuk.setujui', $p),
-        'data-tolak'    => route('permintaan-masuk.tolak', $p),
+        'data-setujui'  => route('permintaan.masuk.setujui', $p),
+        'data-tolak'    => route('permintaan.masuk.tolak', $p),
     ];
 @endphp
 {!! collect($atribut)->map(fn ($nilai, $nama) => $nama . '="' . e($nilai) . '"')->implode(' ') !!}

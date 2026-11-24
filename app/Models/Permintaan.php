@@ -11,6 +11,7 @@ class Permintaan extends Model
     public const DISETUJUI  = 'Disetujui';
     public const DITOLAK    = 'Ditolak';
     public const SELESAI    = 'Selesai';
+    public const DIBATALKAN = 'Dibatalkan';
 
     protected $table = 'permintaan';
     protected $primaryKey = 'id_permintaan';

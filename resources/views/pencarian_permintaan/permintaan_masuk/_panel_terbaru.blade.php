@@ -2,7 +2,7 @@
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2 class="h6 mb-0">Permintaan terbaru</h2>
-            <a href="{{ route('permintaan-masuk.index') }}" class="btn btn-sm btn-outline-secondary">Lihat semua</a>
+            <a href="{{ route('permintaan.masuk') }}" class="btn btn-sm btn-outline-secondary">Lihat semua</a>
         </div>
 
         @include('pencarian_permintaan.permintaan._pesan')

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->group(function () {
     // PBI-07 sisi Penerima
     Route::get('/permintaan-saya', [PermintaanController::class, 'saya'])
-        ->name('permintaan.saya');
+        ->name('permintaan.index');
     // Dari halaman listing (Ica): buka halaman ini dengan modal terisi listing terpilih.
     Route::get('/listing/{listing}/permintaan/buat', [PermintaanController::class, 'create'])
         ->name('permintaan.create');
@@ -24,9 +24,9 @@ Route::middleware('auth')->group(function () {
 
     // PBI-07 sisi Donatur
     Route::get('/permintaan-masuk', [PermintaanMasukController::class, 'index'])
-        ->name('permintaan-masuk.index');
+        ->name('permintaan.masuk');
     Route::patch('/permintaan-masuk/{permintaan}/setujui', [PermintaanMasukController::class, 'setujui'])
-        ->name('permintaan-masuk.setujui');
+        ->name('permintaan.masuk.setujui');
     Route::patch('/permintaan-masuk/{permintaan}/tolak', [PermintaanMasukController::class, 'tolak'])
-        ->name('permintaan-masuk.tolak');
+        ->name('permintaan.masuk.tolak');
 });

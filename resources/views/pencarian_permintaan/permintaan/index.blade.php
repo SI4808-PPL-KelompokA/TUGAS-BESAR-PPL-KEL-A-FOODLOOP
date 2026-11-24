@@ -9,7 +9,7 @@
 
     @include('pencarian_permintaan.permintaan._pesan')
 
-    <form id="formCari" method="GET" action="{{ route('permintaan.saya') }}" class="card card-body mb-3">
+    <form id="formCari" method="GET" action="{{ route('permintaan.index') }}" class="card card-body mb-3">
         <div class="input-group">
             <input type="search" name="q" value="{{ request('q') }}" class="form-control"
                    placeholder="Cari kategori atau nama Donatur" aria-label="Cari permintaan">

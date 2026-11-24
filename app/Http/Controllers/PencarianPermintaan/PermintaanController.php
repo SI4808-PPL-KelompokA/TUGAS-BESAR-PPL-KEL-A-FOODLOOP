@@ -26,7 +26,7 @@ class PermintaanController extends Controller
     /** Halaman riwayat permintaan + modal Tambah. */
     public function saya(Request $request)
     {
-        return view('pencarian_permintaan.permintaan.saya', $this->dataHalaman($request) + [
+        return view('pencarian_permintaan.permintaan.index', $this->dataHalaman($request) + [
             'listingTerpilih' => null,
         ]);
     }
@@ -35,10 +35,10 @@ class PermintaanController extends Controller
     public function create(Request $request, Listing $listing)
     {
         if ($alasan = $this->alasanTidakBisaDiajukan($listing)) {
-            return redirect()->route('permintaan.saya')->with('error', $alasan);
+            return redirect()->route('permintaan.index')->with('error', $alasan);
         }
 
-        return view('pencarian_permintaan.permintaan.saya', $this->dataHalaman($request) + [
+        return view('pencarian_permintaan.permintaan.index', $this->dataHalaman($request) + [
             'listingTerpilih' => $listing,
         ]);
     }
@@ -82,7 +82,7 @@ class PermintaanController extends Controller
         // TODO(PBI-21): panggil layanan notifikasi ke Donatur (ada permintaan baru)
         // setelah modul Clara masuk main.
 
-        return redirect()->route('permintaan.saya')
+        return redirect()->route('permintaan.index')
             ->with('success', 'Permintaan berhasil dikirim. Menunggu persetujuan Donatur.');
     }
 
