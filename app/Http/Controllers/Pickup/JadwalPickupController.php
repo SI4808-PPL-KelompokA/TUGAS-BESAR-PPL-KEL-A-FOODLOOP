@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\JadwalPickup;
 use App\Models\KonfirmasiSerahTerima;
 use App\Models\TitikPengambilan;
+use App\Models\TugasPengantaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -104,11 +105,19 @@ class JadwalPickupController extends Controller
                     'status_serah_terima' => 'Menunggu',
                 ]);
             }
+
+            TugasPengantaran::firstOrCreate(
+                ['id_jadwal_pickup' => $jadwal->id_jadwal_pickup],
+                [
+                    'id_relawan' => null,
+                    'status_pengantaran' => 'Tersedia',
+                ]
+            );
         });
 
         return redirect()
             ->route('pickup.index')
-            ->with('sukses', 'Jadwal pickup berhasil disetujui.');
+            ->with('sukses', 'Jadwal pickup berhasil disetujui dan tugas pengantaran tersedia untuk relawan.');
     }
 
     public function batalkan(JadwalPickup $jadwal)
@@ -128,9 +137,19 @@ class JadwalPickupController extends Controller
             return back()->with('galat', 'Jadwal yang sudah disetujui donatur tidak dapat dibatalkan.');
         }
 
-        $jadwal->update([
-            'status_jadwal' => 'Dibatalkan',
-        ]);
+        if ($jadwal->tugasPengantaran && $jadwal->tugasPengantaran->status_pengantaran !== 'Tersedia') {
+            return back()->with('galat', 'Jadwal yang sudah diambil relawan tidak dapat dibatalkan.');
+        }
+
+        DB::transaction(function () use ($jadwal) {
+            if ($jadwal->tugasPengantaran && $jadwal->tugasPengantaran->status_pengantaran === 'Tersedia') {
+                $jadwal->tugasPengantaran->delete();
+            }
+
+            $jadwal->update([
+                'status_jadwal' => 'Dibatalkan',
+            ]);
+        });
 
         return redirect()
             ->route('pickup.index')

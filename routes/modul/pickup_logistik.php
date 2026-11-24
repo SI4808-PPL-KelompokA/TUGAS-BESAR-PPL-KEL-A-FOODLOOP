@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Pickup\JadwalPickupController;
+use App\Http\Controllers\Pickup\TugasPengantaranController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth'])->group(function () {
@@ -14,6 +15,16 @@ Route::middleware(['web', 'auth'])->group(function () {
         ->name('pickup.setujui');
     Route::patch('/pickup/{jadwal}/batalkan', [JadwalPickupController::class, 'batalkan'])
         ->name('pickup.batalkan');
+
+    // PBI-11: Tugas Pengantaran (khusus Relawan)
+    Route::middleware(['peran:Relawan'])->group(function () {
+        Route::get('/pickup/pengantaran', [TugasPengantaranController::class, 'index'])
+            ->name('pickup.pengantaran.index');
+        Route::patch('/pickup/pengantaran/{tugas}/ambil', [TugasPengantaranController::class, 'ambil'])
+            ->name('pickup.pengantaran.ambil');
+        Route::patch('/pickup/pengantaran/{tugas}/selesai', [TugasPengantaranController::class, 'selesai'])
+            ->name('pickup.pengantaran.selesai');
+    });
 
     // PBI-12: Konfirmasi Kode Pickup (khusus Mitra/Donatur)
     Route::middleware(['peran:Mitra/Donatur'])->group(function () {

@@ -6,6 +6,7 @@ use App\Models\JadwalPickup;
 use App\Models\KonfirmasiSerahTerima;
 use App\Models\Pengguna;
 use App\Models\TitikPengambilan;
+use App\Models\TugasPengantaran;
 use Illuminate\Database\Seeder;
 
 class PickupLogistikSeeder extends Seeder
@@ -42,25 +43,11 @@ class PickupLogistikSeeder extends Seeder
             ]
         );
 
-        // Satu jadwal yang menunggu persetujuan donatur, untuk contoh tombol Setujui/Tolak.
-        $jadwalMenunggu = JadwalPickup::firstOrCreate(
+        TugasPengantaran::firstOrCreate(
+            ['id_jadwal_pickup' => $jadwal->id_jadwal_pickup],
             [
-                'id_donatur' => $donatur->id_pengguna,
-                'id_penerima' => $penerima->id_pengguna,
-                'id_titik' => $titik->id_titik,
-                'status_jadwal' => 'Menunggu',
-            ],
-            [
-                'id_permintaan' => null,
-                'slot_waktu' => now()->addDay()->setTime(10, 0),
-            ]
-        );
-
-        KonfirmasiSerahTerima::firstOrCreate(
-            ['kode_pickup' => 'FL-1002'],
-            [
-                'id_jadwal_pickup' => $jadwalMenunggu->id_jadwal_pickup,
-                'status_serah_terima' => 'Menunggu',
+                'id_relawan' => null,
+                'status_pengantaran' => 'Tersedia',
             ]
         );
     }
