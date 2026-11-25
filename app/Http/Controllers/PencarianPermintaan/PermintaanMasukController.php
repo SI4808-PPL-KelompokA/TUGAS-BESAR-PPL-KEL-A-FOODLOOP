@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\Mitra;
 use App\Models\Permintaan;
+use App\Services\NotifikasiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -69,7 +70,9 @@ class PermintaanMasukController extends Controller
             return back()->with('error', $galat);
         }
 
-        // TODO(PBI-21): kirim notifikasi "permintaan disetujui" ke Penerima.
+                app(NotifikasiService::class)->statusPermintaanBerubah(
+            (int) $permintaan->id_penerima, (int) $permintaan->id_permintaan, Permintaan::DISETUJUI
+        );
 
         return back()->with('success', 'Permintaan disetujui. Stok listing telah dikurangi.');
     }
@@ -95,7 +98,9 @@ class PermintaanMasukController extends Controller
             return back()->with('error', $galat);
         }
 
-        // TODO(PBI-21): kirim notifikasi "permintaan ditolak" ke Penerima.
+                app(NotifikasiService::class)->statusPermintaanBerubah(
+            (int) $permintaan->id_penerima, (int) $permintaan->id_permintaan, Permintaan::DITOLAK
+        );
 
         return back()->with('success', 'Permintaan ditolak.');
     }
