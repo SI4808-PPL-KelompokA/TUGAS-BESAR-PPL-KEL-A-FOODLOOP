@@ -58,6 +58,7 @@ class MenuSidebar
     private const MENU_UMUM = [
         ['Forum Sharing', 'forum.index', 'forum.*'],
         ['Edukasi', 'edukasi.index', 'edukasi.*'],
+        ['Kampanye', 'kampanye-pengguna.index', 'kampanye-pengguna.*'],
     ];
 
     /**
