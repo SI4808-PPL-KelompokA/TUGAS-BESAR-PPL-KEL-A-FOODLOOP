@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\PencarianPermintaan\PermintaanController;
+use App\Http\Controllers\PencarianPermintaan\PermintaanMasukController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -7,3 +9,26 @@ use Illuminate\Support\Facades\Route;
 | Tulis semua route modul ini di sini. File ini dimuat otomatis oleh routes/web.php,
 | jadi jangan menambah route di routes/web.php.
 */
+
+// Sisi Penerima: lihat riwayat, ajukan, batalkan.
+Route::middleware(['auth', 'peran:Penerima'])->group(function () {
+    Route::get('/permintaan-saya', [PermintaanController::class, 'saya'])
+        ->name('permintaan.index');
+    // Dari katalog listing (Ica): halaman yang sama, modal Tambah terisi listing terpilih.
+    Route::get('/listing/{listing}/permintaan/buat', [PermintaanController::class, 'create'])
+        ->name('permintaan.create');
+    Route::post('/permintaan', [PermintaanController::class, 'store'])
+        ->name('permintaan.store');
+    Route::patch('/permintaan/{permintaan}/batalkan', [PermintaanController::class, 'batalkan'])
+        ->name('permintaan.batalkan');
+});
+
+// Sisi Donatur: antrean permintaan masuk, setujui, tolak (Mitra terverifikasi saja).
+Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])->group(function () {
+    Route::get('/permintaan-masuk', [PermintaanMasukController::class, 'index'])
+        ->name('permintaan.masuk');
+    Route::patch('/permintaan-masuk/{permintaan}/setujui', [PermintaanMasukController::class, 'setujui'])
+        ->name('permintaan.masuk.setujui');
+    Route::patch('/permintaan-masuk/{permintaan}/tolak', [PermintaanMasukController::class, 'tolak'])
+        ->name('permintaan.masuk.tolak');
+});
