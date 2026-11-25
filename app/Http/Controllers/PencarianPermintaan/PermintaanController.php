@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\Mitra;
 use App\Models\Permintaan;
+use App\Services\NotifikasiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -73,7 +74,7 @@ class PermintaanController extends Controller
             'catatan.max'           => 'Catatan maksimal 255 karakter.',
         ]);
 
-        Permintaan::create([
+        $permintaan = Permintaan::create([
             'id_listing'        => $listing->getKey(),
             'id_penerima'       => Auth::id(),
             'jumlah_porsi'      => $data['jumlah_porsi'],
@@ -81,8 +82,10 @@ class PermintaanController extends Controller
             'status_permintaan' => Permintaan::MENUNGGU,
         ]);
 
-        // TODO(PBI-21): panggil layanan notifikasi ke Donatur (ada permintaan baru)
-        // setelah modul Clara masuk main.
+        $idDonatur = Mitra::where('id_mitra', $listing->id_mitra)->value('id_pengguna');
+        if ($idDonatur) {
+            app(NotifikasiService::class)->permintaanBaru((int) $idDonatur, (int) $permintaan->id_permintaan);
+        }
 
         return redirect()->route('permintaan.index')
             ->with('success', 'Permintaan berhasil dikirim. Menunggu persetujuan Donatur.');
