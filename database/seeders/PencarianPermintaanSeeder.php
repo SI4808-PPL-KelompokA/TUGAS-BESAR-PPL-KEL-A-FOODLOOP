@@ -57,6 +57,13 @@ class PencarianPermintaanSeeder extends Seeder
 
             if ($permintaan->wasRecentlyCreated) {
                 $permintaan->forceFill(['waktu_pengajuan' => now()->subDays($hariLalu)])->save();
+
+                // Permintaan Disetujui berarti stok listing sudah berkurang (sinkron dengan alur setujui).
+                $porsi = (int) $permintaan->jumlah_porsi;
+                if ($status === Permintaan::DISETUJUI && (int) $listing->jumlah_porsi >= $porsi) {
+                    $sisa = (int) $listing->jumlah_porsi - $porsi;
+                    $listing->decrement('jumlah_porsi', $porsi, $sisa <= 0 ? ['status_listing' => 'Habis'] : []);
+                }
             }
         }
     }
