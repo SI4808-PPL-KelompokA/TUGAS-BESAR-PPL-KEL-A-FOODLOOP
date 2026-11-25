@@ -10,19 +10,21 @@ use Illuminate\Support\Facades\Route;
 | jadi jangan menambah route di routes/web.php.
 */
 
-// TODO: setelah middleware peran dari Nug ada, pasang di grup masing-masing
-// (sisi Penerima -> peran Penerima, sisi Donatur -> peran Mitra/Donatur).
-Route::middleware('auth')->group(function () {
-    // PBI-07 sisi Penerima
+// Sisi Penerima: lihat riwayat, ajukan, batalkan.
+Route::middleware(['auth', 'peran:Penerima'])->group(function () {
     Route::get('/permintaan-saya', [PermintaanController::class, 'saya'])
         ->name('permintaan.index');
-    // Dari halaman listing (Ica): buka halaman ini dengan modal terisi listing terpilih.
+    // Dari katalog listing (Ica): halaman yang sama, modal Tambah terisi listing terpilih.
     Route::get('/listing/{listing}/permintaan/buat', [PermintaanController::class, 'create'])
         ->name('permintaan.create');
     Route::post('/permintaan', [PermintaanController::class, 'store'])
         ->name('permintaan.store');
+    Route::patch('/permintaan/{permintaan}/batalkan', [PermintaanController::class, 'batalkan'])
+        ->name('permintaan.batalkan');
+});
 
-    // PBI-07 sisi Donatur
+// Sisi Donatur: antrean permintaan masuk, setujui, tolak (Mitra terverifikasi saja).
+Route::middleware(['auth', 'peran:Mitra/Donatur', 'mitra.terverifikasi'])->group(function () {
     Route::get('/permintaan-masuk', [PermintaanMasukController::class, 'index'])
         ->name('permintaan.masuk');
     Route::patch('/permintaan-masuk/{permintaan}/setujui', [PermintaanMasukController::class, 'setujui'])
