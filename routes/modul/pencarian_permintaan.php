@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PencarianPermintaan\PermintaanController;
 use App\Http\Controllers\PencarianPermintaan\PermintaanMasukController;
+use App\Http\Controllers\PencarianPermintaan\ProfilMitraController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,6 +22,9 @@ Route::middleware(['auth', 'peran:Penerima'])->group(function () {
         ->name('permintaan.store');
     Route::patch('/permintaan/{permintaan}/batalkan', [PermintaanController::class, 'batalkan'])
         ->name('permintaan.batalkan');
+    Route::get('/mitra/{mitra}', [ProfilMitraController::class, 'show'])->name('mitra.profil');
+    Route::post('/mitra/{mitra}/ikuti', [ProfilMitraController::class, 'ikuti'])->name('mitra.ikuti');
+    Route::delete('/mitra/{mitra}/ikuti', [ProfilMitraController::class, 'berhenti'])->name('mitra.berhenti-ikuti');
 });
 
 // Sisi Donatur: antrean permintaan masuk, setujui, tolak (Mitra terverifikasi saja).
