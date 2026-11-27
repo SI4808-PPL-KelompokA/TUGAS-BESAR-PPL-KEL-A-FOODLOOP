@@ -27,15 +27,18 @@ class PencarianPermintaanSeeder extends Seeder
 
         $penerima = Pengguna::where('email', 'penerima@foodloop.test')->first();
 
-            if ($penerima) {
-        $mitraContoh = Mitra::where('status_mitra', 'Terverifikasi')->orderBy('id_mitra')->first();
-        if ($mitraContoh) {
-            PengikutMitra::firstOrCreate([
-                'id_penerima' => $penerima->getKey(),
-                'id_mitra'    => $mitraContoh->getKey(),
-            ]);
+        if ($penerima) {
+            $mitraContoh = Mitra::where('status_mitra', Mitra::STATUS_TERVERIFIKASI)
+                ->orderBy('id_mitra')
+                ->first();
+
+            if ($mitraContoh) {
+                PengikutMitra::firstOrCreate([
+                    'id_penerima' => $penerima->getKey(),
+                    'id_mitra'    => $mitraContoh->getKey(),
+                ]);
+            }
         }
-}
 
         $daftarListing = Listing::orderBy('id_listing')->take(4)->get();
 
