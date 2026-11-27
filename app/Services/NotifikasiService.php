@@ -52,4 +52,19 @@ class NotifikasiService
             'isi_notifikasi' => 'Status pickup makanan kamu telah berubah menjadi ' . $statusBaru . '.',
         ]);
     }
+
+    /**
+     * Notifikasi kepada pengikut Mitra ketika ada listing baru.
+     */
+    public function listingBaru(
+        int $idPenerima,
+        int $idListing
+    ): Notifikasi {
+        return Notifikasi::create([
+            'id_pengguna' => $idPenerima,
+            'jenis_perubahan' => 'Listing Baru',
+            'id_objek' => $idListing,
+            'isi_notifikasi' => 'Mitra yang kamu ikuti baru saja membuat listing makanan.',
+        ]);
+    }
 }
