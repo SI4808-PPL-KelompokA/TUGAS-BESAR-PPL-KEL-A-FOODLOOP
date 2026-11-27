@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Auth;
 class ProfilMitraController extends Controller
 {
     /** Profil hanya tampil untuk Mitra Terverifikasi atau Ditangguhkan; selain itu 404. */
-    private const STATUS_TAMPIL = ['Terverifikasi', 'Ditangguhkan'];
+    private const STATUS_TAMPIL = [Mitra::STATUS_TERVERIFIKASI, Mitra::STATUS_DITANGGUHKAN];
 
     public function show(Mitra $mitra)
     {
@@ -36,7 +36,7 @@ class ProfilMitraController extends Controller
             ->get();
 
         $daftarJadwal = JadwalSurplus::where('id_mitra', $mitra->getKey())
-            ->orderBy('id_jadwal')
+            ->orderBy('id_jadwal_surplus')
             ->get();
 
         $diikuti = PengikutMitra::where('id_penerima', Auth::id())
@@ -51,7 +51,7 @@ class ProfilMitraController extends Controller
     /** Ikuti Mitra: simpan relasi (tidak menggandakan kalau sudah diikuti). */
     public function ikuti(Mitra $mitra): RedirectResponse
     {
-        if ($mitra->status_mitra !== 'Terverifikasi') {
+        if ($mitra->status_mitra !== Mitra::STATUS_TERVERIFIKASI) {
             return back()->with('galat', 'Mitra ini sedang ditangguhkan, sehingga tidak dapat diikuti.');
         }
 
