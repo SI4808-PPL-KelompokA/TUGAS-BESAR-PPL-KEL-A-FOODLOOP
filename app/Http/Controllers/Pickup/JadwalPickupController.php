@@ -7,6 +7,7 @@ use App\Models\JadwalPickup;
 use App\Models\KonfirmasiSerahTerima;
 use App\Models\TitikPengambilan;
 use App\Models\TugasPengantaran;
+use App\Services\NotifikasiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -113,6 +114,12 @@ class JadwalPickupController extends Controller
                     'status_pengantaran' => 'Tersedia',
                 ]
             );
+
+            app(NotifikasiService::class)->statusPickupBerubah(
+                (int) $jadwal->id_penerima,
+                (int) $jadwal->id_jadwal_pickup,
+                'Disetujui'
+            );
         });
 
         return redirect()
@@ -141,7 +148,7 @@ class JadwalPickupController extends Controller
             return back()->with('galat', 'Jadwal yang sudah diambil relawan tidak dapat dibatalkan.');
         }
 
-        DB::transaction(function () use ($jadwal) {
+        DB::transaction(function () use ($jadwal, $userId) {
             if ($jadwal->tugasPengantaran && $jadwal->tugasPengantaran->status_pengantaran === 'Tersedia') {
                 $jadwal->tugasPengantaran->delete();
             }
@@ -149,6 +156,18 @@ class JadwalPickupController extends Controller
             $jadwal->update([
                 'status_jadwal' => 'Dibatalkan',
             ]);
+
+            $idTujuan = $userId === (int) $jadwal->id_donatur
+                ? (int) $jadwal->id_penerima
+                : (int) $jadwal->id_donatur;
+
+            if ($idTujuan > 0 && $idTujuan !== $userId) {
+                app(NotifikasiService::class)->statusPickupBerubah(
+                    $idTujuan,
+                    (int) $jadwal->id_jadwal_pickup,
+                    'Dibatalkan'
+                );
+            }
         });
 
         return redirect()
@@ -216,6 +235,12 @@ class JadwalPickupController extends Controller
             $konfirmasi->jadwalPickup->update([
                 'status_jadwal' => 'Selesai',
             ]);
+
+            app(NotifikasiService::class)->statusPickupBerubah(
+                (int) $konfirmasi->jadwalPickup->id_penerima,
+                (int) $konfirmasi->jadwalPickup->id_jadwal_pickup,
+                'Selesai'
+            );
         });
 
         return redirect()
