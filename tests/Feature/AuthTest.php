@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Mitra;
 use App\Models\Pengguna;
+use App\Models\PengikutMitra;
 use App\Models\Peran;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -123,6 +125,36 @@ class AuthTest extends TestCase
                 ->assertOk()
                 ->assertSeeInOrder([$teks[1], $teks[0]]);
         }
+    }
+
+    public function test_dashboard_penerima_menampilkan_mitra_yang_diikuti(): void
+    {
+        $penerima = $this->buatPengguna(Peran::PENERIMA);
+
+        $this->actingAs($penerima)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Mitra yang Anda ikuti')
+            ->assertSee('Belum mengikuti mitra');
+
+        $mitra = Mitra::create([
+            'id_pengguna' => $this->buatPengguna(Peran::MITRA)->id_pengguna,
+            'nama_mitra' => 'Warung Uji Diikuti',
+            'jenis_mitra' => 'Restoran',
+            'alamat' => 'Bandung',
+            'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+        ]);
+        PengikutMitra::create(['id_penerima' => $penerima->id_pengguna, 'id_mitra' => $mitra->id_mitra]);
+
+        $this->actingAs($penerima)->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('Belum mengikuti mitra')
+            ->assertSee('Warung Uji Diikuti')
+            ->assertSee(route('mitra.profil', $mitra->id_mitra));
+
+        // Penerima lain tidak melihat mitra yang diikuti orang lain.
+        $this->actingAs($this->buatPengguna(Peran::PENERIMA))->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('Warung Uji Diikuti');
     }
 
     public function test_middleware_peran_membatasi_akses(): void
