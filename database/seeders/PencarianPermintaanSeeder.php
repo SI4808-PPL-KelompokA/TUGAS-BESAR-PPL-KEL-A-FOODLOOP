@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\Listing;
 use App\Models\Pengguna;
 use App\Models\Permintaan;
+use App\Models\Mitra;
+use App\Models\PengikutMitra;
 use Illuminate\Database\Seeder;
 
 /**
@@ -24,6 +26,20 @@ class PencarianPermintaanSeeder extends Seeder
         }
 
         $penerima = Pengguna::where('email', 'penerima@foodloop.test')->first();
+
+        if ($penerima) {
+            $mitraContoh = Mitra::where('status_mitra', Mitra::STATUS_TERVERIFIKASI)
+                ->orderBy('id_mitra')
+                ->first();
+
+            if ($mitraContoh) {
+                PengikutMitra::firstOrCreate([
+                    'id_penerima' => $penerima->getKey(),
+                    'id_mitra'    => $mitraContoh->getKey(),
+                ]);
+            }
+        }
+
         $daftarListing = Listing::orderBy('id_listing')->take(4)->get();
 
         if (! $penerima || $daftarListing->isEmpty()) {
