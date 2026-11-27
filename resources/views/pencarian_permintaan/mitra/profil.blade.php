@@ -82,7 +82,10 @@
                     <div class="border rounded p-3 mb-2">
                         <div class="d-flex justify-content-between align-items-start gap-2">
                             <div>
-                                <div class="fw-semibold">{{ $l->kategori?->nama_kategori ?? 'Makanan' }}</div>
+                                <div class="fw-semibold">{{ $l->nama_makanan ?? ($l->kategori?->nama_kategori ?? 'Makanan') }}</div>
+                                @if ($l->nama_makanan && $l->kategori)
+                                    <div class="small text-muted">{{ $l->kategori->nama_kategori }}</div>
+                                @endif
                                 <div>Tersisa <span class="fl-data">{{ $l->jumlah_porsi }}</span> porsi</div>
                                 @if ($l->batas_kedaluwarsa)
                                     <div class="small text-muted">
