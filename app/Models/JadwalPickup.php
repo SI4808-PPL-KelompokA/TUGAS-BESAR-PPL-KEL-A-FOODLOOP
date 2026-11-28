@@ -52,4 +52,9 @@ class JadwalPickup extends Model
     {
         return $this->hasOne(KonfirmasiSerahTerima::class, 'id_jadwal_pickup', 'id_jadwal_pickup');
     }
+
+    public function tugasPengantaran(): HasOne
+    {
+        return $this->hasOne(TugasPengantaran::class, 'id_jadwal_pickup', 'id_jadwal_pickup');
+    }
 }
