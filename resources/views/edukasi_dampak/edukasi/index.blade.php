@@ -1,11 +1,9 @@
-@extends('layouts.app')  
+@extends('layouts.app')
 
 @section('title', 'Edukasi')
 
 @section('content')
-<x-kepala-halaman judul="Edukasi food waste">
-    <a href="{{ route('kampanye-pengguna.index') }}" class="btn btn-sekunder"><x-ikon nama="bendera" />Lihat kampanye</a>
-</x-kepala-halaman><x-kepala-halaman judul="Edukasi food waste" />
+<x-kepala-halaman judul="Edukasi food waste" />
 
 @include('partials.pesan')
 
