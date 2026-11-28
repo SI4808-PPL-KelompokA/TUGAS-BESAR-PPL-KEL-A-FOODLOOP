@@ -27,7 +27,6 @@ class TugasPengantaranController extends Controller
             'jadwalPickup.titikPengambilan',
             'jadwalPickup.donatur',
             'jadwalPickup.penerima',
-            'jadwalPickup.konfirmasiSerahTerima',
         ])
             ->where('id_relawan', $user->id_pengguna)
             ->latest('id_tugas')
@@ -38,26 +37,35 @@ class TugasPengantaranController extends Controller
 
     public function ambil(TugasPengantaran $tugas)
     {
-        if ($tugas->status_pengantaran !== 'Tersedia' || ! is_null($tugas->id_relawan)) {
-            return back()->with('galat', 'Tugas pengantaran ini sudah diambil relawan lain atau tidak tersedia.');
-        }
-
         if (! $tugas->jadwalPickup || in_array($tugas->jadwalPickup->status_jadwal, ['Dibatalkan', 'Selesai'], true)) {
             return back()->with('galat', 'Jadwal pickup untuk tugas ini sudah tidak aktif.');
         }
 
-        DB::transaction(function () use ($tugas) {
-            $tugas->update([
-                'id_relawan' => auth()->id(),
-                'status_pengantaran' => 'Diambil',
-            ]);
+        $berhasil = DB::transaction(function () use ($tugas) {
+            $updated = TugasPengantaran::whereKey($tugas->id_tugas)
+                ->where('status_pengantaran', 'Tersedia')
+                ->whereNull('id_relawan')
+                ->update([
+                    'id_relawan' => auth()->id(),
+                    'status_pengantaran' => 'Diambil',
+                ]);
+
+            if (! $updated) {
+                return false;
+            }
 
             if (in_array($tugas->jadwalPickup->status_jadwal, ['Disetujui', 'Dijadwalkan'], true)) {
                 $tugas->jadwalPickup->update([
                     'status_jadwal' => 'Dalam pengantaran',
                 ]);
             }
+
+            return true;
         });
+
+        if (! $berhasil) {
+            return back()->with('galat', 'Tugas pengantaran ini sudah diambil relawan lain atau tidak tersedia.');
+        }
 
         return redirect()
             ->route('pickup.pengantaran.index')
