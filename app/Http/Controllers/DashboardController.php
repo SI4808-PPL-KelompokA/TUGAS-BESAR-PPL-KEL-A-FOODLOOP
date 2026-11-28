@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mitra;
+use App\Models\PengikutMitra;
 use App\Models\Peran;
 use App\Models\VerifikasiMitra;
 use Illuminate\Http\Request;
@@ -79,12 +80,16 @@ class DashboardController extends Controller
                 'statistik' => [
                     ['Permintaan menunggu', null, 'masuk'],
                     ['Pickup terjadwal', null, 'kalender'],
-                    ['Mitra diikuti', null, 'hati'],
+                    ['Mitra diikuti', PengikutMitra::where('id_penerima', $request->user()->id_pengguna)->count(), 'hati'],
                     ['Porsi diterima', null, 'daun'],
                 ],
                 'panel' => [
                     ['Permintaan terbaru', 'masuk', $segera('Pencarian & Permintaan')],
                     ['Listing terbaru', 'kotak', $segera('Listing Donasi')],
+                    ['Mitra yang Anda ikuti', 'hati', [
+                        'judul' => 'Belum mengikuti mitra',
+                        'teks' => 'Ikuti mitra dari halaman profilnya untuk menerima notifikasi saat ada listing makanan baru.',
+                    ], $this->panelMitraDiikuti($request->user()->id_pengguna)],
                 ],
             ],
         };
@@ -104,6 +109,20 @@ class DashboardController extends Controller
             'view' => 'dashboard.panel-antrean-verifikasi',
             'data' => ['antrean' => VerifikasiMitra::with('mitra')->menunggu()->oldest('tanggal_pengajuan')->limit(3)->get()],
             'aksi' => ['Lihat semua', route('verifikasi-mitra.index')],
+        ];
+    }
+
+    /** Tiga mitra yang terakhir diikuti Penerima (PBI-08). */
+    private function panelMitraDiikuti(int $idPenerima): array
+    {
+        return [
+            'view' => 'dashboard.panel-mitra-diikuti',
+            'data' => ['diikuti' => PengikutMitra::with('mitra')
+                ->where('id_penerima', $idPenerima)
+                ->latest('waktu_mengikuti')
+                ->limit(3)
+                ->get()],
+            'aksi' => ['Cari makanan', route('cari.index')],
         ];
     }
 }
