@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AkunMitra\ProfilController;
 use App\Http\Controllers\AkunMitra\ProfilMitraController;
 use App\Http\Controllers\AkunMitra\TitikPengambilanController;
 use App\Http\Controllers\AkunMitra\VerifikasiMitraController;
@@ -45,4 +46,13 @@ Route::middleware(['auth', 'peran:Mitra/Donatur'])
         Route::get('/', [ProfilMitraController::class, 'edit'])->name('edit');
         Route::put('/', [ProfilMitraController::class, 'update'])->name('update');
         Route::post('/ajukan-ulang', [ProfilMitraController::class, 'ajukanUlang'])->middleware('throttle:10,1')->name('ajukan-ulang');
+    });
+
+// PBI-01 (FOOD-9): Profil saya untuk semua peran (Admin, Mitra/Donatur, Penerima, Relawan).
+Route::middleware('auth')
+    ->prefix('profil')
+    ->name('profil.')
+    ->group(function () {
+        Route::get('/', [ProfilController::class, 'edit'])->name('edit');
+        Route::put('/', [ProfilController::class, 'update'])->name('update');
     });
