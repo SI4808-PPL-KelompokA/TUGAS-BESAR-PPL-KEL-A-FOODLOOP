@@ -7,6 +7,8 @@ use App\Http\Requests\Listing\SimpanListingRequest;
 use App\Models\KategoriMakanan;
 use App\Models\Listing;
 use App\Models\Mitra;
+use App\Models\PengikutMitra;
+use App\Services\NotifikasiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -137,6 +139,13 @@ class ListingController extends Controller
             throw $e;
         }
 
+        // Kirim notifikasi kepada penerima yang mengikuti mitra.
+        foreach (PengikutMitra::idPenerimaPengikut((int) $listing->id_mitra) as $idPenerima) {
+            app(NotifikasiService::class)->listingBaru(
+            $idPenerima,
+            (int) $listing->id_listing
+    );
+}
         return redirect()
             ->route('listing.index')
             ->with(
