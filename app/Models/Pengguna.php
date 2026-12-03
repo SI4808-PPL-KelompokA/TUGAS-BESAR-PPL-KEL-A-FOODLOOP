@@ -18,6 +18,9 @@ class Pengguna extends Authenticatable
     public const STATUS_AKTIF = 'Aktif';
     public const STATUS_DITANGGUHKAN = 'Ditangguhkan';
 
+    /** Panjang maksimal kolom nama (string di migration = 255). */
+    public const MAKS_NAMA = 255;
+
     protected $table = 'pengguna';
 
     protected $primaryKey = 'id_pengguna';
@@ -84,5 +87,14 @@ class Pengguna extends Authenticatable
     public function punyaPeran(string ...$namaPeran): bool
     {
         return in_array($this->peran?->nama_peran, $namaPeran, true);
+    }
+
+    /**
+     * PBI-01 (FOOD-9): ubah nama di Profil saya. Hanya kolom nama yang berubah;
+     * email, kata sandi, peran, dan status akun tidak pernah diubah dari sini.
+     */
+    public function ubahNama(string $nama): void
+    {
+        $this->forceFill(['nama' => trim($nama)])->save();
     }
 }
