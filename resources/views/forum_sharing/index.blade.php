@@ -4,8 +4,7 @@
 @section('content')
     <x-kepala-halaman judul="Forum Sharing">
         <div class="d-flex flex-wrap gap-2">
-            {{-- TODO PBI-15: sambungkan ke halaman Aktivitas Forum Saya --}}
-            <a class="btn btn-outline-secondary disabled" aria-disabled="true">
+            <a href="{{ route('forum.aktivitas') }}" class="btn btn-outline-secondary">
                 Aktivitas Forum Saya
             </a>
 

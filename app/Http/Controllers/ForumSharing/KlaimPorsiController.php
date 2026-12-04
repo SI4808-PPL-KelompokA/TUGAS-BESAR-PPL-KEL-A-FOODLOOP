@@ -98,4 +98,139 @@ class KlaimPorsiController extends Controller
             ->route('forum.show', $postingan)
             ->with('sukses', 'Klaim berhasil dibatalkan.');
     }
+
+    /**
+     * PBI-15: Menampilkan klaim yang masuk pada postingan milik pengguna.
+     */
+    public function klaimMasuk(PostinganSharing $postingan)
+    {
+        abort_unless(
+            $postingan->dimilikiOleh(auth()->id()),
+            403,
+            'Anda tidak dapat melihat klaim pada postingan pengguna lain.'
+        );
+
+        $klaimPorsi = $postingan->klaimPorsi()
+            ->with('pengklaim')
+            ->orderByDesc('waktu_pengajuan')
+            ->get();
+
+        return view('forum_sharing.klaim_masuk', compact(
+            'postingan',
+            'klaimPorsi'
+        ));
+    }
+
+    /**
+     * PBI-15: Menyetujui klaim dan memperbarui sisa porsi.
+     */
+    public function setujui(
+        PostinganSharing $postingan,
+        KlaimPorsi $klaimPorsi
+    ) {
+        abort_unless(
+            (int) $klaimPorsi->id_postingan_sharing ===
+            (int) $postingan->id_postingan_sharing,
+            404
+        );
+
+        return DB::transaction(function () use ($postingan, $klaimPorsi) {
+            $postingan = PostinganSharing::whereKey($postingan->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $klaimPorsi = KlaimPorsi::whereKey($klaimPorsi->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless(
+                $postingan->dimilikiOleh(auth()->id()),
+                403,
+                'Anda tidak dapat mengelola klaim pada postingan pengguna lain.'
+            );
+
+            if ($klaimPorsi->id_postingan_sharing != $postingan->id_postingan_sharing) {
+                abort(404);
+            }
+
+            if ($klaimPorsi->status_klaim !== KlaimPorsi::STATUS_MENUNGGU) {
+                return back()->with('galat', 'Klaim ini sudah tidak menunggu persetujuan.');
+            }
+
+            if (!$postingan->berstatusAktif()) {
+                return back()->with('galat', 'Postingan sudah tidak aktif.');
+            }
+
+            if ($klaimPorsi->jumlah_porsi > $postingan->sisa_porsi) {
+                return back()->with(
+                    'galat',
+                    'Sisa porsi tidak mencukupi untuk menyetujui klaim ini.'
+                );
+            }
+
+            $sisaPorsi = $postingan->sisa_porsi - $klaimPorsi->jumlah_porsi;
+
+            $klaimPorsi->update([
+                'status_klaim' => KlaimPorsi::STATUS_DISETUJUI,
+            ]);
+
+            $postingan->update([
+                'sisa_porsi' => $sisaPorsi,
+                'status_postingan' => $sisaPorsi == 0
+                    ? PostinganSharing::STATUS_HABIS
+                    : $postingan->status_postingan,
+            ]);
+
+            return redirect()
+                ->route('forum.klaim.masuk', $postingan)
+                ->with('sukses', 'Klaim berhasil disetujui.');
+        });
+    }
+
+    /**
+     * PBI-15: Menolak klaim yang masuk.
+     */
+    public function tolak(
+        PostinganSharing $postingan,
+        KlaimPorsi $klaimPorsi
+    ) {
+        abort_unless(
+            (int) $klaimPorsi->id_postingan_sharing ===
+            (int) $postingan->id_postingan_sharing,
+            404
+        );
+
+        return DB::transaction(function () use ($postingan, $klaimPorsi) {
+            $postingan = PostinganSharing::whereKey($postingan->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $klaimPorsi = KlaimPorsi::whereKey($klaimPorsi->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless(
+                $postingan->dimilikiOleh(auth()->id()),
+                403,
+                'Anda tidak dapat mengelola klaim pada postingan pengguna lain.'
+            );
+
+            if ($klaimPorsi->id_postingan_sharing != $postingan->id_postingan_sharing) {
+                abort(404);
+            }
+
+            if ($klaimPorsi->status_klaim !== KlaimPorsi::STATUS_MENUNGGU) {
+                return back()->with('galat', 'Klaim ini sudah tidak menunggu persetujuan.');
+            }
+
+            $klaimPorsi->update([
+                'status_klaim' => KlaimPorsi::STATUS_DITOLAK,
+            ]);
+
+            return redirect()
+                ->route('forum.klaim.masuk', $postingan)
+                ->with('sukses', 'Klaim berhasil ditolak.');
+        });
+    }
+
 }

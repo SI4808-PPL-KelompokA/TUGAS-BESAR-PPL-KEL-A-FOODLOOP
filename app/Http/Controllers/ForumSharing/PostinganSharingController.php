@@ -26,6 +26,19 @@ class PostinganSharingController extends Controller
         return view('forum_sharing.index', compact('postingan', 'urut'));
     }
 
+        /**
+     * PBI-15: Menampilkan aktivitas forum milik pengguna.
+     */
+    public function aktivitasSaya()
+    {
+        $postingan = PostinganSharing::withCount('klaimPorsi')
+            ->where('id_pengunggah', auth()->id())
+            ->orderByDesc('waktu_dibuat')
+            ->get();
+
+        return view('forum_sharing.aktivitas', compact('postingan'));
+    }
+
     /** SCR-13.2: form buat. */
     public function create()
     {
