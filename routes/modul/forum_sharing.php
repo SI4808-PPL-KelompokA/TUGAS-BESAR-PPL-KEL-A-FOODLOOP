@@ -11,6 +11,8 @@ Route::middleware('auth')->prefix('forum-sharing')->name('forum.')->group(functi
     Route::post('/', [PostinganSharingController::class, 'store'])->name('store');
     // PBI-15: Aktivitas Forum Saya
     Route::get('/aktivitas-saya', [PostinganSharingController::class, 'aktivitasSaya'])->name('aktivitas');
+    // PBI-15: Riwayat Klaim Saya
+    Route::get('/riwayat-klaim', [KlaimPorsiController::class, 'riwayatSaya'])->name('klaim.riwayat');
     // PBI-15: Klaim Masuk
     Route::get('/{postingan}/klaim-masuk', [KlaimPorsiController::class, 'klaimMasuk'])->name('klaim.masuk');
     Route::patch('/{postingan}/klaim/{klaimPorsi}/setujui', [KlaimPorsiController::class, 'setujui'])->name('klaim.setujui');

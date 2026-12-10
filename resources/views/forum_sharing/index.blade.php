@@ -7,7 +7,9 @@
             <a href="{{ route('forum.aktivitas') }}" class="btn btn-outline-secondary">
                 Aktivitas Forum Saya
             </a>
-
+            <a href="{{ route('forum.klaim.riwayat') }}" class="btn btn-sekunder">
+                Riwayat Klaim Saya
+            </a>
             <a href="{{ route('forum.create') }}" class="btn btn-dark">
                 <x-ikon nama="tambah" />Buat Postingan
             </a>

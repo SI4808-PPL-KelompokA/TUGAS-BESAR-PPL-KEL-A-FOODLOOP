@@ -226,11 +226,22 @@ class KlaimPorsiController extends Controller
             $klaimPorsi->update([
                 'status_klaim' => KlaimPorsi::STATUS_DITOLAK,
             ]);
-
+            
             return redirect()
                 ->route('forum.klaim.masuk', $postingan)
                 ->with('sukses', 'Klaim berhasil ditolak.');
         });
     }
+        /**
+     * PBI-15: Menampilkan riwayat klaim milik pengguna.
+     */
+    public function riwayatSaya()
+    {
+        $klaimPorsi = KlaimPorsi::with('postingan.pengunggah')
+            ->where('id_pengklaim', auth()->id())
+            ->orderByDesc('waktu_pengajuan')
+            ->get();
 
+        return view('forum_sharing.riwayat_klaim', compact('klaimPorsi'));
+    }
 }
