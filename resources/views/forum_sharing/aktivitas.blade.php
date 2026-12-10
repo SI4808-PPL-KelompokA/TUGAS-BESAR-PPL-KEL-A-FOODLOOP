@@ -1,12 +1,13 @@
-
 @extends('layouts.app')
+
+@section('title', 'Aktivitas Forum Saya')
 
 @section('content')
     <x-kepala-halaman
         judul="Aktivitas Forum Saya"
         :kembali="route('forum.index')"
     >
-        <a href="{{ route('forum.create') }}" class="btn btn-dark">
+        <a href="{{ route('forum.create') }}" class="btn btn-utama">
             <x-ikon nama="tambah" /> Buat Postingan
         </a>
     </x-kepala-halaman>
@@ -22,8 +23,8 @@
                              class="card-img-top"
                              alt="{{ $p->nama_makanan }}">
                     @else
-                        <div class="ratio ratio-16x9 bg-light d-flex align-items-center justify-content-center text-muted">
-                            Foto makanan
+                        <div class="ratio ratio-16x9 d-flex align-items-center justify-content-center">
+                            <span class="fl-cap">Foto makanan</span>
                         </div>
                     @endif
 
@@ -37,21 +38,25 @@
                         </div>
 
                         <div class="mb-2">
-                            Sisa porsi: {{ $p->sisa_porsi }} porsi
+                            <span class="fl-cap">Sisa porsi</span>
+                            <span class="fl-data">{{ $p->sisa_porsi }}</span>
+                            <span class="fl-cap">porsi</span>
                         </div>
 
-                        <div class="text-muted mb-2">
-                            Batas waktu:
-                            {{ \App\Support\Waktu::lengkap($p->batas_waktu) }}
+                        <div class="mb-2">
+                            <span class="fl-cap">Batas waktu:</span>
+                            <span class="fl-data">
+                                {{ \App\Support\Waktu::lengkap($p->batas_waktu) }}
+                            </span>
                         </div>
 
-                        <div class="text-muted">
-                            Jumlah klaim masuk:
-                            {{ $p->klaim_porsi_count }}
+                        <div>
+                            <span class="fl-cap">Jumlah klaim masuk:</span>
+                            <span class="fl-data">{{ $p->klaim_porsi_count }}</span>
                         </div>
                     </div>
 
-                    <div class="card-footer bg-white d-flex flex-wrap gap-2">
+                    <div class="card-footer d-flex flex-wrap gap-2">
                         <a href="{{ route('forum.show', $p) }}"
                            class="btn btn-outline-secondary btn-sm">
                             Lihat Detail
@@ -59,30 +64,27 @@
 
                         @if ($p->klaim_porsi_count > 0)
                             <a href="{{ route('forum.klaim.masuk', $p) }}"
-                               class="btn btn-utama btn-sm">
+                               class="btn btn-sekunder btn-sm">
                                 Lihat Klaim Masuk
                             </a>
                         @else
-                            <button class="btn btn-utama btn-sm" disabled>
-                                Belum Ada Klaim
-                            </button>
+                            <span class="fl-cap">Belum ada klaim</span>
                         @endif
                     </div>
                 </div>
             </div>
         @empty
             <div class="col-12">
-                <x-panel>
-                    <div class="text-center py-4">
-                        <h3 class="h5 fw-bold">Belum Ada Aktivitas Forum</h3>
-                        <p class="text-muted">
-                            Kamu belum memiliki postingan sharing.
-                        </p>
+                <x-kosong judul="Belum ada aktivitas forum" ikon="hati">
+                    Kamu belum memiliki postingan sharing.
+
+                    <x-slot:aksi>
                         <a href="{{ route('forum.create') }}" class="btn btn-utama">
-                            Buat Postingan
+                            <x-ikon nama="tambah" />
+                            Buat postingan
                         </a>
-                    </div>
-                </x-panel>
+                    </x-slot:aksi>
+                </x-kosong>
             </div>
         @endforelse
     </div>
