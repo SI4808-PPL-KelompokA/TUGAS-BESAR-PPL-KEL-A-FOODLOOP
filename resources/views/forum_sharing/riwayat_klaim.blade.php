@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Riwayat Klaim Saya')
@@ -66,7 +65,7 @@
                                 Lihat Detail
                             </a>
                         @else
-                            <span class="fl-cap">
+                            <span class="form-text">
                                 Detail postingan tidak tersedia karena klaim belum disetujui.
                             </span>
                         @endif
