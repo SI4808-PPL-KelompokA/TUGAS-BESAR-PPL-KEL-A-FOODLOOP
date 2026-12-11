@@ -4,12 +4,13 @@
 @section('content')
     <x-kepala-halaman judul="Forum Sharing">
         <div class="d-flex flex-wrap gap-2">
-            {{-- TODO PBI-15: sambungkan ke halaman Aktivitas Forum Saya --}}
-            <a class="btn btn-outline-secondary disabled" aria-disabled="true">
+            <a href="{{ route('forum.aktivitas') }}" class="btn btn-outline-secondary">
                 Aktivitas Forum Saya
             </a>
-
-            <a href="{{ route('forum.create') }}" class="btn btn-dark">
+            <a href="{{ route('forum.klaim.riwayat') }}" class="btn btn-sekunder">
+                Riwayat Klaim Saya
+            </a>
+            <a href="{{ route('forum.create') }}" class="btn btn-utama">
                 <x-ikon nama="tambah" />Buat Postingan
             </a>
         </div>
@@ -38,12 +39,16 @@
             <div class="col">
                 <div class="card h-100">
                     @if ($p->foto_url)
-                        <img src="{{ $p->foto_url }}"
-                             class="card-img-top"
-                             alt="{{ $p->nama_makanan }}">
+                        <div class="ratio ratio-4x3">
+                            <img src="{{ $p->foto_url }}"
+                                 class="card-img-top object-fit-cover"
+                                 alt="{{ $p->nama_makanan }}">
+                        </div>
                     @else
-                        <div class="ratio ratio-16x9 bg-light d-flex align-items-center justify-content-center text-muted">
-                            Foto makanan
+                        <div class="ratio ratio-4x3">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span class="fl-cap">Foto makanan</span>
+                            </div>
                         </div>
                     @endif
 

@@ -76,9 +76,9 @@
                             </button>
                         </div>
 
-                        {{-- TODO PBI-15: sambungkan ke halaman Klaim Masuk (beserta jumlah klaim) --}}
-                        <a class="btn btn-sekunder disabled" aria-disabled="true">
-                            Lihat Klaim Masuk
+                        <a href="{{ route('forum.klaim.masuk', $postingan) }}"
+                        class="btn btn-sekunder">
+                            Lihat Klaim Masuk ({{ $semuaKlaim->count() }})
                         </a>
                     @endif
 
