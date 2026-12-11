@@ -19,12 +19,16 @@
             <div class="col">
                 <div class="card h-100">
                     @if ($p->foto_url)
-                        <img src="{{ $p->foto_url }}"
-                             class="card-img-top"
-                             alt="{{ $p->nama_makanan }}">
+                        <div class="ratio ratio-4x3">
+                            <img src="{{ $p->foto_url }}"
+                                 class="card-img-top object-fit-cover"
+                                 alt="{{ $p->nama_makanan }}">
+                        </div>
                     @else
-                        <div class="ratio ratio-16x9 d-flex align-items-center justify-content-center">
-                            <span class="fl-cap">Foto makanan</span>
+                        <div class="ratio ratio-4x3">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span class="fl-cap">Foto makanan</span>
+                            </div>
                         </div>
                     @endif
 
