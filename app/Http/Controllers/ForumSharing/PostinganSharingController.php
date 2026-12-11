@@ -19,11 +19,29 @@ class PostinganSharingController extends Controller
         $urut = $request->query('urut') === 'terlama' ? 'terlama' : 'terbaru';
         $arah = $urut === 'terlama' ? 'asc' : 'desc';
 
-        $postingan = PostinganSharing::orderBy('waktu_dibuat', $arah)
+        $postingan = PostinganSharing::where(
+            'status_postingan',
+            PostinganSharing::STATUS_AKTIF
+        )
+            ->where('batas_waktu', '>', now())
+            ->orderBy('waktu_dibuat', $arah)
             ->orderBy('id_postingan_sharing', $arah)
             ->get();
 
         return view('forum_sharing.index', compact('postingan', 'urut'));
+    }
+
+        /**
+     * PBI-15: Menampilkan aktivitas forum milik pengguna.
+     */
+    public function aktivitasSaya()
+    {
+        $postingan = PostinganSharing::withCount('klaimPorsi')
+            ->where('id_pengunggah', auth()->id())
+            ->orderByDesc('waktu_dibuat')
+            ->get();
+
+        return view('forum_sharing.aktivitas', compact('postingan'));
     }
 
     /** SCR-13.2: form buat. */
@@ -74,19 +92,42 @@ class PostinganSharingController extends Controller
             ->where('id_pengklaim', $idPengguna)
             ->orderByDesc('waktu_pengajuan')
             ->get();
-        
+
+        // Cek apakah pengguna memiliki klaim yang disetujui.
+        $klaimDisetujui = $klaimSaya->contains(
+            fn ($klaim) =>
+                $klaim->status_klaim === KlaimPorsi::STATUS_DISETUJUI
+        );
+
+        // Postingan nonaktif hanya dapat diakses pemilik
+        // atau pengguna dengan klaim yang sudah disetujui.
+        if (! $postingan->berstatusAktif()) {
+            abort_unless(
+                $adalahPemilik || $klaimDisetujui,
+                403,
+                'Kamu tidak memiliki akses ke postingan ini.'
+            );
+        }
+
         // Ambil semua klaim beserta data pengguna yang mengklaim.
         $semuaKlaim = $postingan->klaimPorsi()
             ->with('pengklaim')
             ->orderByDesc('waktu_pengajuan')
             ->get();
 
-        // Pemilik atau pengguna dengan klaim yang tidak dibatalkan boleh berkomentar.
+        // Tentukan siapa yang boleh memberikan komentar.
         $bolehKomentar = $adalahPemilik
-            || $klaimSaya->contains(fn ($klaim) => $klaim->status_klaim !== KlaimPorsi::STATUS_DIBATALKAN);
+            || (
+                $postingan->berstatusAktif()
+                && $klaimSaya->contains(
+                    fn ($klaim) =>
+                        $klaim->status_klaim !== KlaimPorsi::STATUS_DIBATALKAN
+                )
+            )
+            || $klaimDisetujui;
 
         // Pengguna tidak boleh mengklaim postingannya sendiri.
-        $bisaKlaim = !$adalahPemilik
+        $bisaKlaim = ! $adalahPemilik
             && $postingan->berstatusAktif()
             && $postingan->batas_waktu->isFuture()
             && $postingan->sisa_porsi > 0;
@@ -102,6 +143,7 @@ class PostinganSharingController extends Controller
             'bisaKlaim'
         ));
     }
+
 
 
     /** SCR-13.4: form ubah. */

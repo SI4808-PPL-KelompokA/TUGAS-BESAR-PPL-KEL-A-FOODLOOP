@@ -6,6 +6,7 @@ use App\Models\JadwalPickup;
 use App\Models\KonfirmasiSerahTerima;
 use App\Models\Pengguna;
 use App\Models\TitikPengambilan;
+use App\Models\TugasPengantaran;
 use Illuminate\Database\Seeder;
 
 class PickupLogistikSeeder extends Seeder
@@ -26,11 +27,11 @@ class PickupLogistikSeeder extends Seeder
                 'id_donatur' => $donatur->id_pengguna,
                 'id_penerima' => $penerima->id_pengguna,
                 'id_titik' => $titik->id_titik,
+                'status_jadwal' => 'Dijadwalkan',
             ],
             [
                 'id_permintaan' => null,
                 'slot_waktu' => now()->addHours(2)->startOfHour(),
-                'status_jadwal' => 'Dijadwalkan',
             ]
         );
 
@@ -42,7 +43,14 @@ class PickupLogistikSeeder extends Seeder
             ]
         );
 
-        // Satu jadwal yang menunggu persetujuan donatur, untuk contoh tombol Setujui/Tolak.
+        TugasPengantaran::firstOrCreate(
+            ['id_jadwal_pickup' => $jadwal->id_jadwal_pickup],
+            [
+                'id_relawan' => null,
+                'status_pengantaran' => 'Tersedia',
+            ]
+        );
+
         $jadwalMenunggu = JadwalPickup::firstOrCreate(
             [
                 'id_donatur' => $donatur->id_pengguna,
@@ -52,7 +60,7 @@ class PickupLogistikSeeder extends Seeder
             ],
             [
                 'id_permintaan' => null,
-                'slot_waktu' => now()->addDay()->setTime(10, 0),
+                'slot_waktu' => now()->addDays(2)->setTime(11, 0),
             ]
         );
 

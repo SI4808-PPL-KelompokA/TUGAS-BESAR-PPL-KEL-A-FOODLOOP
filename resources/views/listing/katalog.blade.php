@@ -85,6 +85,7 @@
                     <thead>
                         <tr>
                             <th>Makanan</th>
+                            <th>Donatur</th>
                             <th>Kategori</th>
                             <th>Tipe &amp; harga</th>
                             <th>Sisa porsi</th>
@@ -99,6 +100,11 @@
                             <tr>
                                 <td>
                                     {{ $listing->nama_makanan }}
+                                </td>
+                                <td>
+                                    <a href="{{ route('mitra.profil', $listing->id_mitra) }}">
+                                        {{ $listing->mitra?->nama_mitra ?? '-' }}
+                                     </a>
                                 </td>
 
                                 <td>

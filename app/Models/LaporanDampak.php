@@ -43,8 +43,13 @@ class LaporanDampak
                     ->sum('permintaan.jumlah_porsi');
             }
         } elseif ($pengguna->punyaPeran(Peran::RELAWAN)) {
-            // Tabel tugas_pengantaran (Bitha, PBI-11) belum ada, jadi belum dihitung (ASUMSI)
-            $sumber = 'pengantaran Anda yang selesai (data pengantaran belum tersedia)';
+    $sumber = 'pengantaran Anda yang berstatus Selesai';
+    $porsi = (int) DB::table('tugas_pengantaran')
+        ->join('jadwal_pickup', 'jadwal_pickup.id_jadwal_pickup', '=', 'tugas_pengantaran.id_jadwal_pickup')
+        ->join('permintaan', 'permintaan.id_permintaan', '=', 'jadwal_pickup.id_permintaan')
+        ->where('tugas_pengantaran.id_relawan', $pengguna->id_pengguna)
+        ->where('tugas_pengantaran.status_pengantaran', 'Selesai')
+        ->sum('permintaan.jumlah_porsi');
         } else {
             $sumber = 'transaksi akun ini (akun Admin tidak memiliki transaksi)';
         }
