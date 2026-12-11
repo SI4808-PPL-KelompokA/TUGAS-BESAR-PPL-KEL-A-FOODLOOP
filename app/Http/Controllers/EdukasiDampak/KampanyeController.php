@@ -38,7 +38,7 @@ class KampanyeController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->validasi($request);
+        $data = $this->validasi($request, true);
         $data['id_pembuat'] = Auth::id();
         $data['status_kampanye'] = Kampanye::AKAN_DATANG;
 
@@ -85,25 +85,26 @@ class KampanyeController extends Controller
         return redirect()->route('kampanye.kelola')->with('sukses', 'Kampanye dibatalkan.');
     }
 
-    private function validasi(Request $request): array
-    {
-        return $request->validate([
-            'nama_kampanye' => ['required', 'string', 'max:150'],
-            'deskripsi' => ['required', 'string'],
-            'lokasi' => ['required', 'string', 'max:255'],
-            'tanggal_mulai' => ['required', 'date'],
-            'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
-        ], [
-            'nama_kampanye.required' => 'Nama kampanye wajib diisi.',
-            'nama_kampanye.max' => 'Nama kampanye maksimal 150 karakter.',
-            'deskripsi.required' => 'Deskripsi wajib diisi.',
-            'lokasi.required' => 'Lokasi wajib diisi.',
-            'lokasi.max' => 'Lokasi maksimal 255 karakter.',
-            'tanggal_mulai.required' => 'Tanggal mulai wajib diisi.',
-            'tanggal_mulai.date' => 'Tanggal mulai tidak valid.',
-            'tanggal_selesai.required' => 'Tanggal selesai wajib diisi.',
-            'tanggal_selesai.date' => 'Tanggal selesai tidak valid.',
-            'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+    private function validasi(Request $request, bool $baru = false): array
+{
+    return $request->validate([
+        'nama_kampanye' => ['required', 'string', 'max:150'],
+        'deskripsi' => ['required', 'string'],
+        'lokasi' => ['required', 'string', 'max:255'],
+        'tanggal_mulai' => array_filter(['required', 'date', $baru ? 'after_or_equal:today' : null]),
+        'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+    ], [
+        'nama_kampanye.required' => 'Nama kampanye wajib diisi.',
+        'nama_kampanye.max' => 'Nama kampanye maksimal 150 karakter.',
+        'deskripsi.required' => 'Deskripsi wajib diisi.',
+        'lokasi.required' => 'Lokasi wajib diisi.',
+        'lokasi.max' => 'Lokasi maksimal 255 karakter.',
+        'tanggal_mulai.required' => 'Tanggal mulai wajib diisi.',
+        'tanggal_mulai.date' => 'Tanggal mulai tidak valid.',
+        'tanggal_mulai.after_or_equal' => 'Tanggal mulai tidak boleh sebelum hari ini.',
+        'tanggal_selesai.required' => 'Tanggal selesai wajib diisi.',
+        'tanggal_selesai.date' => 'Tanggal selesai tidak valid.',
+        'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
         ]);
     }
 }
