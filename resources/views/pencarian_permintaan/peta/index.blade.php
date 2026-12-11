@@ -39,7 +39,7 @@
                 <div class="col-auto">
                     <button type="button" id="tombolUbahLokasi" class="btn btn-sekunder">Ubah lokasi</button>
                 </div>
-                <div class="col-auto">
+                <div class="col-6 col-lg-2">
                     <label for="pilihRadius" class="form-label">Radius</label>
                     <select id="pilihRadius" class="form-select">
                         @foreach ($radiusPilihan as $r)
@@ -62,7 +62,7 @@
                     <div id="peta" role="region" aria-label="Peta sebaran makanan"></div>
                 </div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                    <p class="fl-cap mb-0">
+                    <p class="form-text mb-0">
                         Lingkaran bernomor: jumlah listing per area (titik pengambilan). Garis putus-putus: batas radius.
                     </p>
                     <button type="button" id="tombolPusatkan" class="btn btn-sekunder btn-sm">Pusatkan lokasi saya</button>
@@ -93,7 +93,7 @@
 
             {{-- Daftar makanan di sekitar --}}
             <x-panel judul="Makanan di sekitar Anda">
-                <p id="ringkasan" class="fl-cap">Menunggu lokasi...</p>
+                <p id="ringkasan" class="form-text">Menunggu lokasi...</p>
 
                 <div id="tanpaHasil" hidden>
                     <p class="mb-2">Tidak ada makanan tersedia di sekitar Anda.</p>
@@ -165,7 +165,7 @@
                 baris.appendChild(bikin('span', 'fl-cap', teksTipe(l)));
                 kotak.appendChild(baris);
                 kotak.appendChild(bikin('div', 'small', (l.mitra || 'Donatur') + (l.kategori ? ' \u2022 ' + l.kategori : '')));
-                kotak.appendChild(bikin('div', 'fl-cap',
+                kotak.appendChild(bikin('div', 'form-text',
                     l.sisa_porsi + ' porsi tersisa' + (l.batas_ambil ? ' \u2022 s.d. ' + l.batas_ambil : '')));
                 const aksi = bikin('div', 'text-end mt-1');
                 const a = bikin('a', 'btn btn-sekunder btn-sm', 'Ajukan permintaan');
@@ -206,12 +206,13 @@
                 marker = {};
 
                 const titikPusat = [hasil.pusat.lat, hasil.pusat.lng];
-                L.circle(titikPusat, {
+                const lingkaranRadius = L.circle(titikPusat, {
                     radius: hasil.radius_km * 1000, color: 'currentColor', weight: 1.5, dashArray: '6 6', fill: false
                 }).addTo(lapisanPusat);
                 L.circleMarker(titikPusat, {
                     radius: 7, color: 'currentColor', weight: 2, fillColor: 'currentColor', fillOpacity: 1
-                }).bindTooltip('Lokasi Anda', { permanent: true, direction: 'right' }).addTo(lapisanPusat);
+                }).bindTooltip(pusat && pusat.manual ? 'Lokasi pilihan' : 'Lokasi Anda', { permanent: true, direction: 'right' })
+                  .addTo(lapisanPusat);
 
                 hasil.kelompok.forEach(function (k) {
                     const ikon = L.divIcon({
@@ -226,7 +227,7 @@
                         .addTo(lapisanHasil);
                 });
 
-                peta.fitBounds(L.circle(titikPusat, { radius: hasil.radius_km * 1000 }).getBounds(), { padding: [16, 16] });
+                peta.fitBounds(lingkaranRadius.getBounds(), { padding: [16, 16] });
 
                 if (hasil.kelompok.length === 0) {
                     L.popup({ closeButton: false, autoClose: false, closeOnClick: false })
@@ -278,8 +279,12 @@
             }
 
             // ---------- Lokasi GPS ----------
-            function setPusat(lat, lng, label) {
-                pusat = { lat: lat, lng: lng, label: label };
+            function hapusPenandaManual() {
+                if (penandaManual) { penandaManual.remove(); penandaManual = null; }
+            }
+
+            function setPusat(lat, lng, label, manual) {
+                pusat = { lat: lat, lng: lng, label: label, manual: !!manual };
                 el('lokasiTeks').value = label;
             }
 
@@ -298,6 +303,7 @@
                 navigator.geolocation.getCurrentPosition(function (pos) {
                     el('peringatanLokasi').hidden = true;
                     el('panelManual').hidden = true;
+                    hapusPenandaManual();
                     setPusat(pos.coords.latitude, pos.coords.longitude,
                         'Lokasi saya \u2022 ' + pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4));
                     muatData();
@@ -384,7 +390,8 @@
             });
             el('tombolGunakan').addEventListener('click', function () {
                 if (!pilihanManual) { galatAlamat('Pilih alamat atau klik di peta terlebih dahulu.'); return; }
-                setPusat(pilihanManual.lat, pilihanManual.lng, 'Lokasi manual \u2022 ' + pilihanManual.label);
+                hapusPenandaManual();
+                setPusat(pilihanManual.lat, pilihanManual.lng, 'Lokasi manual \u2022 ' + pilihanManual.label, true);
                 el('peringatanLokasi').hidden = true;
                 el('panelManual').hidden = true;
                 muatData();
