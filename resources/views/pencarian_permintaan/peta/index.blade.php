@@ -3,15 +3,14 @@
 @section('title', 'Peta Sebaran Makanan')
 
 @section('content')
-    <x-kepala-halaman judul="Peta Sebaran Makanan" />
+    <x-kepala-halaman judul="Peta Sebaran Makanan"
+                      keterangan="Temukan listing aktif dalam radius Anda. Klik kelompok area untuk melihat makanan." />
 
-    <p class="text-muted">Temukan listing aktif dalam radius Anda. Klik kelompok area untuk melihat makanan.</p>
-
-    <div class="d-flex flex-wrap gap-2 mb-3">
-        <a href="{{ url('/cari-makanan') }}" class="btn btn-sekunder">Daftar makanan</a>
-        <a href="{{ route('permintaan.peta') }}" class="btn btn-sekunder active" aria-current="page">Peta sebaran makanan</a>
-        <a href="{{ route('permintaan.index') }}" class="btn btn-sekunder">Permintaan saya</a>
-    </div>
+    <nav class="fl-saring mb-3">
+        <a href="{{ route('cari.index') }}">Daftar makanan</a>
+        <a href="{{ route('peta.index') }}" class="aktif" aria-current="page">Peta sebaran makanan</a>
+        <a href="{{ route('permintaan.index') }}">Permintaan saya</a>
+    </nav>
 
     {{-- Izin lokasi ditolak (UC 4.1.9, error situation) --}}
     <div id="peringatanLokasi" class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert" hidden>
@@ -63,7 +62,7 @@
                     <div id="peta" role="region" aria-label="Peta sebaran makanan"></div>
                 </div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                    <p class="small text-muted mb-0">
+                    <p class="fl-cap mb-0">
                         Lingkaran bernomor: jumlah listing per area (titik pengambilan). Garis putus-putus: batas radius.
                     </p>
                     <button type="button" id="tombolPusatkan" class="btn btn-sekunder btn-sm">Pusatkan lokasi saya</button>
@@ -78,22 +77,23 @@
                     <label for="inputAlamat" class="form-label">Alamat atau nama tempat</label>
                     <input type="text" id="inputAlamat" class="form-control mb-2" placeholder="Contoh: Jl. Ganesha No. 10, Bandung">
                     <button type="button" id="tombolCariAlamat" class="btn btn-sekunder w-100 mb-2">Cari alamat</button>
-                    <div id="galatAlamat" class="small text-danger mb-2" hidden></div>
+                    <div id="galatAlamat" class="alert alert-danger py-2 small mb-2" role="alert" hidden></div>
                     <div id="daftarAlamat" class="list-group mb-2"></div>
 
                     <div id="kotakDipilih" class="border rounded p-2 mb-2" hidden>
-                        <div class="small text-muted">Alamat dipilih</div>
+                        <div class="fl-cap">Alamat dipilih</div>
                         <div id="alamatDipilih" class="small"></div>
                     </div>
 
-                    <p class="small text-muted">Anda juga dapat mengklik langsung di peta untuk menaruh titik. Radius dihitung dari titik pilihan, bukan lokasi GPS Anda.</p>
+                    <p class="form-text">Anda juga dapat mengklik langsung di peta untuk menaruh titik. Radius dihitung dari titik pilihan, bukan lokasi GPS Anda.</p>
+                    <p class="form-text">Pencarian alamat memakai layanan OpenStreetMap (Nominatim).</p>
                     <button type="button" id="tombolGunakan" class="btn btn-sekunder w-100">Gunakan lokasi ini</button>
                 </x-panel>
             </div>
 
             {{-- Daftar makanan di sekitar --}}
             <x-panel judul="Makanan di sekitar Anda">
-                <p id="ringkasan" class="small text-muted">Menunggu lokasi...</p>
+                <p id="ringkasan" class="fl-cap">Menunggu lokasi...</p>
 
                 <div id="tanpaHasil" hidden>
                     <p class="mb-2">Tidak ada makanan tersedia di sekitar Anda.</p>
@@ -101,7 +101,7 @@
                 </div>
 
                 <div id="daftarKelompok"></div>
-                <p id="diperbarui" class="small text-muted mt-2 mb-0"></p>
+                <p id="diperbarui" class="fl-cap mt-2 mb-0"></p>
             </x-panel>
         </div>
     </div>
@@ -112,7 +112,7 @@
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         (function () {
-            const URL_DATA = @json(route('permintaan.peta.data'));
+            const URL_DATA = @json(route('peta.data'));
             const RADIUS_SARAN = 5;                 // saran saat tidak ada hasil (proposal 4.5.45)
             const PUSAT_AWAL = [-6.9175, 107.6191]; // Bandung, hanya tampilan awal peta
 
@@ -165,7 +165,7 @@
                 baris.appendChild(bikin('span', 'fl-cap', teksTipe(l)));
                 kotak.appendChild(baris);
                 kotak.appendChild(bikin('div', 'small', (l.mitra || 'Donatur') + (l.kategori ? ' \u2022 ' + l.kategori : '')));
-                kotak.appendChild(bikin('div', 'small text-muted',
+                kotak.appendChild(bikin('div', 'fl-cap',
                     l.sisa_porsi + ' porsi tersisa' + (l.batas_ambil ? ' \u2022 s.d. ' + l.batas_ambil : '')));
                 const aksi = bikin('div', 'text-end mt-1');
                 const a = bikin('a', 'btn btn-sekunder btn-sm', 'Ajukan permintaan');
@@ -178,7 +178,7 @@
             function isiPopup(k) {
                 const w = bikin('div');
                 w.appendChild(bikin('div', 'fw-semibold', k.nama_titik));
-                w.appendChild(bikin('div', 'small text-muted mb-2', koma(k.jarak_km) + ' km dari Anda'));
+                w.appendChild(bikin('div', 'fl-cap mb-2', koma(k.jarak_km) + ' km dari Anda'));
                 k.listing.forEach(function (l) { w.appendChild(kartuListing(l)); });
                 return w;
             }
@@ -219,7 +219,7 @@
                         iconSize: [36, 36],
                         iconAnchor: [18, 18],
                         html: '<div class="d-flex align-items-center justify-content-center h-100">' +
-                              '<span class="badge rounded-pill text-bg-dark fs-6">' + k.listing.length + '</span></div>'
+                              '<span class="fl-data border bg-body rounded-pill px-2">' + k.listing.length + '</span></div>'
                     });
                     marker[k.id_titik] = L.marker([k.lat, k.lng], { icon: ikon, title: k.nama_titik })
                         .bindPopup(isiPopup(k), { minWidth: 240, maxWidth: 320 })
@@ -322,7 +322,7 @@
                     penandaManual = L.marker([lat, lng], {
                         icon: L.divIcon({
                             className: '', iconSize: [96, 24], iconAnchor: [48, 12],
-                            html: '<span class="badge text-bg-light border">Lokasi pilihan</span>'
+                            html: '<span class="fl-cap border bg-body px-2">Lokasi pilihan</span>'
                         })
                     }).addTo(peta);
                     peta.flyTo([lat, lng], 15);

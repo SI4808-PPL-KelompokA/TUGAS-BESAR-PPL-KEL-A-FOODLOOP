@@ -26,8 +26,8 @@ Route::middleware(['auth', 'peran:Penerima'])->group(function () {
     Route::get('/mitra/{mitra}', [ProfilMitraController::class, 'show'])->name('mitra.profil');
     Route::post('/mitra/{mitra}/ikuti', [ProfilMitraController::class, 'ikuti'])->name('mitra.ikuti');
     Route::delete('/mitra/{mitra}/ikuti', [ProfilMitraController::class, 'berhenti'])->name('mitra.berhenti-ikuti');
-    Route::get('/peta-sebaran', [PetaSebaranController::class, 'index'])->name('permintaan.peta');
-    Route::get('/peta-sebaran/data', [PetaSebaranController::class, 'data'])->name('permintaan.peta.data');
+    Route::get('/peta-sebaran', [PetaSebaranController::class, 'index'])->name('peta.index');
+    Route::get('/peta-sebaran/data', [PetaSebaranController::class, 'data'])->name('peta.data');
 });
 
 // Sisi Donatur: antrean permintaan masuk, setujui, tolak (Mitra terverifikasi saja).
