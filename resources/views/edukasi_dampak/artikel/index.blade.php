@@ -56,7 +56,7 @@
                                     <form action="{{ route('artikel.terbitkan', $a) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="btn btn-utama btn-sm">Terbitkan</button>
+                                        <button type="submit" class="btn btn-sekunder btn-sm">Terbitkan</button>
                                     </form>
                                 @endif
                                 @if ($a->bisaDiarsipkan())

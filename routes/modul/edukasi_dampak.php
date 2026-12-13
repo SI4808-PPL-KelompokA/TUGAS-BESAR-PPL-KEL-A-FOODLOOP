@@ -5,6 +5,7 @@ use App\Http\Controllers\EdukasiDampak\DaftarKampanyeController;
 use App\Http\Controllers\EdukasiDampak\EdukasiController;
 use App\Http\Controllers\EdukasiDampak\KampanyeController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\EdukasiDampak\LaporanDampakController;
 
 /*
 | Modul 6 Edukasi & Dampak (pemilik: Rhein, PBI-16, 17, 18).
@@ -43,3 +44,9 @@ Route::middleware(['auth', 'peran:Admin'])->prefix('kelola-kampanye')->name('kam
 // PBI-17: Pengguna melihat kampanye yang belum selesai
 Route::middleware('auth')->get('/kampanye', [DaftarKampanyeController::class, 'index'])
     ->name('kampanye-pengguna.index');
+    
+    // PBI-18: Pengguna melihat dan mengunduh laporan dampak pribadi (hanya baca)
+Route::middleware('auth')->prefix('laporan-dampak')->name('laporan-dampak.')->group(function () {
+    Route::get('/', [LaporanDampakController::class, 'index'])->name('index');
+    Route::get('/unduh', [LaporanDampakController::class, 'unduh'])->name('unduh');
+});
