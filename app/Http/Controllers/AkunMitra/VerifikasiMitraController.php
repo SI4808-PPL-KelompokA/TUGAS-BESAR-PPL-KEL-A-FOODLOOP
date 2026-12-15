@@ -5,6 +5,7 @@ namespace App\Http\Controllers\AkunMitra;
 use App\Http\Controllers\Controller;
 use App\Models\Mitra;
 use App\Models\VerifikasiMitra;
+use App\Services\DokumenVerifikasi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -67,7 +68,7 @@ class VerifikasiMitraController extends Controller
             ->oldest('tanggal_pengajuan')
             ->get();
 
-        $ekstensi = strtolower(pathinfo($pengajuan->bukti_pendukung, PATHINFO_EXTENSION));
+        $ekstensi = $pengajuan->ekstensiDokumen();
 
         return view('akun_mitra.verifikasi.show', [
             'pengajuan' => $pengajuan,
@@ -84,13 +85,13 @@ class VerifikasiMitraController extends Controller
      */
     public function dokumen(VerifikasiMitra $pengajuan): Response
     {
-        $disk = Storage::disk('local');
+        $disk = Storage::disk(DokumenVerifikasi::DISK);
+        $lokasi = $pengajuan->bukti_pendukung;
+        abort_unless($lokasi && $disk->exists($lokasi), 404, 'Dokumen tidak ditemukan.');
 
-        abort_unless($pengajuan->bukti_pendukung && $disk->exists($pengajuan->bukti_pendukung), 404, 'Dokumen tidak ditemukan.');
+        $ekstensi = $pengajuan->ekstensiDokumen();
 
-        $ekstensi = strtolower(pathinfo($pengajuan->bukti_pendukung, PATHINFO_EXTENSION));
-
-        return $disk->response($pengajuan->bukti_pendukung, 'dokumen-verifikasi-'.$pengajuan->id_verifikasi.'.'.$ekstensi, [
+        return $disk->response($lokasi, 'dokumen-verifikasi-'.$pengajuan->id_verifikasi.'.'.$ekstensi, [
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ], 'inline');

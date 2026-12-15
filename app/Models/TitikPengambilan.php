@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class TitikPengambilan extends Model
 {
+    private const KOORDINAT = ['latitude', 'longitude'];
+
     protected $table = 'titik_pengambilan';
 
     protected $primaryKey = 'id_titik';
@@ -29,16 +31,12 @@ class TitikPengambilan extends Model
         'nama_titik',
         'alamat',
         'patokan',
-        'latitude',
-        'longitude',
+        ...self::KOORDINAT,
     ];
 
     protected function casts(): array
     {
-        return [
-            'latitude' => 'float',
-            'longitude' => 'float',
-        ];
+        return array_fill_keys(self::KOORDINAT, 'float');
     }
 
     public function mitra(): BelongsTo

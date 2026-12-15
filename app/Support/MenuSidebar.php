@@ -5,79 +5,76 @@ namespace App\Support;
 use App\Models\Pengguna;
 use App\Models\Peran;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
-/**
- * Daftar menu sidebar per peran (file bersama, milik Nug).
- *
- * Tiap item: [label, nama route, pola route aktif (teks atau daftar pola)].
- * Menu yang nama route-nya belum terdaftar tampil nonaktif, dan otomatis aktif
- * begitu modul pemiliknya mendaftarkan route dengan nama tersebut.
- * Mau ganti nama route modulmu? Kabari Nug, jangan edit file ini sendiri.
- */
+/** Route yang belum terdaftar tetap tampil sebagai menu nonaktif. */
 class MenuSidebar
 {
-    private const MENU = [
+    private const PER_PERAN = [
         Peran::ADMIN => [
-            ['Dashboard', 'dashboard'],
-            ['Verifikasi Mitra', 'verifikasi-mitra.index', 'verifikasi-mitra.*'],
-            ['Laporan Masuk', 'laporan-masalah.index', 'laporan-masalah.*'],
-            ['Artikel Edukasi', 'artikel.kelola', 'artikel.*'],
-            ['Kampanye & Event', 'kampanye.kelola', 'kampanye.*'],
-            ['Pengguna', 'pengguna.index', 'pengguna.*'],
+            'verifikasi-mitra.index' => 'Verifikasi Mitra',
+            'laporan-masalah.index' => 'Laporan Masuk',
+            'artikel.kelola' => 'Artikel Edukasi',
+            'kampanye.kelola' => 'Kampanye & Event',
+            'pengguna.index' => 'Pengguna',
         ],
         Peran::MITRA => [
-            ['Dashboard', 'dashboard'],
-            ['Jadwal Surplus', 'listing.jadwal-surplus.index', 'listing.jadwal-surplus.*'],
-            // Route jadwal surplus juga berawalan "listing.", jadi pola Listing Makanan disebut satu per satu.
-            ['Listing Makanan', 'listing.index', [
-                'listing.index', 'listing.create', 'listing.store', 'listing.show',
-                'listing.edit', 'listing.update', 'listing.close', 'listing.destroy',
-            ]],
-            ['Permintaan Masuk', 'permintaan.masuk', 'permintaan.*'],
-            ['Pickup', 'pickup.index', 'pickup.*'],
-            ['Titik Pengambilan', 'titik-pengambilan.index', 'titik-pengambilan.*'],
-            ['Laporan Dampak', 'laporan-dampak.index', 'laporan-dampak.*'],
-            ['Profil Mitra', 'profil-mitra.edit', 'profil-mitra.*'],
+            'listing.jadwal-surplus.index' => 'Jadwal Surplus',
+            'listing.index' => 'Listing Makanan',
+            'permintaan.masuk' => 'Permintaan Masuk',
+            'pickup.index' => 'Pickup',
+            'titik-pengambilan.index' => 'Titik Pengambilan',
+            'laporan-dampak.index' => 'Laporan Dampak',
+            'profil-mitra.edit' => 'Profil Mitra',
         ],
         Peran::PENERIMA => [
-            ['Dashboard', 'dashboard'],
-            ['Cari Makanan', 'cari.index', 'cari.*'],
-            ['Peta Sebaran', 'peta.index', 'peta.*'],
-            ['Permintaan Saya', 'permintaan.index', 'permintaan.*'],
-            ['Pickup Saya', 'pickup.index', 'pickup.*'],
-            ['Laporan Dampak', 'laporan-dampak.index', 'laporan-dampak.*'],
+            'cari.index' => 'Cari Makanan',
+            'peta.index' => 'Peta Sebaran',
+            'permintaan.index' => 'Permintaan Saya',
+            'pickup.index' => 'Pickup Saya',
+            'laporan-dampak.index' => 'Laporan Dampak',
         ],
         Peran::RELAWAN => [
-            ['Dashboard', 'dashboard'],
-            ['Tugas Pengantaran', 'tugas-pengantaran.index', 'tugas-pengantaran.*'],
-            ['Laporan Dampak', 'laporan-dampak.index', 'laporan-dampak.*'],
+            'pickup.pengantaran.index' => 'Tugas Pengantaran',
+            'laporan-dampak.index' => 'Laporan Dampak',
         ],
     ];
 
-    // Tampil untuk semua peran, di bawah menu peran.
-    private const MENU_UMUM = [
-        ['Forum Sharing', 'forum.index', 'forum.*'],
-        ['Edukasi', 'edukasi.index', 'edukasi.*'],
-        ['Kampanye', 'kampanye-pengguna.index', 'kampanye-pengguna.*'],
+    private const UMUM = [
+        'forum.index' => 'Forum Sharing',
+        'edukasi.index' => 'Edukasi',
+        'kampanye-pengguna.index' => 'Kampanye',
     ];
 
-    /**
-     * @return list<array{label: string, url: ?string, aktif: bool}>
-     */
+    /** @return list<array{label: string, url: ?string, aktif: bool}> */
     public static function untuk(Pengguna $pengguna): array
     {
-        $menu = array_merge(self::MENU[$pengguna->peran?->nama_peran] ?? [], self::MENU_UMUM);
+        $khusus = self::PER_PERAN[$pengguna->peran?->nama_peran] ?? [];
+        $menu = $khusus ? ['dashboard' => 'Dashboard'] + $khusus : [];
+        $hasil = [];
 
-        return array_map(function (array $item) {
-            [$label, $namaRoute] = $item;
-            $pola = $item[2] ?? $namaRoute;
-            $tersedia = Route::has($namaRoute);
-
-            return [
+        foreach ($menu + self::UMUM as $route => $label) {
+            $tersedia = Route::has($route);
+            $hasil[] = [
                 'label' => $label,
-                'url' => $tersedia ? route($namaRoute) : null,
-                'aktif' => $tersedia && request()->routeIs(...(array) $pola),
+                'url' => $tersedia ? route($route) : null,
+                'aktif' => $tersedia && self::aktif($route),
             ];
-        }, $menu);
+        }
+
+        return $hasil;
+    }
+
+    private static function aktif(string $route): bool
+    {
+        return match ($route) {
+            'dashboard' => request()->routeIs('dashboard'),
+            // Jadwal surplus memiliki menu sendiri di bawah prefix listing.
+            'listing.index' => request()->routeIs(
+                'listing.index', 'listing.create', 'listing.store', 'listing.show',
+                'listing.edit', 'listing.update', 'listing.close', 'listing.destroy',
+            ),
+            default => request()->routeIs(Str::beforeLast($route, '.').'.*'),
+        };
     }
 }

@@ -29,14 +29,21 @@ class LoginController extends Controller
         $data = $request->validate([
             'email' => ['required', 'email'],
             'kata_sandi' => ['required', 'string'],
-        ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'kata_sandi.required' => 'Kata sandi wajib diisi.',
-        ]);
+        ], __('akun_mitra.akun', [], 'id'));
 
         $kunciBatas = Str::lower($data['email']).'|'.$request->ip();
 
+        $pengguna = $this->autentikasi($data, $kunciBatas);
+
+        Auth::login($pengguna, $request->boolean('ingat_saya'));
+        RateLimiter::clear($kunciBatas);
+        $request->session()->regenerate(); // cegah session fixation
+
+        return redirect()->intended(route('dashboard'));
+    }
+
+    private function autentikasi(array $data, string $kunciBatas): Pengguna
+    {
         if (RateLimiter::tooManyAttempts($kunciBatas, self::MAKS_PERCOBAAN)) {
             throw ValidationException::withMessages([
                 'email' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '
@@ -64,11 +71,7 @@ class LoginController extends Controller
             ]);
         }
 
-        Auth::login($pengguna, $request->boolean('ingat_saya'));
-        RateLimiter::clear($kunciBatas);
-        $request->session()->regenerate(); // cegah session fixation
-
-        return redirect()->intended(route('dashboard'));
+        return $pengguna;
     }
 
     public function keluar(Request $request): RedirectResponse

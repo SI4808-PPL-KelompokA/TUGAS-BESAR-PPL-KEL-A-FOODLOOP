@@ -42,26 +42,18 @@ class SimpanTitikRequest extends FormRequest
             ],
             'alamat' => ['required', 'string', 'max:255'],
             'patokan' => ['nullable', 'string', 'max:255'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'latitude' => $this->aturanKoordinat(90),
+            'longitude' => $this->aturanKoordinat(180),
         ];
+    }
+
+    private function aturanKoordinat(int $batas): array
+    {
+        return ['required', 'numeric', "between:-{$batas},{$batas}"];
     }
 
     public function messages(): array
     {
-        return [
-            'nama_titik.required' => 'Nama titik wajib diisi.',
-            'nama_titik.unique' => 'Kamu sudah punya titik dengan nama ini.',
-            'nama_titik.max' => 'Nama titik maksimal 100 karakter.',
-            'alamat.required' => 'Alamat wajib diisi.',
-            'alamat.max' => 'Alamat maksimal 255 karakter.',
-            'patokan.max' => 'Patokan maksimal 255 karakter.',
-            'latitude.required' => 'Latitude wajib diisi.',
-            'latitude.numeric' => 'Latitude harus berupa angka, mis. -6.8915.',
-            'latitude.between' => 'Latitude harus di antara -90 dan 90.',
-            'longitude.required' => 'Longitude wajib diisi.',
-            'longitude.numeric' => 'Longitude harus berupa angka, mis. 107.6107.',
-            'longitude.between' => 'Longitude harus di antara -180 dan 180.',
-        ];
+        return __('akun_mitra.titik', [], 'id');
     }
 }
