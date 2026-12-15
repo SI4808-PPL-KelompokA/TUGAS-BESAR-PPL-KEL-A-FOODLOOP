@@ -4,7 +4,6 @@ namespace App\Http\Controllers\AkunMitra;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AkunMitra\SimpanTitikRequest;
-use App\Models\Mitra;
 use App\Models\TitikPengambilan;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +21,7 @@ class TitikPengambilanController extends Controller
     /** lihatDaftarTitik() */
     public function index(Request $request): View
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         return view('akun_mitra.titik.index', [
             'daftarTitik' => $mitra->titikPengambilan()->orderBy('nama_titik')->get(),
@@ -31,7 +30,7 @@ class TitikPengambilanController extends Controller
 
     public function create(Request $request): View
     {
-        $this->mitra($request);
+        $request->user()->wajibMitra();
 
         return view('akun_mitra.titik.form', ['titik' => new TitikPengambilan]);
     }
@@ -39,7 +38,8 @@ class TitikPengambilanController extends Controller
     /** tambahTitik() */
     public function store(SimpanTitikRequest $request): RedirectResponse
     {
-        $titik = $this->mitra($request)->titikPengambilan()->create($request->validated());
+        $mitra = $request->user()->wajibMitra();
+        $titik = $mitra->titikPengambilan()->create($request->validated());
 
         return redirect()->route('titik-pengambilan.index')
             ->with('sukses', "Titik \"{$titik->nama_titik}\" berhasil ditambahkan.");
@@ -96,20 +96,11 @@ class TitikPengambilanController extends Controller
             ->with('sukses', "Titik \"{$titik->nama_titik}\" dihapus.");
     }
 
-    /** Data usaha mitra yang sedang login. Akun mitra tanpa data usaha tidak bisa mengelola titik. */
-    private function mitra(Request $request): Mitra
-    {
-        // Selalu baca dari database supaya status mitra yang dipakai adalah yang terbaru.
-        $mitra = $request->user()->mitra()->first();
-
-        abort_unless($mitra, 403, 'Akun ini belum punya data usaha mitra.');
-
-        return $mitra;
-    }
 
     /** Titik milik mitra lain dijawab 404 supaya keberadaannya tidak bocor. */
     private function pastikanMilik(Request $request, TitikPengambilan $titik): void
     {
-        abort_unless($titik->id_mitra === $this->mitra($request)->id_mitra, 404);
+        $mitra = $request->user()->wajibMitra();
+        abort_unless($titik->id_mitra === $mitra->id_mitra, 404);
     }
 }
