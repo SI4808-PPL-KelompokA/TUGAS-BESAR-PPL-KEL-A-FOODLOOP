@@ -66,7 +66,7 @@ class AdminLaporanMasalahController extends Controller
         Request $request,
         bool $objekBisaDitangguhkan
     ): array {
-        return $request->validate([
+        $validated = $request->validate([
             'status_laporan' => [
                 'required',
                 Rule::in([
@@ -99,6 +99,14 @@ class AdminLaporanMasalahController extends Controller
             'aksi_penangguhan.required' => 'Tindakan penangguhan wajib dipilih.',
             'aksi_penangguhan.in' => 'Pilihan tindakan penangguhan tidak valid.',
         ]);
+
+        if ($validated['status_laporan'] === 'Ditolak' && ($validated['aksi_penangguhan'] ?? null) === 'tangguhkan') {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'aksi_penangguhan' => 'Laporan yang ditolak tidak dapat disertai tindakan penangguhan.',
+            ]);
+        }
+
+        return $validated;
     }
 
     /**
