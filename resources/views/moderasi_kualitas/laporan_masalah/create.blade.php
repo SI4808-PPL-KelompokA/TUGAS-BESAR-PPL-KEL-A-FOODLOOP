@@ -1,0 +1,116 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h4 class="mb-0">Laporkan Masalah</h4>
+                </div>
+
+                <div class="card-body">
+                    <p class="text-muted">
+                        Sampaikan laporan apabila ditemukan masalah pada objek ini.
+                    </p>
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form action="{{ route('laporan-masalah.store') }}"
+                          method="POST"
+                          enctype="multipart/form-data">
+                        @csrf
+
+                        <input type="hidden" name="jenis_objek" value="{{ $jenisObjek }}">
+                        <input type="hidden" name="id_objek" value="{{ $idObjek }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Jenis Objek</label>
+                            <input type="text" class="form-control"
+                                   value="{{ $jenisObjek }}" disabled>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">ID Objek</label>
+                            <input type="text" class="form-control"
+                                   value="{{ $idObjek }}" disabled>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="kategori_masalah" class="form-label">
+                                Kategori Masalah
+                            </label>
+                            <select name="kategori_masalah" id="kategori_masalah"
+                                    class="form-select" required>
+                                <option value="">Pilih kategori masalah</option>
+                                <option value="Kedaluwarsa"
+                                    @selected(old('kategori_masalah') === 'Kedaluwarsa')>
+                                    Kedaluwarsa
+                                </option>
+                                <option value="Tidak sesuai"
+                                    @selected(old('kategori_masalah') === 'Tidak sesuai')>
+                                    Tidak sesuai
+                                </option>
+                                <option value="Spam"
+                                    @selected(old('kategori_masalah') === 'Spam')>
+                                    Spam
+                                </option>
+                            </select>
+                        </div>
+
+                        @if ($jenisObjek !== \App\Models\LaporanMasalah::OBJEK_POSTINGAN_SHARING)
+                            <div class="mb-3">
+                                <label for="deskripsi_masalah" class="form-label">
+                                    Deskripsi Masalah
+                                </label>
+                                <textarea name="deskripsi_masalah"
+                                          id="deskripsi_masalah"
+                                          class="form-control"
+                                          rows="4"
+                                          placeholder="Jelaskan masalah yang ditemukan...">{{ old('deskripsi_masalah') }}</textarea>
+                            </div>
+                        @endif
+
+                        <div class="mb-3">
+                            <label for="bukti_foto" class="form-label">
+                                Bukti Foto
+                                @if ($jenisObjek === \App\Models\LaporanMasalah::OBJEK_POSTINGAN_SHARING)
+                                    <span class="text-danger">*</span>
+                                @endif
+                            </label>
+
+                            <input type="file" name="bukti_foto" id="bukti_foto"
+                                   class="form-control"
+                                   accept=".jpg,.jpeg,.png"
+                                   @required($jenisObjek === \App\Models\LaporanMasalah::OBJEK_POSTINGAN_SHARING)>
+
+                            <small class="text-muted">
+                                Format JPG, JPEG, atau PNG. Maksimal 5 MB.
+                            </small>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url()->previous() }}"
+                               class="btn btn-secondary">
+                                Kembali
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                Kirim Laporan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

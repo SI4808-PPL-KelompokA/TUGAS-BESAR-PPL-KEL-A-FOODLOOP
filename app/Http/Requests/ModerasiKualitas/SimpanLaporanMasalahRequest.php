@@ -15,13 +15,19 @@ class SimpanLaporanMasalahRequest extends FormRequest
 
     public function rules(): array
     {
+        $jenisObjek = $this->input('jenis_objek');
+
         $aturanIdObjek = [
             'required',
             'integer',
             'min:1',
         ];
 
-        if ($this->input('jenis_objek') === LaporanMasalah::OBJEK_POSTINGAN_SHARING) {
+        if ($jenisObjek === LaporanMasalah::OBJEK_LISTING) {
+            $aturanIdObjek[] = Rule::exists('listing', 'id_listing');
+        } elseif ($jenisObjek === LaporanMasalah::OBJEK_AKUN) {
+            $aturanIdObjek[] = Rule::exists('pengguna', 'id_pengguna');
+        } elseif ($jenisObjek === LaporanMasalah::OBJEK_POSTINGAN_SHARING) {
             $aturanIdObjek[] = Rule::exists(
                 'postingan_sharing',
                 'id_postingan_sharing'
@@ -51,13 +57,16 @@ class SimpanLaporanMasalahRequest extends FormRequest
             ],
 
             'deskripsi_masalah' => [
+                Rule::prohibitedIf(
+                    fn () => $jenisObjek === LaporanMasalah::OBJEK_POSTINGAN_SHARING
+                ),
                 'nullable',
                 'string',
             ],
 
             'bukti_foto' => [
                 Rule::requiredIf(
-                    fn () => $this->input('jenis_objek') === LaporanMasalah::OBJEK_POSTINGAN_SHARING
+                    fn () => $jenisObjek === LaporanMasalah::OBJEK_POSTINGAN_SHARING
                 ),
                 'nullable',
                 'file',
@@ -74,9 +83,10 @@ class SimpanLaporanMasalahRequest extends FormRequest
             'jenis_objek.in' => 'Jenis objek tidak valid.',
             'id_objek.required' => 'ID objek wajib diisi.',
             'id_objek.integer' => 'ID objek harus berupa angka.',
-            'id_objek.exists' => 'Postingan sharing yang dilaporkan tidak ditemukan.',
+            'id_objek.exists' => 'Objek yang dilaporkan tidak ditemukan.',
             'kategori_masalah.required' => 'Kategori masalah wajib dipilih.',
             'kategori_masalah.in' => 'Kategori masalah tidak valid.',
+            'deskripsi_masalah.prohibited' => 'Deskripsi tidak perlu diisi untuk laporan postingan sharing.',
             'bukti_foto.required' => 'Bukti foto wajib diunggah untuk laporan postingan sharing.',
             'bukti_foto.file' => 'Bukti foto harus berupa file.',
             'bukti_foto.mimes' => 'Bukti foto harus berformat JPG, JPEG, atau PNG.',

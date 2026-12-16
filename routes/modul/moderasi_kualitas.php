@@ -3,11 +3,16 @@
 use App\Http\Controllers\ModerasiKualitas\AdminLaporanMasalahController;
 use App\Http\Controllers\ModerasiKualitas\LaporanMasalahController;
 use App\Http\Controllers\ModerasiKualitas\NotifikasiController;
+use App\Http\Controllers\ModerasiKualitas\RiwayatUlasanController;
 use App\Http\Controllers\ModerasiKualitas\UlasanController;
 use Illuminate\Support\Facades\Route;
 
 // PBI-19: Pelaporan Masalah oleh Pengguna
 Route::middleware('auth')->group(function () {
+    Route::get('/laporan-masalah/buat/{jenis_objek}/{id_objek}', [LaporanMasalahController::class, 'create'])
+        ->whereNumber('id_objek')
+        ->name('laporan-masalah.create');
+
     Route::post('/laporan-masalah', [LaporanMasalahController::class, 'store'])
         ->name('laporan-masalah.store');
 });
@@ -42,7 +47,7 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')
         ->name('notifikasi.destroy');
 
-    // PBI-20: Ulasan
+    // PBI-20: Ulasan oleh Penerima
     Route::get('/ulasan', [UlasanController::class, 'index'])
         ->name('ulasan.index');
 
@@ -53,4 +58,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/ulasan/{id}', [UlasanController::class, 'store'])
         ->whereNumber('id')
         ->name('ulasan.store');
+
+    // Riwayat ulasan yang diterima Donatur
+    Route::get('/ulasan/diterima', [RiwayatUlasanController::class, 'index'])
+        ->name('ulasan.riwayat');
 });
