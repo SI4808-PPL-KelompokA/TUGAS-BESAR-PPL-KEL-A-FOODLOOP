@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\KategoriMakanan;
 use App\Models\LaporanMasalah;
+use App\Models\Listing;
+use App\Models\Mitra;
 use App\Models\Pengguna;
 use App\Models\Peran;
+use App\Models\TitikPengambilan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +20,7 @@ class LaporanMasalahTest extends TestCase
 
     private Pengguna $admin;
     private Pengguna $penerima;
+    private Pengguna $donatur;
 
     protected function setUp(): void
     {
@@ -25,6 +30,7 @@ class LaporanMasalahTest extends TestCase
 
         $this->admin = $this->buatPengguna(Peran::ADMIN);
         $this->penerima = $this->buatPengguna(Peran::PENERIMA);
+        $this->donatur = $this->buatPengguna(Peran::MITRA);
     }
 
     private function buatPengguna(string $namaPeran): Pengguna
@@ -40,16 +46,54 @@ class LaporanMasalahTest extends TestCase
         ]);
     }
 
-    private function buatLaporan(): LaporanMasalah
-    {
+    private function buatLaporan(
+        string $jenisObjek = LaporanMasalah::OBJEK_POSTINGAN_SHARING,
+        int $idObjek = 1
+    ): LaporanMasalah {
         return LaporanMasalah::create([
             'id_pelapor' => $this->penerima->id_pengguna,
-            'jenis_objek' => LaporanMasalah::OBJEK_POSTINGAN_SHARING,
-            'id_objek' => 1,
+            'jenis_objek' => $jenisObjek,
+            'id_objek' => $idObjek,
             'kategori_masalah' => 'Spam',
             'deskripsi_masalah' => null,
             'bukti_foto' => null,
             'status_laporan' => 'Baru',
+        ]);
+    }
+
+    private function buatListing(): Listing
+    {
+        $mitra = Mitra::create([
+            'id_pengguna' => $this->donatur->id_pengguna,
+            'nama_mitra' => 'Mitra Test',
+            'jenis_mitra' => 'Restoran',
+            'alamat' => 'Bandung',
+            'status_mitra' => 'Terverifikasi',
+        ]);
+
+        $titik = TitikPengambilan::create([
+            'id_mitra' => $mitra->id_mitra,
+            'nama_titik' => 'Titik Test',
+            'alamat' => 'Bandung',
+            'latitude' => -6.914744,
+            'longitude' => 107.609810,
+        ]);
+
+        $kategori = KategoriMakanan::create([
+            'nama_kategori' => 'Makanan Test',
+        ]);
+
+        return Listing::create([
+            'id_mitra' => $mitra->id_mitra,
+            'id_titik' => $titik->id_titik,
+            'id_kategori_makanan' => $kategori->id_kategori_makanan,
+            'nama_makanan' => 'Nasi Test',
+            'foto' => 'test.jpg',
+            'jumlah_porsi' => 5,
+            'tipe_listing' => 'Gratis',
+            'harga' => null,
+            'batas_kedaluwarsa' => now()->addDay(),
+            'status_listing' => Listing::STATUS_AKTIF,
         ]);
     }
 
@@ -176,6 +220,107 @@ class LaporanMasalahTest extends TestCase
         $this->assertDatabaseMissing('laporan_masalah', [
             'id_pelapor' => $this->penerima->id_pengguna,
             'kategori_masalah' => 'Kategori Tidak Valid',
+        ]);
+    }
+
+    public function test_admin_dapat_menangguhkan_listing(): void
+    {
+        $listing = $this->buatListing();
+
+        $laporan = $this->buatLaporan(
+            LaporanMasalah::OBJEK_LISTING,
+            $listing->id_listing
+        );
+
+        $this->actingAs($this->admin)
+            ->post(
+                route('laporan-masalah.tindak-lanjuti', $laporan->id_laporan_masalah),
+                [
+                    'status_laporan' => 'Ditindaklanjuti',
+                    'aksi_penangguhan' => 'tangguhkan',
+                    'jenis_tindakan' => 'Listing ditangguhkan karena melanggar ketentuan.',
+                ]
+            )
+            ->assertRedirect(
+                route('laporan-masalah.show', $laporan->id_laporan_masalah)
+            )
+            ->assertSessionHas('sukses');
+
+        $this->assertDatabaseHas('listing', [
+            'id_listing' => $listing->id_listing,
+            'status_listing' => Listing::STATUS_DITANGGUHKAN,
+        ]);
+
+        $this->assertDatabaseHas('tindak_lanjut', [
+            'id_laporan_masalah' => $laporan->id_laporan_masalah,
+            'id_admin' => $this->admin->id_pengguna,
+        ]);
+    }
+
+    public function test_admin_dapat_menangguhkan_akun(): void
+    {
+        $laporan = $this->buatLaporan(
+            LaporanMasalah::OBJEK_AKUN,
+            $this->donatur->id_pengguna
+        );
+
+        $this->actingAs($this->admin)
+            ->post(
+                route('laporan-masalah.tindak-lanjuti', $laporan->id_laporan_masalah),
+                [
+                    'status_laporan' => 'Ditindaklanjuti',
+                    'aksi_penangguhan' => 'tangguhkan',
+                    'jenis_tindakan' => 'Akun ditangguhkan karena melanggar ketentuan.',
+                ]
+            )
+            ->assertRedirect(
+                route('laporan-masalah.show', $laporan->id_laporan_masalah)
+            )
+            ->assertSessionHas('sukses');
+
+        $this->assertDatabaseHas('pengguna', [
+            'id_pengguna' => $this->donatur->id_pengguna,
+            'status_akun' => Pengguna::STATUS_DITANGGUHKAN,
+        ]);
+
+        $this->assertDatabaseHas('tindak_lanjut', [
+            'id_laporan_masalah' => $laporan->id_laporan_masalah,
+            'id_admin' => $this->admin->id_pengguna,
+        ]);
+    }
+
+    public function test_laporan_ditolak_tidak_dapat_disertai_penangguhan(): void
+    {
+        $listing = $this->buatListing();
+
+        $laporan = $this->buatLaporan(
+            LaporanMasalah::OBJEK_LISTING,
+            $listing->id_listing
+        );
+
+        $this->actingAs($this->admin)
+            ->post(
+                route('laporan-masalah.tindak-lanjuti', $laporan->id_laporan_masalah),
+                [
+                    'status_laporan' => 'Ditolak',
+                    'aksi_penangguhan' => 'tangguhkan',
+                    'jenis_tindakan' => 'Laporan ditolak.',
+                ]
+            )
+            ->assertSessionHasErrors('aksi_penangguhan');
+
+        $this->assertDatabaseHas('listing', [
+            'id_listing' => $listing->id_listing,
+            'status_listing' => Listing::STATUS_AKTIF,
+        ]);
+
+        $this->assertDatabaseHas('laporan_masalah', [
+            'id_laporan_masalah' => $laporan->id_laporan_masalah,
+            'status_laporan' => 'Baru',
+        ]);
+
+        $this->assertDatabaseMissing('tindak_lanjut', [
+            'id_laporan_masalah' => $laporan->id_laporan_masalah,
         ]);
     }
 }
