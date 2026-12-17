@@ -3,14 +3,11 @@
 namespace App\Http\Controllers\PencarianPermintaan;
 
 use App\Http\Controllers\Controller;
-use App\Models\Listing;
 use App\Models\Mitra;
 use App\Models\Permintaan;
 use App\Services\NotifikasiService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 /**
  * PBI-07 (sisi Donatur): antrean permintaan masuk, setujui (stok berkurang) atau tolak.
@@ -31,46 +28,16 @@ class PermintaanMasukController extends Controller
         return view('pencarian_permintaan.permintaan_masuk.index', compact('permintaan'));
     }
 
-    /** Setujui: status -> Disetujui dan stok listing berkurang (atomik). */
+    /** Setujui: status -> Disetujui dan stok listing berkurang (atomik, lihat Permintaan::setujui). */
     public function setujui(Permintaan $permintaan): RedirectResponse
     {
         $this->pastikanPemilik($permintaan);
 
-        // Closure mengembalikan teks error, atau null jika berhasil.
-        $galat = DB::transaction(function () use ($permintaan) {
-            $listing = Listing::whereKey($permintaan->id_listing)->lockForUpdate()->firstOrFail();
-            $saatIni = Permintaan::whereKey($permintaan->getKey())->lockForUpdate()->firstOrFail();
-
-            if ($saatIni->status_permintaan !== Permintaan::MENUNGGU) {
-                return 'Permintaan ini sudah diproses.';
-            }
-            if ($listing->status_listing !== 'Aktif') {
-                return 'Listing sudah tidak aktif, permintaan tidak dapat disetujui.';
-            }
-            if ($listing->batas_kedaluwarsa && Carbon::parse($listing->batas_kedaluwarsa)->isPast()) {
-                return 'Listing sudah melewati batas kedaluwarsa.';
-            }
-            if ((int) $listing->jumlah_porsi < (int) $saatIni->jumlah_porsi) {
-                return 'Stok tidak cukup untuk menyetujui permintaan ini.';
-            }
-
-            $sisa = (int) $listing->jumlah_porsi - (int) $saatIni->jumlah_porsi;
-            // Stok habis -> listing ditandai Habis (satu query, dalam transaksi yang sama).
-            $listing->decrement(
-                'jumlah_porsi',
-                $saatIni->jumlah_porsi,
-                $sisa <= 0 ? ['status_listing' => 'Habis'] : []
-            );
-            $saatIni->update(['status_permintaan' => Permintaan::DISETUJUI]);
-
-            return null;
-        });
-
-        if ($galat) {
+        if ($galat = $permintaan->setujui()) {
             return back()->with('error', $galat);
         }
 
-                app(NotifikasiService::class)->statusPermintaanBerubah(
+        app(NotifikasiService::class)->statusPermintaanBerubah(
             (int) $permintaan->id_penerima, (int) $permintaan->id_permintaan, Permintaan::DISETUJUI
         );
 
@@ -82,23 +49,11 @@ class PermintaanMasukController extends Controller
     {
         $this->pastikanPemilik($permintaan);
 
-        $galat = DB::transaction(function () use ($permintaan) {
-            $saatIni = Permintaan::whereKey($permintaan->getKey())->lockForUpdate()->firstOrFail();
-
-            if ($saatIni->status_permintaan !== Permintaan::MENUNGGU) {
-                return 'Permintaan ini sudah diproses.';
-            }
-
-            $saatIni->update(['status_permintaan' => Permintaan::DITOLAK]);
-
-            return null;
-        });
-
-        if ($galat) {
+        if ($galat = $permintaan->tolak()) {
             return back()->with('error', $galat);
         }
 
-                app(NotifikasiService::class)->statusPermintaanBerubah(
+        app(NotifikasiService::class)->statusPermintaanBerubah(
             (int) $permintaan->id_penerima, (int) $permintaan->id_permintaan, Permintaan::DITOLAK
         );
 
