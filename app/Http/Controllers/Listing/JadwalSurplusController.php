@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Listing;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Listing\SimpanJadwalSurplusRequest;
 use App\Models\JadwalSurplus;
-use App\Models\Mitra;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,7 +16,7 @@ class JadwalSurplusController extends Controller
      */
     public function index(Request $request): View
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         return view('listing.jadwal-surplus.index', [
             'daftarJadwal' => JadwalSurplus::where(
@@ -32,14 +31,14 @@ class JadwalSurplusController extends Controller
     /**
      * Menampilkan form tambah jadwal surplus.
      */
-   public function create(Request $request): View
-{
-    $this->mitra($request);
+    public function create(Request $request): View
+    {
+        $request->user()->wajibMitra();
 
-    return view('listing.jadwal-surplus.form', [
-        'jadwal' => new JadwalSurplus(),
-    ]);
-}
+        return view('listing.jadwal-surplus.form', [
+            'jadwal' => new JadwalSurplus(),
+        ]);
+    }
 
     /**
      * Menyimpan jadwal surplus baru.
@@ -47,7 +46,7 @@ class JadwalSurplusController extends Controller
     public function store(
         SimpanJadwalSurplusRequest $request
     ): RedirectResponse {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         $data = $request->validated();
         $data['id_mitra'] = $mitra->id_mitra;
@@ -66,7 +65,7 @@ class JadwalSurplusController extends Controller
         Request $request,
         JadwalSurplus $jadwalSurplus
     ): View {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         abort_unless(
             $jadwalSurplus->id_mitra == $mitra->id_mitra,
@@ -85,7 +84,7 @@ class JadwalSurplusController extends Controller
         SimpanJadwalSurplusRequest $request,
         JadwalSurplus $jadwalSurplus
     ): RedirectResponse {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         abort_unless(
             $jadwalSurplus->id_mitra == $mitra->id_mitra,
@@ -106,7 +105,7 @@ class JadwalSurplusController extends Controller
         Request $request,
         JadwalSurplus $jadwalSurplus
     ): RedirectResponse {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         abort_unless(
             $jadwalSurplus->id_mitra == $mitra->id_mitra,
@@ -118,21 +117,5 @@ class JadwalSurplusController extends Controller
         return redirect()
             ->route('listing.jadwal-surplus.index')
             ->with('sukses', 'Jadwal surplus berhasil dihapus.');
-    }
-
-    /**
-     * Mengambil data mitra dari pengguna yang sedang login.
-     */
-    private function mitra(Request $request): Mitra
-    {
-        $mitra = $request->user()->mitra()->first();
-
-        abort_unless(
-            $mitra,
-            403,
-            'Akun ini belum punya data usaha mitra.'
-        );
-
-        return $mitra;
     }
 }
