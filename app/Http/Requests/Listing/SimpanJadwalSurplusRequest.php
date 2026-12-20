@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Listing;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\Rule;
 
 class SimpanJadwalSurplusRequest extends FormRequest
@@ -28,12 +29,10 @@ class SimpanJadwalSurplusRequest extends FormRequest
                     'Minggu',
                 ]),
             ],
-
             'jam' => [
                 'required',
                 'date_format:H:i',
             ],
-
             'estimasi_porsi' => [
                 'required',
                 'integer',
@@ -44,21 +43,19 @@ class SimpanJadwalSurplusRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
-            'required' => ':Attribute wajib diisi.',
-            'hari.in' => 'Pilih hari yang valid.',
-            'jam.date_format' => 'Format jam tidak valid.',
-            'estimasi_porsi.integer' => 'Estimasi porsi harus berupa bilangan bulat.',
-            'estimasi_porsi.min' => 'Estimasi porsi minimal 1.',
-        ];
+        return Lang::get(
+            'listing.jadwal_surplus.messages',
+            [],
+            'id'
+        );
     }
 
     public function attributes(): array
     {
-        return [
-            'hari' => 'hari surplus',
-            'jam' => 'jam surplus',
-            'estimasi_porsi' => 'estimasi porsi',
-        ];
+        return Lang::get(
+            'listing.jadwal_surplus.attributes',
+            [],
+            'id'
+        );
     }
 }
