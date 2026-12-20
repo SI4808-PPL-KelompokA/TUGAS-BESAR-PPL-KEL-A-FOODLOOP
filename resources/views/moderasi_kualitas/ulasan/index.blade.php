@@ -1,49 +1,62 @@
 @extends('layouts.app')
 
+@section('title', 'Ulasan Donatur')
+
 @section('content')
-<div class="container">
-    <h4 class="mb-3">Ulasan Donatur</h4>
+    <x-kepala-halaman
+        judul="Ulasan Donatur"
+        keterangan="Berikan ulasan kepada donatur setelah proses pickup selesai."
+    />
 
     @include('partials.pesan')
 
-    @if ($pickup->isEmpty())
-        <div class="alert alert-info">
-            Belum ada pickup selesai yang perlu diberi ulasan.
-        </div>
-    @else
-        <div class="row">
-            @foreach ($pickup as $item)
-                <div class="col-md-6 mb-3">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                {{ $item->permintaan->listing->nama_makanan ?? 'Makanan' }}
-                            </h5>
+    <x-panel judul="Pickup yang belum diulas">
+        @if ($pickup->isEmpty())
+            <x-kosong
+                judul="Belum ada pickup untuk diulas"
+                ikon="kotak"
+            >
+                Belum ada pickup selesai yang perlu diberi ulasan.
+            </x-kosong>
+        @else
+            <ul class="fl-daftar">
+                @foreach ($pickup as $item)
+                    <li>
+                        <span class="fl-daftar-gambar fl-daftar-ikon">
+                            <x-ikon nama="kotak" />
+                        </span>
 
-                            <p class="mb-1">
+                        <div class="fl-daftar-isi">
+                            <div class="fl-daftar-judul">
+                                {{ $item->permintaan?->listing?->nama_makanan ?? 'Makanan' }}
+                            </div>
+
+                            <div class="fl-daftar-ket">
                                 Donatur:
-                                {{ $item->permintaan->listing->mitra->nama_mitra ?? '-' }}
-                            </p>
+                                {{ $item->permintaan?->listing?->mitra?->nama_mitra ?? '-' }}
+                            </div>
 
-                            <p class="mb-1">
+                            <div class="fl-daftar-ket">
                                 Waktu pickup:
-                                {{ $item->slot_waktu?->format('d-m-Y H:i') ?? '-' }}
-                            </p>
+                                <span class="fl-data">
+                                    {{ $item->slot_waktu ? \App\Support\Waktu::lengkap($item->slot_waktu) : '-' }}
+                                </span>
+                            </div>
+                        </div>
 
-                            <p class="mb-3">
-                                Status:
-                                {{ $item->status_jadwal }}
-                            </p>
+                        <div class="fl-daftar-aksi">
+                            <x-status :nilai="$item->status_jadwal" />
 
-                            <a href="{{ route('ulasan.create', $item->id_jadwal_pickup) }}"
-                               class="btn btn-primary">
+                            <a
+                                href="{{ route('ulasan.create', $item->id_jadwal_pickup) }}"
+                                class="btn btn-utama btn-sm"
+                            >
                                 Beri Ulasan
                             </a>
                         </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    @endif
-</div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </x-panel>
 @endsection
