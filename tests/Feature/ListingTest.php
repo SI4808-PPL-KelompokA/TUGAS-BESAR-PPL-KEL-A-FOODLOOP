@@ -222,4 +222,56 @@ public function test_mitra_lain_tidak_bisa_melihat_atau_mengedit_listing(): void
     $this->get(route('listing.edit', $listing))
         ->assertNotFound();
     }
+    
+    public function test_listing_ditutup_tidak_bisa_diedit(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $donatur = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur Test',
+        'email' => 'donatur-ditutup@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitra = Mitra::create([
+        'id_pengguna' => $donatur->id_pengguna,
+        'nama_mitra' => 'Mitra Test',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $titik = TitikPengambilan::create([
+        'id_mitra' => $mitra->id_mitra,
+        'nama_titik' => 'Titik Test',
+        'alamat' => 'Bandung',
+        'latitude' => -6.914744,
+        'longitude' => 107.609810,
+    ]);
+
+    $kategori = KategoriMakanan::firstOrCreate([
+        'nama_kategori' => 'Makanan Test',
+    ]);
+
+    $listing = Listing::create([
+        'id_mitra' => $mitra->id_mitra,
+        'id_titik' => $titik->id_titik,
+        'id_kategori_makanan' => $kategori->id_kategori_makanan,
+        'nama_makanan' => 'Nasi Ditutup',
+        'foto' => 'test.jpg',
+        'jumlah_porsi' => 5,
+        'tipe_listing' => Listing::TIPE_GRATIS,
+        'harga' => null,
+        'batas_kedaluwarsa' => now()->addDay(),
+        'status_listing' => Listing::STATUS_DITUTUP,
+    ]);
+
+    $this->actingAs($donatur)
+        ->get(route('listing.edit', $listing))
+        ->assertForbidden();
+    }
 }
