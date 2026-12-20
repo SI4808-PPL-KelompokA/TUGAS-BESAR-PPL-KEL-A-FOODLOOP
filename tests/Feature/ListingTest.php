@@ -93,4 +93,62 @@ class ListingTest extends TestCase
             'id_permintaan' => $permintaan->id_permintaan,
         ]);
     }
+    public function test_listing_gratis_disimpan_dengan_harga_null(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $donatur = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur Test',
+        'email' => 'donatur-gratis@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitra = Mitra::create([
+        'id_pengguna' => $donatur->id_pengguna,
+        'nama_mitra' => 'Mitra Test',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $titik = TitikPengambilan::create([
+        'id_mitra' => $mitra->id_mitra,
+        'nama_titik' => 'Titik Test',
+        'alamat' => 'Bandung',
+        'latitude' => -6.914744,
+        'longitude' => 107.609810,
+    ]);
+
+    $kategori = KategoriMakanan::firstOrCreate([
+        'nama_kategori' => 'Makanan Test',
+    ]);
+
+    \Illuminate\Support\Facades\Storage::fake('public');
+
+    $response = $this->actingAs($donatur)->post(route('listing.store'), [
+        'nama_makanan' => 'Nasi Gratis',
+        'foto' => \Illuminate\Http\UploadedFile::fake()->create('nasi.jpg', 100, 'image/jpeg'),
+        'jumlah_porsi' => 10,
+        'tipe_listing' => Listing::TIPE_GRATIS,
+        'harga' => 50000,
+        'batas_kedaluwarsa' => now()->addDay()->format('Y-m-d H:i:s'),
+        'id_kategori_makanan' => $kategori->id_kategori_makanan,
+        'id_titik' => $titik->id_titik,
+    ]);
+
+    $response->assertRedirect(route('listing.index'))
+        ->assertSessionHas('sukses');
+
+    $this->assertDatabaseHas('listing', [
+        'id_mitra' => $mitra->id_mitra,
+        'nama_makanan' => 'Nasi Gratis',
+        'tipe_listing' => Listing::TIPE_GRATIS,
+        'harga' => null,
+        'status_listing' => Listing::STATUS_AKTIF,
+    ]);
+}
 }
