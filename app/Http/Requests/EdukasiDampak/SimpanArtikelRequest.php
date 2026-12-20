@@ -18,7 +18,7 @@ class SimpanArtikelRequest extends FormRequest
         // Isi wajib saat diterbitkan, atau saat mengubah artikel yang sudah Terbit (ASUMSI)
         $artikel = $this->route('artikel');
         $perluIsi = $this->input('aksi') === 'terbit'
-            || ($artikel && $artikel->status_artikel === Artikel::TERBIT);
+            || ($artikel instanceof Artikel && $artikel->status_artikel === Artikel::TERBIT);
 
         return [
             'judul' => ['required', 'string', 'max:150'],
@@ -29,11 +29,12 @@ class SimpanArtikelRequest extends FormRequest
 
     public function messages(): array
     {
-        return trans('edukasi_dampak.artikel.pesan');
+        // Locale 'id' ditulis eksplisit, sama seperti modul 1 (APP_LOCALE bawaan 'en')
+        return __('edukasi_dampak.artikel.pesan', [], 'id');
     }
 
     public function attributes(): array
     {
-        return trans('edukasi_dampak.artikel.atribut');
+        return __('edukasi_dampak.artikel.atribut', [], 'id');
     }
 }
