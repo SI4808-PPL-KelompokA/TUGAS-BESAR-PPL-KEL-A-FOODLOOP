@@ -17,7 +17,7 @@
         <x-status :nilai="$laporan->status_laporan" />
     </x-kepala-halaman>
 
-    @include('partials.pesan')
+    @include('moderasi_kualitas._popup_pesan')
 
     <div class="row g-4">
         <div class="col-12 col-xl-7 d-grid gap-4 align-content-start">
@@ -38,7 +38,7 @@
                         @if ($laporan->deskripsi_masalah)
                             {{ $laporan->deskripsi_masalah }}
                         @else
-                            <span class="text-muted">Tidak ada deskripsi.</span>
+                            <span class="form-text">Tidak ada deskripsi.</span>
                         @endif
                     </dd>
                     <dt>Pelapor</dt>

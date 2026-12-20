@@ -3,42 +3,36 @@
 @section('title', 'Detail Notifikasi')
 
 @section('content')
-<div class="container-fluid py-4">
+    <x-kepala-halaman
+        judul="Detail Notifikasi"
+        keterangan="Informasi lengkap mengenai notifikasi aktivitas FoodLoop kamu."
+    />
 
-    <div class="mb-4">
-        <a href="{{ route('notifikasi.index') }}" class="btn btn-outline-secondary btn-sm">
-            Kembali
-        </a>
-    </div>
+    @include('moderasi_kualitas._popup_pesan')
 
-    @include('partials.pesan')
+    <x-panel :judul="$notifikasi->jenis_perubahan">
+        <p class="mb-4">
+            {{ $notifikasi->isi_notifikasi }}
+        </p>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <h4 class="mb-3">{{ $notifikasi->jenis_perubahan }}</h4>
-
-            <p class="mb-4">{{ $notifikasi->isi_notifikasi }}</p>
-
-            <hr>
-
-            <p class="text-muted mb-0">
-                Waktu:
-                {{ $notifikasi->waktu_notifikasi?->format('d M Y, H:i') ?? '-' }}
-            </p>
-
-            <form action="{{ route('notifikasi.destroy', $notifikasi->id_notifikasi) }}"
-                  method="POST"
-                  class="mt-4"
-                  onsubmit="return confirm('Yakin ingin menghapus notifikasi ini?')">
-                @csrf
-                @method('DELETE')
-
-                <button type="submit" class="btn btn-danger">
-                    Hapus Notifikasi
-                </button>
-            </form>
+        <div class="fl-data mb-4">
+            Waktu: {{ \App\Support\Waktu::relatif($notifikasi->waktu_notifikasi) }}
         </div>
-    </div>
 
-</div>
+        <div class="fl-form-aksi">
+            <a href="{{ route('notifikasi.index') }}"
+               class="btn btn-sekunder">
+                Kembali
+            </a>
+
+            <button type="button"
+                    class="btn btn-danger"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalHapusNotifikasi{{ $notifikasi->id_notifikasi }}">
+                Hapus Notifikasi
+            </button>
+        </div>
+    </x-panel>
+
+    @include('moderasi_kualitas.notifikasi._modal-hapus', ['item' => $notifikasi])
 @endsection

@@ -7,6 +7,7 @@ use App\Models\Pengguna;
 use App\Models\Peran;
 use App\Services\NotifikasiService;
 use Database\Seeders\PeranSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -67,6 +68,51 @@ class NotifikasiTest extends TestCase
             ->assertDontSee('Ini notifikasi milik pengguna lain.');
     }
 
+    public function test_notifikasi_ditampilkan_maksimal_15_per_halaman(): void
+    {
+        $pengguna = $this->buatPengguna();
+        $penggunaLain = $this->buatPengguna();
+
+        for ($i = 1; $i <= 16; $i++) {
+            $notifikasi = $this->buatNotifikasi($pengguna);
+
+            $notifikasi->isi_notifikasi = "Pesan pagination nomor {$i}.";
+            $notifikasi->waktu_notifikasi = now()->subMinutes(16 - $i);
+            $notifikasi->save();
+        }
+
+        $notifikasiLain = $this->buatNotifikasi($penggunaLain);
+
+        $notifikasiLain->update([
+            'isi_notifikasi' => 'Pesan pagination pengguna lain.',
+        ]);
+
+        $this->actingAs($pengguna)
+            ->get(route('notifikasi.index'))
+            ->assertOk()
+            ->assertViewHas('notifikasi', function ($notifikasi) {
+                return $notifikasi->count() === 15
+                    && $notifikasi->total() === 16
+                    && $notifikasi->perPage() === 15
+                    && $notifikasi->currentPage() === 1;
+            })
+            ->assertSee('Pesan pagination nomor 16.')
+            ->assertDontSee('Pesan pagination nomor 1.')
+            ->assertDontSee('Pesan pagination pengguna lain.');
+
+        $this->actingAs($pengguna)
+            ->get(route('notifikasi.index', ['page' => 2]))
+            ->assertOk()
+            ->assertViewHas('notifikasi', function ($notifikasi) {
+                return $notifikasi->count() === 1
+                    && $notifikasi->total() === 16
+                    && $notifikasi->currentPage() === 2;
+            })
+            ->assertSee('Pesan pagination nomor 1.')
+            ->assertDontSee('Pesan pagination nomor 16.')
+            ->assertDontSee('Pesan pagination pengguna lain.');
+    }
+
     public function test_pengguna_bisa_melihat_detail_notifikasinya(): void
     {
         $pengguna = $this->buatPengguna();
@@ -97,7 +143,8 @@ class NotifikasiTest extends TestCase
 
         $this->actingAs($pengguna)
             ->delete(route('notifikasi.destroy', $notifikasi->id_notifikasi))
-            ->assertRedirect(route('notifikasi.index'));
+            ->assertRedirect(route('notifikasi.index'))
+            ->assertSessionHas('sukses', 'Notifikasi berhasil dihapus.');
 
         $this->assertDatabaseMissing('notifikasi', [
             'id_notifikasi' => $notifikasi->id_notifikasi,
@@ -114,6 +161,55 @@ class NotifikasiTest extends TestCase
         $this->actingAs($pemilik)
             ->delete(route('notifikasi.destroy', $notifikasi->id_notifikasi))
             ->assertNotFound();
+
+        $this->assertDatabaseHas('notifikasi', [
+            'id_notifikasi' => $notifikasi->id_notifikasi,
+        ]);
+    }
+
+    public function test_pesan_galat_muncul_jika_penghapusan_notifikasi_dibatalkan(): void
+    {
+        $pengguna = $this->buatPengguna();
+        $notifikasi = $this->buatNotifikasi($pengguna);
+
+        Notifikasi::deleting(function (Notifikasi $model) use ($notifikasi) {
+            if ($model->id_notifikasi === $notifikasi->id_notifikasi) {
+                return false;
+            }
+        });
+
+        $this->actingAs($pengguna)
+            ->delete(route('notifikasi.destroy', $notifikasi->id_notifikasi))
+            ->assertRedirect(route('notifikasi.index'))
+            ->assertSessionHas('galat', 'Notifikasi gagal dihapus. Silakan coba lagi.')
+            ->assertSessionMissing('sukses');
+
+        $this->assertDatabaseHas('notifikasi', [
+            'id_notifikasi' => $notifikasi->id_notifikasi,
+        ]);
+    }
+
+    public function test_pesan_galat_muncul_jika_penghapusan_notifikasi_mengalami_query_exception(): void
+    {
+        $pengguna = $this->buatPengguna();
+        $notifikasi = $this->buatNotifikasi($pengguna);
+
+        Notifikasi::deleting(function (Notifikasi $model) use ($notifikasi) {
+            if ($model->id_notifikasi === $notifikasi->id_notifikasi) {
+                throw new QueryException(
+                    $model->getConnection()->getName(),
+                    'delete from notifikasi where id_notifikasi = ?',
+                    [$model->id_notifikasi],
+                    new \PDOException('Simulasi kegagalan penghapusan notifikasi.')
+                );
+            }
+        });
+
+        $this->actingAs($pengguna)
+            ->delete(route('notifikasi.destroy', $notifikasi->id_notifikasi))
+            ->assertRedirect(route('notifikasi.index'))
+            ->assertSessionHas('galat', 'Notifikasi gagal dihapus. Silakan coba lagi.')
+            ->assertSessionMissing('sukses');
 
         $this->assertDatabaseHas('notifikasi', [
             'id_notifikasi' => $notifikasi->id_notifikasi,

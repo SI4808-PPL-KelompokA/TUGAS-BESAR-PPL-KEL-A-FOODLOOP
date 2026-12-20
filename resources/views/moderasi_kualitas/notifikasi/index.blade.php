@@ -3,63 +3,58 @@
 @section('title', 'Notifikasi')
 
 @section('content')
-<div class="container-fluid py-4">
+    <x-kepala-halaman
+        judul="Notifikasi"
+        keterangan="Informasi terbaru mengenai aktivitas FoodLoop kamu."
+    />
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="mb-1">Notifikasi</h2>
-            <p class="text-muted mb-0">Informasi terbaru mengenai aktivitas FoodLoop kamu.</p>
-        </div>
-    </div>
+    @include('moderasi_kualitas._popup_pesan')
 
-    @include('partials.pesan')
-
-    @forelse ($notifikasi as $item)
-        <div class="card mb-3 shadow-sm">
-            <div class="card-body d-flex justify-content-between align-items-start gap-3">
-                <div>
-                    <h6 class="fw-bold mb-2">
+    <x-panel judul="Daftar notifikasi">
+        @forelse ($notifikasi as $item)
+            <div class="fl-daftar">
+                <div class="fl-daftar-isi">
+                    <div class="fl-daftar-judul">
                         {{ $item->jenis_perubahan }}
-                    </h6>
+                    </div>
 
-                    <p class="mb-2">
+                    <div class="fl-daftar-ket">
                         {{ $item->isi_notifikasi }}
-                    </p>
+                    </div>
 
-                    <small class="text-muted">
-                        {{ $item->waktu_notifikasi?->format('d M Y, H:i') ?? '-' }}
-                    </small>
+                    <div class="fl-data">
+                        {{ \App\Support\Waktu::relatif($item->waktu_notifikasi) }}
+                    </div>
                 </div>
 
-                <div class="d-flex gap-2">
+                <div class="fl-daftar-aksi d-flex gap-2">
                     <a href="{{ route('notifikasi.show', $item->id_notifikasi) }}"
-                       class="btn btn-sm btn-outline-primary">
+                       class="btn btn-sekunder btn-sm">
                         Detail
                     </a>
 
-                    <form action="{{ route('notifikasi.destroy', $item->id_notifikasi) }}"
-                          method="POST"
-                          onsubmit="return confirm('Yakin ingin menghapus notifikasi ini?')">
-                        @csrf
-                        @method('DELETE')
-
-                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                            Hapus
-                        </button>
-                    </form>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalHapusNotifikasi{{ $item->id_notifikasi }}">
+                        Hapus
+                    </button>
                 </div>
             </div>
-        </div>
-    @empty
-        <div class="card shadow-sm">
-            <div class="card-body text-center py-5">
-                <h5>Belum Ada Notifikasi</h5>
-                <p class="text-muted mb-0">
-                    Notifikasi aktivitas FoodLoop akan muncul di halaman ini.
-                </p>
-            </div>
-        </div>
-    @endforelse
+        @empty
+            <x-kosong judul="Belum ada notifikasi" ikon="lonceng">
+                Notifikasi aktivitas FoodLoop akan muncul di halaman ini.
+            </x-kosong>
+        @endforelse
 
-</div>
+        @if ($notifikasi->hasPages())
+            <div class="mt-4">
+                {{ $notifikasi->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
+    </x-panel>
+
+    @foreach ($notifikasi as $item)
+        @include('moderasi_kualitas.notifikasi._modal-hapus', ['item' => $item])
+    @endforeach
 @endsection

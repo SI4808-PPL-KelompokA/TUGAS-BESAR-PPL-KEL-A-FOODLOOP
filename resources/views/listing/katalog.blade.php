@@ -92,6 +92,9 @@
                             <th>Batas kedaluwarsa</th>
                             <th>Titik pengambilan</th>
                             <th>Status</th>
+                            @if (auth()->user()?->peran?->nama_peran === \App\Models\Peran::PENERIMA)
+                                <th>Aksi</th>
+                            @endif
                         </tr>
                     </thead>
 
@@ -130,6 +133,17 @@
                                 <td>
                                     <x-status :nilai="$listing->status_listing" />
                                 </td>
+
+                                @if (auth()->user()?->peran?->nama_peran === \App\Models\Peran::PENERIMA)
+                                    <td>
+                                        <a
+                                            href="{{ route('laporan-masalah.create', ['jenis_objek' => \App\Models\LaporanMasalah::OBJEK_LISTING, 'id_objek' => $listing->id_listing]) }}"
+                                            class="btn btn-outline-danger btn-sm"
+                                        >
+                                            Laporkan
+                                        </a>
+                                    </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>

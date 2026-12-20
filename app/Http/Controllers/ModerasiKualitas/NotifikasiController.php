@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ModerasiKualitas;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
+use Illuminate\Database\QueryException;
 
 class NotifikasiController extends Controller
 {
@@ -14,7 +15,7 @@ class NotifikasiController extends Controller
     {
         $notifikasi = Notifikasi::where('id_pengguna', auth()->id())
             ->orderByDesc('waktu_notifikasi')
-            ->get();
+            ->paginate(15);
 
         return view('moderasi_kualitas.notifikasi.index', compact('notifikasi'));
     }
@@ -40,7 +41,17 @@ class NotifikasiController extends Controller
             ->where('id_notifikasi', $id)
             ->firstOrFail();
 
-        $notifikasi->delete();
+        try {
+            if (! $notifikasi->delete()) {
+                return redirect()->route('notifikasi.index')
+                    ->with('galat', 'Notifikasi gagal dihapus. Silakan coba lagi.');
+            }
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return redirect()->route('notifikasi.index')
+                ->with('galat', 'Notifikasi gagal dihapus. Silakan coba lagi.');
+        }
 
         return redirect()->route('notifikasi.index')
             ->with('sukses', 'Notifikasi berhasil dihapus.');
