@@ -25,6 +25,7 @@ class MenuSidebar
             'pickup.index' => 'Pickup',
             'titik-pengambilan.index' => 'Titik Pengambilan',
             'laporan-dampak.index' => 'Laporan Dampak',
+            'ulasan.riwayat' => 'Ulasan Diterima',
             'profil-mitra.edit' => 'Profil Mitra',
         ],
         Peran::PENERIMA => [
