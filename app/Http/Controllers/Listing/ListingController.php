@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Listing;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Listing\SimpanListingRequest;
 use App\Models\KategoriMakanan;
+use App\Models\JadwalSurplus;
 use App\Models\Listing;
 use App\Models\Mitra;
 use App\Models\PengikutMitra;
@@ -51,8 +52,9 @@ class ListingController extends Controller
 
         return view('listing.katalog', [
             'daftarListing' => $query
-                ->latest('id_listing')
-                ->get(),
+            ->latest('id_listing')
+            ->paginate(12)
+            ->withQueryString(),
             'daftarKategori' => KategoriMakanan::orderByRaw(
                 'CASE nama_kategori
                     WHEN ? THEN 1
@@ -89,7 +91,7 @@ class ListingController extends Controller
             ])
                 ->where('id_mitra', $mitra->id_mitra)
                 ->latest('id_listing')
-                ->get(),
+                ->paginate(12),
         ]);
     }
 
@@ -110,7 +112,18 @@ class ListingController extends Controller
                 );
         }
 
-        return view('listing.form', $this->dataForm($mitra, new Listing));
+        $listing = new Listing;
+
+        // Ambil jadwal hanya jika dimiliki oleh mitra yang sedang login.
+        $jadwal = JadwalSurplus::query()
+            ->where('id_mitra', $mitra->id_mitra)
+            ->find($request->query('jadwal'));
+
+        if ($jadwal) {
+            $listing->jumlah_porsi = $jadwal->estimasi_porsi;
+        }
+
+        return view('listing.form', $this->dataForm($mitra, $listing));
     }
 
     /**
