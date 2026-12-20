@@ -129,6 +129,7 @@
                 </li>
             @endforeach
         </ul>
+        {{ $daftarListing->links() }}
     @endif
     </x-panel>
 @endsection

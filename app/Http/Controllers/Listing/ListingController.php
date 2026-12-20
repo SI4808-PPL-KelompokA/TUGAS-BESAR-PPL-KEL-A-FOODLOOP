@@ -51,8 +51,9 @@ class ListingController extends Controller
 
         return view('listing.katalog', [
             'daftarListing' => $query
-                ->latest('id_listing')
-                ->get(),
+            ->latest('id_listing')
+            ->paginate(12)
+            ->withQueryString(),
             'daftarKategori' => KategoriMakanan::orderByRaw(
                 'CASE nama_kategori
                     WHEN ? THEN 1
