@@ -112,25 +112,35 @@ class AdminLaporanMasalahController extends Controller
             'konfirmasi_penangguhan.accepted_if' => 'Konfirmasi penangguhan terlebih dahulu.',
         ]);
 
-        $tangguhkan = ($validated['aksi_penangguhan'] ?? 'tidak_ada') === 'tangguhkan';
-
-        if ($tangguhkan) {
-            if ($validated['status_laporan'] === LaporanMasalah::STATUS_DITOLAK) {
-                throw ValidationException::withMessages([
-                    'aksi_penangguhan' => 'Laporan yang ditolak tidak bisa sekaligus menangguhkan objek.',
-                ]);
-            }
-
-            $alasan = $laporan->alasanTidakBisaDitangguhkan();
-
-            if ($alasan !== null) {
-                throw ValidationException::withMessages([
-                    'aksi_penangguhan' => $alasan,
-                ]);
-            }
-        }
+        $this->validasiPenangguhan($laporan, $validated);
 
         return $validated;
+    }
+
+    /**
+     * Memvalidasi kelayakan penangguhan objek laporan.
+     */
+    private function validasiPenangguhan(
+        LaporanMasalah $laporan,
+        array $validated
+    ): void {
+        if (($validated['aksi_penangguhan'] ?? 'tidak_ada') !== 'tangguhkan') {
+            return;
+        }
+
+        if ($validated['status_laporan'] === LaporanMasalah::STATUS_DITOLAK) {
+            throw ValidationException::withMessages([
+                'aksi_penangguhan' => 'Laporan yang ditolak tidak bisa sekaligus menangguhkan objek.',
+            ]);
+        }
+
+        $alasan = $laporan->alasanTidakBisaDitangguhkan();
+
+        if ($alasan !== null) {
+            throw ValidationException::withMessages([
+                'aksi_penangguhan' => $alasan,
+            ]);
+        }
     }
 
     /**
