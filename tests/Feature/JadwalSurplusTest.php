@@ -160,4 +160,43 @@ class JadwalSurplusTest extends TestCase
         'estimasi_porsi' => 30,
     ]);
     }
+    public function test_mitra_bisa_menghapus_jadwal_surplus_miliknya(): void
+    
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $donatur = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur Hapus',
+        'email' => 'donatur-hapus@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitra = Mitra::create([
+        'id_pengguna' => $donatur->id_pengguna,
+        'nama_mitra' => 'Mitra Hapus',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $jadwal = \App\Models\JadwalSurplus::create([
+        'id_mitra' => $mitra->id_mitra,
+        'hari' => 'Kamis',
+        'jam' => '09:00',
+        'estimasi_porsi' => 15,
+    ]);
+
+    $this->actingAs($donatur)
+        ->delete(route('listing.jadwal-surplus.destroy', $jadwal))
+        ->assertRedirect(route('listing.jadwal-surplus.index'))
+        ->assertSessionHas('sukses', 'Jadwal surplus berhasil dihapus.');
+
+    $this->assertDatabaseMissing('jadwal_surplus', [
+        'id_jadwal_surplus' => $jadwal->id_jadwal_surplus,
+    ]);
+    }
 }
