@@ -89,11 +89,12 @@ class UlasanTest extends TestCase
         ]);
 
         return JadwalPickup::create([
+            'id_donatur' => $this->donatur->id_pengguna,
+            'id_penerima' => $penerima->id_pengguna,
             'id_permintaan' => $permintaan->id_permintaan,
             'id_titik' => $titik->id_titik,
-            'waktu_pickup' => now(),
-            'status_pickup' => 'Selesai',
-            'catatan' => null,
+            'slot_waktu' => now(),
+            'status_jadwal' => 'Selesai',
         ]);
     }
 
