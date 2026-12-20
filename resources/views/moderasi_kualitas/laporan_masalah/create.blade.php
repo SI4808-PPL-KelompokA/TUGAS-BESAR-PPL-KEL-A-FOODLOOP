@@ -113,4 +113,53 @@
         </div>
     </div>
 </div>
+
+@if (session('sukses'))
+    <div class="modal fade"
+         id="modalLaporanBerhasil"
+         tabindex="-1"
+         aria-labelledby="judulLaporanBerhasil"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+
+                    <div class="text-success mb-3"
+                         style="font-size: 56px;"
+                         aria-hidden="true">
+                        &#10003;
+                    </div>
+
+                    <h5 class="fw-bold mb-3"
+                        id="judulLaporanBerhasil">
+                        Laporan Berhasil Dikirim
+                    </h5>
+
+                    <p class="text-muted mb-4">
+                        {{ session('sukses') }}
+                        Laporan Anda akan ditinjau oleh Admin FoodLoop.
+                    </p>
+
+                    <button type="button"
+                            class="btn btn-success px-5"
+                            data-bs-dismiss="modal">
+                        OK
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () {
+            const modalElement = document.getElementById('modalLaporanBerhasil');
+
+            if (modalElement && window.bootstrap) {
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            }
+        });
+    </script>
+@endif
 @endsection
