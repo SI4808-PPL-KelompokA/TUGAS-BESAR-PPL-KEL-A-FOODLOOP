@@ -326,4 +326,49 @@ class LaporanMasalahTest extends TestCase
             'id_laporan_masalah' => $laporan->id_laporan_masalah,
         ]);
     }
+
+    public function test_donatur_tidak_dapat_melaporkan_listing_milik_sendiri(): void
+    {
+        $listing = $this->buatListing();
+
+        $this->actingAs($this->donatur)
+            ->post(route('laporan-masalah.store'), [
+                'jenis_objek' => LaporanMasalah::OBJEK_LISTING,
+                'id_objek' => $listing->id_listing,
+                'kategori_masalah' => 'Tidak sesuai',
+                'deskripsi_masalah' => 'Laporan listing sendiri.',
+            ])
+            ->assertSessionHasErrors([
+                'id_objek' => 'Anda tidak dapat melaporkan listing milik sendiri.',
+            ]);
+
+        $this->assertDatabaseMissing('laporan_masalah', [
+            'id_pelapor' => $this->donatur->id_pengguna,
+            'jenis_objek' => LaporanMasalah::OBJEK_LISTING,
+            'id_objek' => $listing->id_listing,
+        ]);
+    }
+
+    public function test_penerima_dapat_melaporkan_listing_milik_pengguna_lain(): void
+    {
+        $listing = $this->buatListing();
+
+        $this->actingAs($this->penerima)
+            ->post(route('laporan-masalah.store'), [
+                'jenis_objek' => LaporanMasalah::OBJEK_LISTING,
+                'id_objek' => $listing->id_listing,
+                'kategori_masalah' => 'Tidak sesuai',
+                'deskripsi_masalah' => 'Laporan listing pengguna lain.',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('sukses');
+
+        $this->assertDatabaseHas('laporan_masalah', [
+            'id_pelapor' => $this->penerima->id_pengguna,
+            'jenis_objek' => LaporanMasalah::OBJEK_LISTING,
+            'id_objek' => $listing->id_listing,
+            'kategori_masalah' => 'Tidak sesuai',
+            'status_laporan' => 'Baru',
+        ]);
+    }
 }
