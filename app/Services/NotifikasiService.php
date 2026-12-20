@@ -29,12 +29,13 @@ class NotifikasiService
         int $idPermintaan,
         string $statusBaru
     ): Notifikasi {
-        return Notifikasi::create([
-            'id_pengguna' => $idPengguna,
-            'jenis_perubahan' => 'Status Permintaan',
-            'id_objek' => $idPermintaan,
-            'isi_notifikasi' => 'Status permintaan makanan kamu telah berubah menjadi ' . $statusBaru . '.',
-        ]);
+        return $this->buatNotifikasiPerubahanStatus(
+            $idPengguna,
+            'Status Permintaan',
+            $idPermintaan,
+            'permintaan',
+            $statusBaru
+        );
     }
 
     /**
@@ -45,11 +46,30 @@ class NotifikasiService
         int $idPickup,
         string $statusBaru
     ): Notifikasi {
+        return $this->buatNotifikasiPerubahanStatus(
+            $idPengguna,
+            'Status Pickup',
+            $idPickup,
+            'pickup',
+            $statusBaru
+        );
+    }
+
+    /**
+     * Membuat notifikasi perubahan status permintaan atau pickup.
+     */
+    private function buatNotifikasiPerubahanStatus(
+        int $idPengguna,
+        string $jenisPerubahan,
+        int $idObjek,
+        string $jenisObjek,
+        string $statusBaru
+    ): Notifikasi {
         return Notifikasi::create([
             'id_pengguna' => $idPengguna,
-            'jenis_perubahan' => 'Status Pickup',
-            'id_objek' => $idPickup,
-            'isi_notifikasi' => 'Status pickup makanan kamu telah berubah menjadi ' . $statusBaru . '.',
+            'jenis_perubahan' => $jenisPerubahan,
+            'id_objek' => $idObjek,
+            'isi_notifikasi' => 'Status ' . $jenisObjek . ' makanan kamu telah berubah menjadi ' . $statusBaru . '.',
         ]);
     }
 
