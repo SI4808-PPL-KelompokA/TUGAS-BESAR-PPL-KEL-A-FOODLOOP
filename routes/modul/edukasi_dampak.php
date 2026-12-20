@@ -45,7 +45,7 @@ Route::middleware(['auth', 'peran:Admin'])->prefix('kelola-kampanye')->name('kam
 Route::middleware('auth')->get('/kampanye', [DaftarKampanyeController::class, 'index'])
     ->name('kampanye-pengguna.index');
     
-    // PBI-18: Pengguna melihat dan mengunduh laporan dampak pribadi (hanya baca)
+// PBI-18: Pengguna melihat dan mengunduh laporan dampak pribadi (hanya baca)
 Route::middleware('auth')->prefix('laporan-dampak')->name('laporan-dampak.')->group(function () {
     Route::get('/', [LaporanDampakController::class, 'index'])->name('index');
     Route::get('/unduh', [LaporanDampakController::class, 'unduh'])->name('unduh');
