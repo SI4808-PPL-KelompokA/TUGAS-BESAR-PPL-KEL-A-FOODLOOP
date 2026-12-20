@@ -274,7 +274,7 @@ public function test_mitra_lain_tidak_bisa_melihat_atau_mengedit_listing(): void
         ->get(route('listing.edit', $listing))
         ->assertForbidden();
     }
-    
+
 public function test_pemilik_bisa_menutup_listing_aktif(): void
 {
     $this->seed(\Database\Seeders\PeranSeeder::class);
@@ -331,5 +331,43 @@ public function test_pemilik_bisa_menutup_listing_aktif(): void
         'id_listing' => $listing->id_listing,
         'status_listing' => Listing::STATUS_DITUTUP,
     ]);
+    }
+
+public function test_mitra_belum_terverifikasi_tidak_bisa_membuat_listing(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $donatur = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur Belum Verifikasi',
+        'email' => 'donatur-belum-verifikasi@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    Mitra::create([
+        'id_pengguna' => $donatur->id_pengguna,
+        'nama_mitra' => 'Mitra Belum Verifikasi',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_MENUNGGU,
+    ]);
+
+    $this->actingAs($donatur)
+        ->get(route('listing.create'))
+        ->assertRedirect(route('dashboard'))
+        ->assertSessionHas(
+            'galat',
+            'Fitur ini bisa dipakai setelah data usahamu diverifikasi Admin.'
+        );
+
+    $this->post(route('listing.store'), [])
+        ->assertRedirect(route('dashboard'))
+        ->assertSessionHas(
+            'galat',
+            'Fitur ini bisa dipakai setelah data usahamu diverifikasi Admin.'
+        );
     }
 }
