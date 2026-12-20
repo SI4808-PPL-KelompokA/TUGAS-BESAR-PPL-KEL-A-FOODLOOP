@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\EdukasiDampak;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\EdukasiDampak\SimpanArtikelRequest;
 use App\Models\Artikel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Requests\EdukasiDampak\SimpanArtikelRequest;
 
 class ArtikelController extends Controller
 {
@@ -37,7 +37,7 @@ class ArtikelController extends Controller
         return view('edukasi_dampak.artikel.create');
     }
 
-        // C: simpan sebagai Draf
+    // C: simpan sebagai Draf
     public function store(SimpanArtikelRequest $request)
     {
         $data = $request->validated();
@@ -121,7 +121,7 @@ class ArtikelController extends Controller
                 ->with('galat', 'Hanya artikel berstatus Terbit yang dapat diarsipkan.');
         }
 
-                        $artikel->arsipkan();
+        $artikel->arsipkan();
 
         return redirect()->route('artikel.kelola')->with('sukses', 'Artikel diarsipkan.');
     }
