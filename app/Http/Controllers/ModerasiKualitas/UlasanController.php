@@ -31,9 +31,7 @@ class UlasanController extends Controller
         ])
             ->where('id_jadwal_pickup', $id)
             ->where('status_jadwal', 'Selesai')
-            ->whereHas('permintaan', function ($query) {
-                $query->where('id_penerima', auth()->id());
-            })
+            ->where('jadwal_pickup.id_penerima', auth()->id())
             ->firstOrFail();
     }
 
@@ -72,9 +70,7 @@ class UlasanController extends Controller
             'permintaan.listing.mitra.pengguna',
         ])
             ->where('status_jadwal', 'Selesai')
-            ->whereHas('permintaan', function ($query) {
-                $query->where('id_penerima', auth()->id());
-            })
+            ->where('jadwal_pickup.id_penerima', auth()->id())
             ->whereNotIn(
                 'id_jadwal_pickup',
                 Ulasan::select('id_jadwal_pickup')
