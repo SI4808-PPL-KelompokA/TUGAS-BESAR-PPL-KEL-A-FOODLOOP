@@ -3,6 +3,7 @@
 namespace App\Http\Requests\ModerasiKualitas;
 
 use App\Models\LaporanMasalah;
+use App\Models\Listing;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +19,7 @@ class SimpanLaporanMasalahRequest extends FormRequest
         $jenisObjek = $this->input('jenis_objek');
 
         $aturanIdObjek = [
+            'bail',
             'required',
             'integer',
             'min:1',
@@ -35,6 +37,25 @@ class SimpanLaporanMasalahRequest extends FormRequest
 
         if ($tabelObjek !== null) {
             $aturanIdObjek[] = Rule::exists(...$tabelObjek);
+        }
+
+        // Pengguna tidak dapat melaporkan listing miliknya sendiri.
+        if ($jenisObjek === LaporanMasalah::OBJEK_LISTING) {
+            $aturanIdObjek[] = function ($attribute, $value, $fail) {
+                $milikSendiri = Listing::query()
+                    ->whereKey($value)
+                    ->whereHas('mitra', function ($query) {
+                        $query->where(
+                            'id_pengguna',
+                            $this->user()->id_pengguna
+                        );
+                    })
+                    ->exists();
+
+                if ($milikSendiri) {
+                    $fail('Anda tidak dapat melaporkan listing milik sendiri.');
+                }
+            };
         }
 
         return [
