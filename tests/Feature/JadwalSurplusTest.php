@@ -51,6 +51,7 @@ class JadwalSurplusTest extends TestCase
             'estimasi_porsi' => 20,
         ]);
     }
+
     public function test_mitra_hanya_melihat_jadwal_surplus_miliknya(): void
 {
     $this->seed(\Database\Seeders\PeranSeeder::class);
@@ -111,5 +112,52 @@ class JadwalSurplusTest extends TestCase
             return $daftarJadwal->count() === 1
                 && $daftarJadwal->first()->id_jadwal_surplus === $jadwalA->id_jadwal_surplus;
         });
+    }
+    public function test_mitra_bisa_memperbarui_jadwal_surplus_miliknya(): void
+
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $donatur = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur Update',
+        'email' => 'donatur-update@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitra = Mitra::create([
+        'id_pengguna' => $donatur->id_pengguna,
+        'nama_mitra' => 'Mitra Update',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $jadwal = \App\Models\JadwalSurplus::create([
+        'id_mitra' => $mitra->id_mitra,
+        'hari' => 'Senin',
+        'jam' => '08:00',
+        'estimasi_porsi' => 20,
+    ]);
+
+    $this->actingAs($donatur)
+        ->put(route('listing.jadwal-surplus.update', $jadwal), [
+            'hari' => 'Rabu',
+            'jam' => '10:00',
+            'estimasi_porsi' => 30,
+        ])
+        ->assertRedirect(route('listing.jadwal-surplus.index'))
+        ->assertSessionHas('sukses', 'Jadwal surplus berhasil diperbarui.');
+
+    $this->assertDatabaseHas('jadwal_surplus', [
+        'id_jadwal_surplus' => $jadwal->id_jadwal_surplus,
+        'id_mitra' => $mitra->id_mitra,
+        'hari' => 'Rabu',
+        'jam' => '10:00',
+        'estimasi_porsi' => 30,
+    ]);
     }
 }
