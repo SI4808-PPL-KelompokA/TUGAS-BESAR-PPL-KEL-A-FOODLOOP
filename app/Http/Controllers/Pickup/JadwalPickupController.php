@@ -5,12 +5,11 @@ namespace App\Http\Controllers\Pickup;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalPickup;
 use App\Models\KonfirmasiSerahTerima;
-use App\Models\TitikPengambilan;
+use App\Models\Permintaan;
 use App\Models\TugasPengantaran;
 use App\Services\NotifikasiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class JadwalPickupController extends Controller
 {
@@ -18,51 +17,91 @@ class JadwalPickupController extends Controller
     {
         $user = auth()->user();
 
-        $titikList = TitikPengambilan::with('mitra')
-            ->orderBy('nama_titik')
-            ->get();
-
         $query = JadwalPickup::with(['titikPengambilan', 'donatur', 'penerima', 'konfirmasiSerahTerima'])
             ->latest('id_jadwal_pickup');
 
         $namaPeran = $user->peran?->nama_peran;
+        $permintaanList = collect();
+
         if ($namaPeran === 'Mitra/Donatur') {
             $query->where('id_donatur', $user->id_pengguna);
         } elseif ($namaPeran === 'Penerima') {
             $query->where('id_penerima', $user->id_pengguna);
+
+            $idTerpakai = JadwalPickup::whereNotNull('id_permintaan')
+                ->where('status_jadwal', '!=', 'Dibatalkan')
+                ->pluck('id_permintaan');
+
+            $permintaanList = Permintaan::with('listing.titikPengambilan')
+                ->where('id_penerima', $user->id_pengguna)
+                ->where('status_permintaan', Permintaan::DISETUJUI)
+                ->whereNotIn('id_permintaan', $idTerpakai)
+                ->latest('id_permintaan')
+                ->get();
         }
 
         $jadwals = $query->get();
 
-        return view('pickup.index', compact('jadwals', 'titikList'));
+        return view('pickup.index', compact('jadwals', 'permintaanList'));
     }
 
     public function store(Request $request)
     {
+        $user = auth()->user();
+
+        if ($user->peran?->nama_peran !== 'Penerima') {
+            return back()->with('galat', 'Hanya penerima yang dapat mengajukan jadwal pickup.');
+        }
+
         $validated = $request->validate([
             'tanggal' => ['required', 'date', 'after_or_equal:today'],
             'jam' => ['required', 'date_format:H:i'],
-            'id_titik' => ['required', 'integer', Rule::exists('titik_pengambilan', 'id_titik')],
+            'id_permintaan' => ['required', 'integer'],
         ], [
             'required' => 'Kolom ini wajib diisi.',
             'tanggal.date' => 'Format tanggal tidak valid.',
             'tanggal.after_or_equal' => 'Tanggal pengambilan tidak boleh sebelum hari ini.',
             'jam.date_format' => 'Pilih slot waktu yang tersedia.',
-            'id_titik.exists' => 'Titik pengambilan tidak ditemukan.',
-            'id_titik.integer' => 'Titik pengambilan tidak ditemukan.',
+            'id_permintaan.integer' => 'Permintaan tidak valid.',
         ]);
 
-        $titik = TitikPengambilan::with('mitra')->findOrFail($validated['id_titik']);
-
-        $idDonatur = $titik->mitra->id_pengguna;
-        $idPenerima = auth()->id();
+        $idPenerima = (int) $user->id_pengguna;
         $slotWaktu = $validated['tanggal'].' '.$validated['jam'].':00';
 
-        $kodePickup = DB::transaction(function () use ($idDonatur, $idPenerima, $slotWaktu, $titik) {
+        $hasil = DB::transaction(function () use ($validated, $idPenerima, $slotWaktu) {
+            $permintaan = Permintaan::with('listing.titikPengambilan.mitra')
+                ->where('id_permintaan', $validated['id_permintaan'])
+                ->lockForUpdate()
+                ->first();
+
+            if (! $permintaan || (int) $permintaan->id_penerima !== $idPenerima) {
+                return ['galat' => 'Permintaan tidak ditemukan atau bukan milik Anda.'];
+            }
+
+            if ($permintaan->status_permintaan !== Permintaan::DISETUJUI) {
+                return ['galat' => 'Hanya permintaan berstatus Disetujui yang dapat dijadwalkan.'];
+            }
+
+            $sudahAdaJadwal = JadwalPickup::where('id_permintaan', $permintaan->id_permintaan)
+                ->where('status_jadwal', '!=', 'Dibatalkan')
+                ->lockForUpdate()
+                ->exists();
+
+            if ($sudahAdaJadwal) {
+                return ['galat' => 'Permintaan ini sudah memiliki jadwal pickup aktif.'];
+            }
+
+            $titik = $permintaan->listing?->titikPengambilan;
+            $idDonatur = $titik?->mitra?->id_pengguna;
+
+            if (! $titik || ! $idDonatur) {
+                return ['galat' => 'Titik pengambilan pada listing permintaan ini tidak ditemukan.'];
+            }
+
             $jadwal = JadwalPickup::create([
                 'id_donatur' => $idDonatur,
                 'id_penerima' => $idPenerima,
-                'id_permintaan' => null,
+                'id_permintaan' => $permintaan->id_permintaan,
                 'slot_waktu' => $slotWaktu,
                 'id_titik' => $titik->id_titik,
                 'status_jadwal' => 'Menunggu',
@@ -76,12 +115,18 @@ class JadwalPickupController extends Controller
                 'status_serah_terima' => 'Menunggu',
             ]);
 
-            return $kode;
+            return ['kode' => $kode];
         });
+
+        if (isset($hasil['galat'])) {
+            return back()
+                ->withInput()
+                ->with('galat', $hasil['galat']);
+        }
 
         return redirect()
             ->route('pickup.index')
-            ->with('sukses', "Jadwal pickup berhasil diajukan (Kode Pickup: {$kodePickup}). Menunggu persetujuan donatur.");
+            ->with('sukses', "Jadwal pickup berhasil diajukan (Kode Pickup: {$hasil['kode']}). Menunggu persetujuan donatur.");
     }
 
     public function setujui(JadwalPickup $jadwal)
@@ -199,7 +244,7 @@ class JadwalPickupController extends Controller
         $user = auth()->user();
         $kode = strtoupper(trim($validated['kode_pickup']));
 
-        $konfirmasi = KonfirmasiSerahTerima::with('jadwalPickup')
+        $konfirmasi = KonfirmasiSerahTerima::with('jadwalPickup.permintaan')
             ->where('kode_pickup', $kode)
             ->first();
 
@@ -227,7 +272,13 @@ class JadwalPickupController extends Controller
                 ->with('galat', 'Kode pickup ini sudah pernah diverifikasi atau tidak lagi berstatus Menunggu.');
         }
 
-        DB::transaction(function () use ($konfirmasi) {
+        $galatPermintaan = DB::transaction(function () use ($konfirmasi) {
+            $permintaan = $konfirmasi->jadwalPickup->permintaan;
+
+            if ($permintaan && ($galat = $permintaan->selesaikan())) {
+                return $galat;
+            }
+
             $konfirmasi->update([
                 'status_serah_terima' => 'Berhasil',
             ]);
@@ -241,7 +292,15 @@ class JadwalPickupController extends Controller
                 (int) $konfirmasi->jadwalPickup->id_jadwal_pickup,
                 'Selesai'
             );
+
+            return null;
         });
+
+        if ($galatPermintaan) {
+            return back()
+                ->withInput()
+                ->with('galat', $galatPermintaan);
+        }
 
         return redirect()
             ->route('pickup.konfirmasi')
