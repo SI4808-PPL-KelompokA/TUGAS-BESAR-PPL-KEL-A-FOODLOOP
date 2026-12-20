@@ -51,4 +51,65 @@ class JadwalSurplusTest extends TestCase
             'estimasi_porsi' => 20,
         ]);
     }
+    public function test_mitra_hanya_melihat_jadwal_surplus_miliknya(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $donaturA = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur A',
+        'email' => 'donatur-a-jadwal@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $donaturB = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur B',
+        'email' => 'donatur-b-jadwal@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitraA = Mitra::create([
+        'id_pengguna' => $donaturA->id_pengguna,
+        'nama_mitra' => 'Mitra A',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $mitraB = Mitra::create([
+        'id_pengguna' => $donaturB->id_pengguna,
+        'nama_mitra' => 'Mitra B',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $jadwalA = \App\Models\JadwalSurplus::create([
+        'id_mitra' => $mitraA->id_mitra,
+        'hari' => 'Senin',
+        'jam' => '08:00',
+        'estimasi_porsi' => 20,
+    ]);
+
+    \App\Models\JadwalSurplus::create([
+        'id_mitra' => $mitraB->id_mitra,
+        'hari' => 'Selasa',
+        'jam' => '09:00',
+        'estimasi_porsi' => 30,
+    ]);
+
+    $response = $this->actingAs($donaturA)
+        ->get(route('listing.jadwal-surplus.index'));
+
+    $response->assertOk()
+        ->assertViewHas('daftarJadwal', function ($daftarJadwal) use ($jadwalA) {
+            return $daftarJadwal->count() === 1
+                && $daftarJadwal->first()->id_jadwal_surplus === $jadwalA->id_jadwal_surplus;
+        });
+    }
 }
