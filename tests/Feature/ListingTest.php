@@ -370,4 +370,90 @@ public function test_mitra_belum_terverifikasi_tidak_bisa_membuat_listing(): voi
             'Fitur ini bisa dipakai setelah data usahamu diverifikasi Admin.'
         );
     }
+    
+    public function test_katalog_hanya_menampilkan_listing_yang_masih_tersedia(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+    $peranPenerima = Peran::where('nama_peran', Peran::PENERIMA)->firstOrFail();
+
+    $donatur = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur Test',
+        'email' => 'donatur-katalog@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $penerima = Pengguna::create([
+        'id_peran' => $peranPenerima->id_peran,
+        'nama' => 'Penerima Test',
+        'email' => 'penerima-katalog@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitra = Mitra::create([
+        'id_pengguna' => $donatur->id_pengguna,
+        'nama_mitra' => 'Mitra Test',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $titik = TitikPengambilan::create([
+        'id_mitra' => $mitra->id_mitra,
+        'nama_titik' => 'Titik Test',
+        'alamat' => 'Bandung',
+        'latitude' => -6.914744,
+        'longitude' => 107.609810,
+    ]);
+
+    $kategori = KategoriMakanan::firstOrCreate([
+        'nama_kategori' => 'Makanan Test',
+    ]);
+
+    $dataListing = [
+        'id_mitra' => $mitra->id_mitra,
+        'id_titik' => $titik->id_titik,
+        'id_kategori_makanan' => $kategori->id_kategori_makanan,
+        'foto' => 'test.jpg',
+        'jumlah_porsi' => 5,
+        'tipe_listing' => Listing::TIPE_GRATIS,
+        'harga' => null,
+        'batas_kedaluwarsa' => now()->addDay(),
+    ];
+
+    Listing::create(array_merge($dataListing, [
+        'nama_makanan' => 'Nasi Aktif',
+        'status_listing' => Listing::STATUS_AKTIF,
+    ]));
+
+    Listing::create(array_merge($dataListing, [
+        'nama_makanan' => 'Nasi Ditutup',
+        'status_listing' => Listing::STATUS_DITUTUP,
+    ]));
+
+    Listing::create(array_merge($dataListing, [
+        'nama_makanan' => 'Nasi Habis',
+        'jumlah_porsi' => 0,
+        'status_listing' => Listing::STATUS_HABIS,
+    ]));
+
+    Listing::create(array_merge($dataListing, [
+        'nama_makanan' => 'Nasi Kedaluwarsa',
+        'batas_kedaluwarsa' => now()->subDay(),
+        'status_listing' => Listing::STATUS_KEDALUWARSA,
+    ]));
+
+    $response = $this->actingAs($penerima)
+        ->get(route('cari.index'));
+
+    $response->assertOk()
+        ->assertViewHas('daftarListing', function ($daftarListing) {
+            return $daftarListing->count() === 1
+                && $daftarListing->first()->nama_makanan === 'Nasi Aktif';
+        });
+    }
 }
