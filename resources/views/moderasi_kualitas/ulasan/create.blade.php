@@ -17,7 +17,7 @@
 
             <p class="mb-3">
                 Waktu pickup:
-                {{ $pickup->waktu_pickup?->format('d-m-Y H:i') ?? '-' }}
+                {{ $pickup->slot_waktu?->format('d-m-Y H:i') ?? '-' }}
             </p>
 
             <form action="{{ route('ulasan.store', $pickup->id_jadwal_pickup) }}"
