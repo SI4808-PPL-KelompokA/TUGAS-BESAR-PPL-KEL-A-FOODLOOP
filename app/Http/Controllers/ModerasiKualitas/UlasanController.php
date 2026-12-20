@@ -107,7 +107,7 @@ class UlasanController extends Controller
             'teks_ulasan' => ['nullable', 'string'],
         ]);
 
-        $donatur = $pickup->permintaan->listing->mitra->id_pengguna;
+        $donatur = $pickup->id_donatur;
 
         Ulasan::create([
             'id_penerima' => auth()->id(),
