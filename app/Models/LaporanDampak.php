@@ -32,7 +32,7 @@ class LaporanDampak
                 ->where('status_permintaan', 'Selesai')
                 ->sum('jumlah_porsi');
         } elseif ($pengguna->punyaPeran(Peran::MITRA)) {
-            $sumber = 'permintaan atas listing Anda yang berstatus Sudah Done';
+            $sumber = 'permintaan atas listing Anda yang berstatus Selesai';
             $idMitra = $pengguna->mitra?->id_mitra;
 
             if ($idMitra) {
