@@ -106,6 +106,9 @@
                     <p class="text-muted mb-0">Belum ada listing aktif dari mitra ini.</p>
                 @endforelse
             </x-panel>
+            <div class="mt-3">
+                @include('moderasi_kualitas.ulasan._ringkasan', ['ringkasan' => \App\Models\Ulasan::ringkasanDonatur($mitra->id_pengguna)])
+            </div>
         </div>
 
         {{-- Informasi mitra --}}
