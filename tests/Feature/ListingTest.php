@@ -370,7 +370,7 @@ public function test_mitra_belum_terverifikasi_tidak_bisa_membuat_listing(): voi
             'Fitur ini bisa dipakai setelah data usahamu diverifikasi Admin.'
         );
     }
-    
+
     public function test_katalog_hanya_menampilkan_listing_yang_masih_tersedia(): void
 {
     $this->seed(\Database\Seeders\PeranSeeder::class);
@@ -454,6 +454,78 @@ public function test_mitra_belum_terverifikasi_tidak_bisa_membuat_listing(): voi
         ->assertViewHas('daftarListing', function ($daftarListing) {
             return $daftarListing->count() === 1
                 && $daftarListing->first()->nama_makanan === 'Nasi Aktif';
+        });
+    }
+    public function test_katalog_bisa_difilter_berdasarkan_nama_makanan(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+    $peranPenerima = Peran::where('nama_peran', Peran::PENERIMA)->firstOrFail();
+
+    $donatur = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur Filter',
+        'email' => 'donatur-filter@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $penerima = Pengguna::create([
+        'id_peran' => $peranPenerima->id_peran,
+        'nama' => 'Penerima Filter',
+        'email' => 'penerima-filter@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitra = Mitra::create([
+        'id_pengguna' => $donatur->id_pengguna,
+        'nama_mitra' => 'Mitra Filter',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $titik = TitikPengambilan::create([
+        'id_mitra' => $mitra->id_mitra,
+        'nama_titik' => 'Titik Filter',
+        'alamat' => 'Bandung',
+        'latitude' => -6.914744,
+        'longitude' => 107.609810,
+    ]);
+
+    $kategori = KategoriMakanan::firstOrCreate([
+        'nama_kategori' => 'Makanan Filter',
+    ]);
+
+    $dataListing = [
+        'id_mitra' => $mitra->id_mitra,
+        'id_titik' => $titik->id_titik,
+        'id_kategori_makanan' => $kategori->id_kategori_makanan,
+        'foto' => 'test.jpg',
+        'jumlah_porsi' => 5,
+        'tipe_listing' => Listing::TIPE_GRATIS,
+        'harga' => null,
+        'batas_kedaluwarsa' => now()->addDay(),
+        'status_listing' => Listing::STATUS_AKTIF,
+    ];
+
+    Listing::create(array_merge($dataListing, [
+        'nama_makanan' => 'Nasi Kuning',
+    ]));
+
+    Listing::create(array_merge($dataListing, [
+        'nama_makanan' => 'Soto Ayam',
+    ]));
+
+    $response = $this->actingAs($penerima)
+        ->get(route('cari.index', ['cari' => 'Nasi']));
+
+    $response->assertOk()
+        ->assertViewHas('daftarListing', function ($daftarListing) {
+            return $daftarListing->count() === 1
+                && $daftarListing->first()->nama_makanan === 'Nasi Kuning';
         });
     }
 }
