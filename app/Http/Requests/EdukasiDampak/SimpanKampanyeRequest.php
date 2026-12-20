@@ -27,11 +27,12 @@ class SimpanKampanyeRequest extends FormRequest
 
     public function messages(): array
     {
-        return trans('edukasi_dampak.kampanye.pesan');
+        // Locale 'id' ditulis eksplisit, sama seperti modul 1 (APP_LOCALE bawaan 'en')
+        return __('edukasi_dampak.kampanye.pesan', [], 'id');
     }
 
     public function attributes(): array
     {
-        return trans('edukasi_dampak.kampanye.atribut');
+        return __('edukasi_dampak.kampanye.atribut', [], 'id');
     }
 }
