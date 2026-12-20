@@ -33,7 +33,6 @@ class NotifikasiService
             $idPengguna,
             'Status Permintaan',
             $idPermintaan,
-            'permintaan',
             $statusBaru
         );
     }
@@ -50,7 +49,6 @@ class NotifikasiService
             $idPengguna,
             'Status Pickup',
             $idPickup,
-            'pickup',
             $statusBaru
         );
     }
@@ -62,9 +60,13 @@ class NotifikasiService
         int $idPengguna,
         string $jenisPerubahan,
         int $idObjek,
-        string $jenisObjek,
         string $statusBaru
     ): Notifikasi {
+        $jenisObjek = match ($jenisPerubahan) {
+            'Status Permintaan' => 'permintaan',
+            'Status Pickup' => 'pickup',
+        };
+
         return Notifikasi::create([
             'id_pengguna' => $idPengguna,
             'jenis_perubahan' => $jenisPerubahan,
