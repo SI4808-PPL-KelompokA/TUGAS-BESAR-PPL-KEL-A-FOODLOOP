@@ -97,15 +97,41 @@ class Permintaan extends Model
     }
 
     /**
-     * Kunci baris permintaan ini, muat data terkini, lalu pastikan statusnya masih Menunggu.
+     * Selesaikan: status Disetujui -> Selesai (dipanggil saat serah terima Berhasil, PBI-12).
+     * Selain Disetujui ditolak. Mengembalikan teks galat, atau null jika berhasil.
+     * Aman dipanggil di dalam transaksi pemanggil (transaksi bersarang).
+     */
+    public function selesaikan(): ?string
+    {
+        return DB::transaction(function () {
+            if ($galat = $this->kunciDanPastikanStatus(
+                self::DISETUJUI,
+                'Hanya permintaan berstatus Disetujui yang dapat diselesaikan.'
+            )) {
+                return $galat;
+            }
+
+            $this->update(['status_permintaan' => self::SELESAI]);
+
+            return null;
+        });
+    }
+
+    /**
+     * Kunci baris permintaan ini, muat data terkini, lalu pastikan statusnya sesuai harapan.
      * Harus dipanggil di dalam transaksi.
      */
-    private function kunciDanPastikanMenunggu(string $galat = 'Permintaan ini sudah diproses.'): ?string
+    private function kunciDanPastikanStatus(string $diharapkan, string $galat): ?string
     {
         $terkini = static::whereKey($this->getKey())->lockForUpdate()->firstOrFail();
         $this->setRawAttributes($terkini->getAttributes(), true);
 
-        return $this->status_permintaan === self::MENUNGGU ? null : $galat;
+        return $this->status_permintaan === $diharapkan ? null : $galat;
+    }
+
+    private function kunciDanPastikanMenunggu(string $galat = 'Permintaan ini sudah diproses.'): ?string
+    {
+        return $this->kunciDanPastikanStatus(self::MENUNGGU, $galat);
     }
 
     private function alasanListingTidakBisaDisetujui(Listing $listing): ?string
