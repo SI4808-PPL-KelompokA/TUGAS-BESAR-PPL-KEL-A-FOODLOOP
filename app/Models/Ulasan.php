@@ -53,4 +53,27 @@ class Ulasan extends Model
             'id_jadwal_pickup'
         );
     }
+
+    public static function ringkasanDonatur(int $idDonatur): array
+    {
+        $query = static::query()
+            ->where('id_donatur', $idDonatur);
+
+        $statistik = (clone $query)
+            ->selectRaw('COUNT(*) as jumlah_ulasan, AVG(rating) as rata_rata')
+            ->first();
+
+        return [
+            'rata_rata' => $statistik->rata_rata !== null
+                ? round((float) $statistik->rata_rata, 1)
+                : null,
+            'jumlah_ulasan' => (int) $statistik->jumlah_ulasan,
+            'ulasan_terbaru' => $query
+                ->with('penerima')
+                ->orderByDesc('waktu_ulasan')
+                ->orderByDesc('id_ulasan')
+                ->limit(3)
+                ->get(),
+        ];
+    }
 }

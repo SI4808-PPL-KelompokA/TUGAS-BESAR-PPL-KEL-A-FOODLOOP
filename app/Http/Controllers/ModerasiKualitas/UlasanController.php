@@ -22,6 +22,44 @@ class UlasanController extends Controller
     }
 
     /**
+     * Mengambil pickup selesai milik Penerima yang sedang login.
+     */
+    private function ambilPickupSelesai(int $id): JadwalPickup
+    {
+        return JadwalPickup::with([
+            'permintaan.listing.mitra.pengguna',
+        ])
+            ->where('id_jadwal_pickup', $id)
+            ->where('status_jadwal', 'Selesai')
+            ->where('jadwal_pickup.id_penerima', auth()->id())
+            ->firstOrFail();
+    }
+
+    /**
+     * Memastikan pickup belum memiliki ulasan.
+     */
+    private function sudahMemilikiUlasan(int $id): bool
+    {
+        return Ulasan::where('id_jadwal_pickup', $id)->exists();
+    }
+
+    /**
+     * Mengambil pickup dan memastikan belum memiliki ulasan.
+     */
+    private function periksaPickupBelumDiulas(int $id): JadwalPickup
+    {
+        $pickup = $this->ambilPickupSelesai($id);
+
+        if ($this->sudahMemilikiUlasan($id)) {
+            redirect()->route('ulasan.index')
+                ->with('galat', 'Pickup ini sudah memiliki ulasan.')
+                ->throwResponse();
+        }
+
+        return $pickup;
+    }
+
+    /**
      * Menampilkan pickup selesai yang belum diberi ulasan.
      */
     public function index()
@@ -31,15 +69,13 @@ class UlasanController extends Controller
         $pickup = JadwalPickup::with([
             'permintaan.listing.mitra.pengguna',
         ])
-            ->where('status_pickup', 'Selesai')
-            ->whereHas('permintaan', function ($query) {
-                $query->where('id_penerima', auth()->id());
-            })
+            ->where('status_jadwal', 'Selesai')
+            ->where('jadwal_pickup.id_penerima', auth()->id())
             ->whereNotIn(
                 'id_jadwal_pickup',
                 Ulasan::select('id_jadwal_pickup')
             )
-            ->orderByDesc('waktu_pickup')
+            ->orderByDesc('slot_waktu')
             ->get();
 
         return view('moderasi_kualitas.ulasan.index', compact('pickup'));
@@ -52,20 +88,7 @@ class UlasanController extends Controller
     {
         $this->pastikanPenerima();
 
-        $pickup = JadwalPickup::with([
-            'permintaan.listing.mitra.pengguna',
-        ])
-            ->where('id_jadwal_pickup', $id)
-            ->where('status_pickup', 'Selesai')
-            ->whereHas('permintaan', function ($query) {
-                $query->where('id_penerima', auth()->id());
-            })
-            ->firstOrFail();
-
-        if (Ulasan::where('id_jadwal_pickup', $id)->exists()) {
-            return redirect()->route('ulasan.index')
-                ->with('galat', 'Pickup ini sudah memiliki ulasan.');
-        }
+        $pickup = $this->periksaPickupBelumDiulas($id);
 
         return view('moderasi_kualitas.ulasan.create', compact('pickup'));
     }
@@ -77,27 +100,14 @@ class UlasanController extends Controller
     {
         $this->pastikanPenerima();
 
-        $pickup = JadwalPickup::with([
-            'permintaan.listing.mitra',
-        ])
-            ->where('id_jadwal_pickup', $id)
-            ->where('status_pickup', 'Selesai')
-            ->whereHas('permintaan', function ($query) {
-                $query->where('id_penerima', auth()->id());
-            })
-            ->firstOrFail();
-
-        if (Ulasan::where('id_jadwal_pickup', $id)->exists()) {
-            return redirect()->route('ulasan.index')
-                ->with('galat', 'Pickup ini sudah memiliki ulasan.');
-        }
+        $pickup = $this->periksaPickupBelumDiulas($id);
 
         $validated = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'teks_ulasan' => ['nullable', 'string'],
         ]);
 
-        $donatur = $pickup->permintaan->listing->mitra->id_pengguna;
+        $donatur = $pickup->id_donatur;
 
         Ulasan::create([
             'id_penerima' => auth()->id(),

@@ -101,10 +101,6 @@
                     </tbody>
                 </table>
             </div>
-                            @endforeach
-                    </tbody>
-                </table>
-            </div>
 
             {{ $daftarListing->links() }}
         @endif

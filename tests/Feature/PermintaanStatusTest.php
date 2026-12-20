@@ -242,4 +242,41 @@ class PermintaanStatusTest extends TestCase
 
         $this->assertSame(Permintaan::MENUNGGU, $permintaan->fresh()->status_permintaan);
     }
+
+    // ---------- Selesaikan (dipanggil PBI-12 saat serah terima) ----------
+
+    public function test_permintaan_disetujui_dapat_diselesaikan(): void
+    {
+        $listing = $this->buatListing(['jumlah_porsi' => 5]);
+        $permintaan = $this->buatPermintaan($listing, 2, Permintaan::DISETUJUI);
+
+        $this->assertNull($permintaan->selesaikan());
+
+        $this->assertSame(Permintaan::SELESAI, $permintaan->fresh()->status_permintaan);
+        $this->assertSame(5, (int) $listing->fresh()->jumlah_porsi);
+    }
+
+    public function test_hanya_permintaan_disetujui_yang_dapat_diselesaikan(): void
+    {
+        $listing = $this->buatListing();
+
+        foreach ([Permintaan::MENUNGGU, Permintaan::DITOLAK, Permintaan::DIBATALKAN, Permintaan::SELESAI] as $status) {
+            $permintaan = $this->buatPermintaan($listing, 1, $status);
+
+            $this->assertNotNull($permintaan->selesaikan(), "Status $status seharusnya ditolak.");
+            $this->assertSame($status, $permintaan->fresh()->status_permintaan);
+        }
+    }
+
+    public function test_selesaikan_dapat_dipanggil_di_dalam_transaksi_pemanggil(): void
+    {
+        $listing = $this->buatListing();
+        $permintaan = $this->buatPermintaan($listing, 1, Permintaan::DISETUJUI);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($permintaan) {
+            $this->assertNull($permintaan->selesaikan());
+        });
+
+        $this->assertSame(Permintaan::SELESAI, $permintaan->fresh()->status_permintaan);
+    }
 }

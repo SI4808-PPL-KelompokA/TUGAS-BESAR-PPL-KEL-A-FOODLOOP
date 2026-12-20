@@ -91,7 +91,7 @@ class ListingController extends Controller
             ])
                 ->where('id_mitra', $mitra->id_mitra)
                 ->latest('id_listing')
-                ->get(),
+                ->paginate(12),
         ]);
     }
 

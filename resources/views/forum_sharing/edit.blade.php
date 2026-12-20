@@ -14,6 +14,7 @@
               novalidate>
             @csrf
             @method('PUT')
+            <input type="hidden" name="stok_awal" value="{{ old('stok_awal', $postingan->sisa_porsi) }}">
 
             <div class="mb-3">
                 <label class="form-label">
@@ -121,6 +122,7 @@
                        id="batas_waktu"
                        name="batas_waktu"
                        value="{{ old('batas_waktu', $postingan->batas_waktu->format('Y-m-d\TH:i')) }}"
+                       min="{{ now()->format('Y-m-d\TH:i') }}"
                        class="form-control @error('batas_waktu') is-invalid @enderror">
 
                 @error('batas_waktu')

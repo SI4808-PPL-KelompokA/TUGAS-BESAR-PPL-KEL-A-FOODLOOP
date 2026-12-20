@@ -50,28 +50,31 @@
                                     {{ number_format($jadwal->estimasi_porsi, 0, ',', '.') }} porsi
                                 </td>
                                 <td>
-                                    <div class="d-flex gap-2">
-                                        <a
-                                            href="{{ route('listing.create', ['jadwal' => $jadwal->id_jadwal_surplus]) }}"
-                                            class="btn btn-utama btn-sm"
-                                    >
-                                        Buat listing
-                                    </a>
-                                            class="btn btn-sekunder btn-sm"
-                                        >
-                                            Edit
-                                        </a>
+                            <div class="d-flex gap-2">
+                                <a
+                                    href="{{ route('listing.create', ['jadwal' => $jadwal->id_jadwal_surplus]) }}"
+                                    class="btn btn-utama btn-sm"
+                                >
+                                    Buat listing
+                                </a>
 
-                                        <button
-                                            type="button"
-                                            class="btn btn-sekunder btn-sm"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modal-hapus-{{ $jadwal->id_jadwal_surplus }}"
-                                        >
-                                            Hapus
-                                        </button>
-                                    </div>
-                                </td>
+                                <a
+                                    href="{{ route('listing.jadwal-surplus.edit', $jadwal) }}"
+                                    class="btn btn-sekunder btn-sm"
+                                >
+                                    Edit
+                                </a>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sekunder btn-sm"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modal-hapus-{{ $jadwal->id_jadwal_surplus }}"
+                                >
+                                    Hapus
+                                </button>
+                            </div>
+                            </td>
                             </tr>
                         @endforeach
                     </tbody>

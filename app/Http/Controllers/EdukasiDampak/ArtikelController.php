@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\EdukasiDampak;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\EdukasiDampak\SimpanArtikelRequest;
 use App\Models\Artikel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 
 class ArtikelController extends Controller
@@ -38,9 +38,9 @@ class ArtikelController extends Controller
     }
 
     // C: simpan sebagai Draf
-    public function store(Request $request)
+    public function store(SimpanArtikelRequest $request)
     {
-        $data = $this->validasi($request);
+        $data = $request->validated();
 
         if ($request->hasFile('gambar')) {
             $data['gambar'] = $request->file('gambar')->store('artikel', 'public');
@@ -65,14 +65,14 @@ class ArtikelController extends Controller
         return view('edukasi_dampak.artikel.edit', compact('artikel'));
     }
 
-    public function update(Request $request, Artikel $artikel)
+    public function update(SimpanArtikelRequest $request, Artikel $artikel)
     {
         if (! $artikel->bisaDiubah()) {
             return redirect()->route('artikel.kelola')
                 ->with('galat', 'Artikel yang sudah diarsipkan tidak dapat diubah.');
         }
 
-        $data = $this->validasi($request, $artikel);
+        $data = $request->validated();
 
         if ($request->hasFile('gambar')) {
             if ($artikel->gambar) {
@@ -124,25 +124,5 @@ class ArtikelController extends Controller
         $artikel->arsipkan();
 
         return redirect()->route('artikel.kelola')->with('sukses', 'Artikel diarsipkan.');
-    }
-
-    private function validasi(Request $request, ?Artikel $artikel = null): array
-    {
-        // Isi wajib saat diterbitkan atau saat mengubah artikel yang sudah Terbit (ASUMSI)
-        $perluIsi = $request->input('aksi') === 'terbit'
-            || ($artikel && $artikel->status_artikel === Artikel::TERBIT);
-
-        return $request->validate([
-            'judul' => ['required', 'string', 'max:150'],
-            'isi' => [Rule::requiredIf($perluIsi), 'nullable', 'string'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
-        ], [
-            'judul.required' => 'Judul wajib diisi.',
-            'judul.max' => 'Judul maksimal 150 karakter.',
-            'isi.required' => 'Isi artikel wajib diisi sebelum diterbitkan.',
-            'gambar.image' => 'Berkas harus berupa gambar.',
-            'gambar.mimes' => 'Gambar harus berformat JPG atau PNG.',
-            'gambar.max' => 'Ukuran gambar maksimal 5 MB.',
-        ]);
     }
 }

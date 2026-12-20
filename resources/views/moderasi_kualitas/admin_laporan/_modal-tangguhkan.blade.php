@@ -8,7 +8,7 @@
         <div class="modal-content">
             <div class="modal-body p-4">
                 <h2 class="modal-title" id="judulTangguhkan">Tangguhkan {{ strtolower($laporan->jenis_objek) }} ini?</h2>
-                <p class="text-muted mt-2 mb-4">
+                <p class="form-text mt-2 mb-4">
                     {{ $laporan->jenis_objek }} <strong class="text-body">"{{ $laporan->nama_objek }}"</strong> akan ditangguhkan.
                     @if ($laporan->jenis_objek === \App\Models\LaporanMasalah::OBJEK_AKUN)
                         Pemilik akun langsung dikeluarkan dan tidak bisa masuk sampai akunnya diaktifkan lagi.

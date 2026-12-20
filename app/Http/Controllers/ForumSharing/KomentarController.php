@@ -4,7 +4,6 @@ namespace App\Http\Controllers\ForumSharing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Komentar;
-use App\Models\KlaimPorsi;
 use App\Models\PostinganSharing;
 use Illuminate\Http\Request;
 
@@ -12,29 +11,19 @@ class KomentarController extends Controller
 {
     public function store(Request $request, PostinganSharing $postingan)
     {
-        $data = $request->validate([
-            'isi_komentar' => ['required', 'string', 'max:1000'],
-        ], [
-            'isi_komentar.required' => 'Komentar tidak boleh kosong.',
-            'isi_komentar.max' => 'Komentar maksimal 1000 karakter.',
-        ]);
+        abort_unless(
+            $postingan->bolehDikomentariOleh(auth()->id()),
+            403,
+            'Kamu tidak dapat berkomentar dengan status klaim atau postingan saat ini.'
+        );
 
-        $idPengguna = auth()->id();
+        $data = $request->validate(
+            ['isi_komentar' => ['required', 'string', 'max:1000']],
+            __('forum_sharing.komentar', [], 'id')
+        );
 
-        // Pengklaim yang semua klaimnya sudah dibatalkan tidak lagi ikut berkoordinasi.
-        $bolehKomentar = $postingan->dimilikiOleh($idPengguna)
-            || KlaimPorsi::where('id_postingan_sharing', $postingan->id_postingan_sharing)
-                ->where('id_pengklaim', $idPengguna)
-                ->where('status_klaim', '!=', KlaimPorsi::STATUS_DIBATALKAN)
-                ->exists();
-
-        if (!$bolehKomentar) {
-            abort(403, 'Hanya pemilik postingan atau pengguna dengan klaim yang tidak dibatalkan yang dapat berkomentar.');
-        }
-
-        Komentar::create([
-            'id_postingan_sharing' => $postingan->id_postingan_sharing,
-            'id_penulis' => $idPengguna,
+        $postingan->komentar()->create([
+            'id_penulis' => auth()->id(),
             'isi_komentar' => $data['isi_komentar'],
         ]);
 

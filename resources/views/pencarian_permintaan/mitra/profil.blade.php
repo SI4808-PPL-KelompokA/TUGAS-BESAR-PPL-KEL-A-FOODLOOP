@@ -97,6 +97,7 @@
                         </div>
                         @if ($aktif)
                             <div class="text-end mt-2">
+                                @if (auth()->user()?->peran?->nama_peran === \App\Models\Peran::PENERIMA)<a href="{{ route('laporan-masalah.create', ['jenis_objek' => \App\Models\LaporanMasalah::OBJEK_LISTING, 'id_objek' => $l->id_listing]) }}" class="btn btn-outline-danger btn-sm">Laporkan Listing</a>@endif
                                 <a href="{{ route('permintaan.create', $l) }}" class="btn btn-sekunder btn-sm">Ajukan permintaan</a>
                             </div>
                         @endif

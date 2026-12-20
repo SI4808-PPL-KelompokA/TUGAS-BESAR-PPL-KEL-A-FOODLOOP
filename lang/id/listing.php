@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 return [
     'jadwal_surplus' => [

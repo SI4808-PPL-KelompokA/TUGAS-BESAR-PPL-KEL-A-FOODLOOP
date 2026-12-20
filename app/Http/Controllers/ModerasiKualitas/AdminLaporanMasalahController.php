@@ -39,7 +39,9 @@ class AdminLaporanMasalahController extends Controller
     {
         $laporan = LaporanMasalah::with([
             'pelapor',
-            'tindakLanjut' => fn ($q) => $q->orderBy('waktu_tindak_lanjut')->orderBy('id_tindak_lanjut'),
+            'tindakLanjut' => fn ($q) => $q
+                ->orderBy('waktu_tindak_lanjut')
+                ->orderBy('id_tindak_lanjut'),
             'tindakLanjut.admin',
         ])->findOrFail($id);
 
@@ -47,43 +49,55 @@ class AdminLaporanMasalahController extends Controller
             'moderasi_kualitas.admin_laporan.show',
             [
                 'laporan' => $laporan,
-                'alasanTidakBisaDitangguhkan' => $laporan->alasanTidakBisaDitangguhkan(),
+                'alasanTidakBisaDitangguhkan' => $laporan
+                    ->alasanTidakBisaDitangguhkan(),
             ]
         );
     }
 
     /**
-     * Menyimpan tindak lanjut Admin terhadap laporan.
+     * Memastikan jenis objek laporan dapat ditangguhkan.
      */
-    public function tindakLanjuti(Request $request, int $id)
+    private function objekBisaDitangguhkan(LaporanMasalah $laporan): bool
     {
-        $laporan = LaporanMasalah::findOrFail($id);
+        return in_array(
+            $laporan->jenis_objek,
+            [
+                LaporanMasalah::OBJEK_LISTING,
+                LaporanMasalah::OBJEK_AKUN,
+            ],
+            true
+        );
+    }
 
+    /**
+     * Memvalidasi data tindak lanjut laporan.
+     */
+    private function validasiTindakLanjut(
+        Request $request,
+        LaporanMasalah $laporan,
+        bool $objekBisaDitangguhkan
+    ): array {
         $validated = $request->validate([
             'status_laporan' => [
                 'required',
                 Rule::in(LaporanMasalah::STATUS_TINDAK_LANJUT),
             ],
-
             'jenis_tindakan' => [
                 'required',
                 'string',
                 'max:255',
             ],
-
             'aksi_penangguhan' => [
-                'nullable',
+                $objekBisaDitangguhkan ? 'required' : 'nullable',
                 Rule::in([
                     'tidak_ada',
                     'tangguhkan',
                 ]),
             ],
-
-            // Diisi 1 oleh tombol "Ya, tangguhkan" di modal konfirmasi.
             'konfirmasi_penangguhan' => [
                 'accepted_if:aksi_penangguhan,tangguhkan',
             ],
-
             'balasan_pelapor' => [
                 'nullable',
                 'string',
@@ -93,65 +107,137 @@ class AdminLaporanMasalahController extends Controller
             'status_laporan.in' => 'Status laporan tidak valid.',
             'jenis_tindakan.required' => 'Jenis tindakan wajib diisi.',
             'jenis_tindakan.max' => 'Jenis tindakan maksimal 255 karakter.',
+            'aksi_penangguhan.required' => 'Tindakan penangguhan wajib dipilih.',
             'aksi_penangguhan.in' => 'Pilihan tindakan penangguhan tidak valid.',
             'konfirmasi_penangguhan.accepted_if' => 'Konfirmasi penangguhan terlebih dahulu.',
         ]);
 
-        $tangguhkan = ($validated['aksi_penangguhan'] ?? 'tidak_ada') === 'tangguhkan';
+        $this->validasiPenangguhan($laporan, $validated);
 
-        if ($tangguhkan) {
-            // Laporan yang tidak terbukti tidak boleh berujung penangguhan.
-            if ($validated['status_laporan'] === LaporanMasalah::STATUS_DITOLAK) {
-                throw ValidationException::withMessages([
-                    'aksi_penangguhan' => 'Laporan yang ditolak tidak bisa sekaligus menangguhkan objek.',
-                ]);
-            }
+        return $validated;
+    }
 
-            $alasan = $laporan->alasanTidakBisaDitangguhkan();
-
-            if ($alasan !== null) {
-                throw ValidationException::withMessages([
-                    'aksi_penangguhan' => $alasan,
-                ]);
-            }
+    /**
+     * Memvalidasi kelayakan penangguhan objek laporan.
+     */
+    private function validasiPenangguhan(
+        LaporanMasalah $laporan,
+        array $validated
+    ): void {
+        if (($validated['aksi_penangguhan'] ?? 'tidak_ada') !== 'tangguhkan') {
+            return;
         }
 
-        DB::transaction(function () use ($request, $laporan, $validated, $tangguhkan) {
-            $objekDitangguhkan = null;
-            $idObjekDitangguhkan = null;
-
-            if ($tangguhkan) {
-                $objek = $laporan->objekDilaporkan();
-
-                if ($objek instanceof Listing) {
-                    $objek->update([
-                        'status_listing' => Listing::STATUS_DITANGGUHKAN,
-                    ]);
-                }
-
-                if ($objek instanceof Pengguna) {
-                    $objek->update([
-                        'status_akun' => Pengguna::STATUS_DITANGGUHKAN,
-                    ]);
-                }
-
-                $objekDitangguhkan = $laporan->jenis_objek;
-                $idObjekDitangguhkan = $objek->getKey();
-            }
-
-            $laporan->update([
-                'status_laporan' => $validated['status_laporan'],
+        if ($validated['status_laporan'] === LaporanMasalah::STATUS_DITOLAK) {
+            throw ValidationException::withMessages([
+                'aksi_penangguhan' => 'Laporan yang ditolak tidak bisa sekaligus menangguhkan objek.',
             ]);
+        }
 
-            TindakLanjut::create([
-                'id_laporan_masalah' => $laporan->id_laporan_masalah,
-                'id_admin' => $request->user()->id_pengguna,
-                'jenis_tindakan' => $validated['jenis_tindakan'],
-                'objek_ditangguhkan' => $objekDitangguhkan,
-                'id_objek_ditangguhkan' => $idObjekDitangguhkan,
-                'balasan_pelapor' => $validated['balasan_pelapor'] ?? null,
-                'waktu_tindak_lanjut' => now(),
+        $alasan = $laporan->alasanTidakBisaDitangguhkan();
+
+        if ($alasan !== null) {
+            throw ValidationException::withMessages([
+                'aksi_penangguhan' => $alasan,
             ]);
+        }
+    }
+
+    /**
+     * Menangguhkan listing atau akun jika diminta.
+     */
+    private function tangguhkanObjekJikaDiminta(
+        LaporanMasalah $laporan,
+        array $validated,
+        bool $objekBisaDitangguhkan
+    ): array {
+        $objekDitangguhkan = null;
+        $idObjekDitangguhkan = null;
+
+        if (
+            !$objekBisaDitangguhkan ||
+            ($validated['aksi_penangguhan'] ?? 'tidak_ada') !== 'tangguhkan'
+        ) {
+            return [$objekDitangguhkan, $idObjekDitangguhkan];
+        }
+
+        $objek = $laporan->objekDilaporkan();
+
+        if ($objek instanceof Listing) {
+            $objek->update([
+                'status_listing' => Listing::STATUS_DITANGGUHKAN,
+            ]);
+        }
+
+        if ($objek instanceof Pengguna) {
+            $objek->update([
+                'status_akun' => Pengguna::STATUS_DITANGGUHKAN,
+            ]);
+        }
+
+        $objekDitangguhkan = $laporan->jenis_objek;
+        $idObjekDitangguhkan = $objek->getKey();
+
+        return [$objekDitangguhkan, $idObjekDitangguhkan];
+    }
+
+    /**
+     * Menyimpan perubahan status dan riwayat tindak lanjut.
+     */
+    private function simpanTindakLanjut(
+        Request $request,
+        LaporanMasalah $laporan,
+        array $validated
+    ): void {
+        [
+            $objekDitangguhkan,
+            $idObjekDitangguhkan,
+        ] = $this->tangguhkanObjekJikaDiminta(
+            $laporan,
+            $validated,
+            $this->objekBisaDitangguhkan($laporan)
+        );
+
+        $laporan->update([
+            'status_laporan' => $validated['status_laporan'],
+        ]);
+
+        TindakLanjut::create([
+            'id_laporan_masalah' => $laporan->id_laporan_masalah,
+            'id_admin' => $request->user()->id_pengguna,
+            'jenis_tindakan' => $validated['jenis_tindakan'],
+            'objek_ditangguhkan' => $objekDitangguhkan,
+            'id_objek_ditangguhkan' => $idObjekDitangguhkan,
+            'balasan_pelapor' => $validated['balasan_pelapor'] ?? null,
+            'waktu_tindak_lanjut' => now(),
+        ]);
+    }
+
+    /**
+     * Menyimpan tindak lanjut Admin terhadap laporan.
+     */
+    public function tindakLanjuti(Request $request, int $id)
+    {
+        $laporan = LaporanMasalah::findOrFail($id);
+
+        $objekBisaDitangguhkan = $this->objekBisaDitangguhkan($laporan);
+
+        $validated = $this->validasiTindakLanjut(
+            $request,
+            $laporan,
+            $objekBisaDitangguhkan
+        );
+
+        DB::transaction(function () use (
+            $request,
+            $laporan,
+            $validated
+        ) {
+            $this->simpanTindakLanjut(
+                $request,
+                $laporan,
+                $validated
+            );
         });
 
         return redirect()
