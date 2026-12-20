@@ -72,69 +72,63 @@
     </x-panel>
 
     <x-panel judul="Makanan tersedia">
-        @if ($daftarListing->isEmpty())
-            <x-kosong
-                judul="Makanan tidak ditemukan"
-                ikon="kotak"
-            >
-                Coba gunakan kata kunci atau kategori yang berbeda.
-            </x-kosong>
-        @else
-            <div class="fl-tabel">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Makanan</th>
-                            <th>Donatur</th>
-                            <th>Kategori</th>
-                            <th>Tipe &amp; harga</th>
-                            <th>Sisa porsi</th>
-                            <th>Batas kedaluwarsa</th>
-                            <th>Titik pengambilan</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
+    @if ($daftarListing->isEmpty())
+        <x-kosong
+            judul="Makanan tidak ditemukan"
+            ikon="kotak"
+        >
+            Coba gunakan kata kunci atau kategori yang berbeda.
+        </x-kosong>
+    @else
+        <ul class="fl-daftar">
+            @foreach ($daftarListing as $listing)
+                <li>
+                    <span class="fl-daftar-gambar fl-daftar-ikon">
+                        <x-ikon nama="kotak" />
+                    </span>
 
-                    <tbody>
-                        @foreach ($daftarListing as $listing)
-                            <tr>
-                                <td>
-                                    {{ $listing->nama_makanan }}
-                                </td>
-                                <td>
-                                    <a href="{{ route('mitra.profil', $listing->id_mitra) }}">
-                                        {{ $listing->mitra?->nama_mitra ?? '-' }}
-                                     </a>
-                                </td>
+                    <div class="fl-daftar-isi">
+                        <div class="fl-daftar-judul">
+                            {{ $listing->nama_makanan }}
+                        </div>
 
-                                <td>
-                                    {{ $listing->kategori?->nama_kategori ?? '-' }}
-                                </td>
+                        <div class="fl-daftar-ket">
+                            Donatur:
+                            <a href="{{ route('mitra.profil', $listing->id_mitra) }}">
+                                {{ $listing->mitra?->nama_mitra ?? '-' }}
+                            </a>
+                            &middot;
+                            {{ $listing->jumlah_porsi }} porsi tersisa
+                        </div>
 
-                                <td class="fl-data">
-                                    {{ $listing->tipe_harga_teks }}
-                                </td>
+                        <div class="fl-daftar-ket">
+                            {{ $listing->kategori?->nama_kategori ?? '-' }}
+                            &middot;
+                            Kedaluwarsa:
+                            {{ \App\Support\Waktu::lengkap($listing->batas_kedaluwarsa) }}
+                        </div>
 
-                                <td class="fl-data">
-                                    {{ $listing->jumlah_porsi }}
-                                </td>
+                        <div class="fl-daftar-ket">
+                            Titik pengambilan:
+                            {{ $listing->titikPengambilan?->nama_titik ?? '-' }}
+                        </div>
 
-                                <td class="fl-data">
-                                    {{ \App\Support\Waktu::lengkap($listing->batas_kedaluwarsa) }}
-                                </td>
+                        <div class="fl-daftar-ket">
+                            {{ $listing->tipe_harga_teks }}
+                        </div>
+                    </div>
 
-                                <td>
-                                    {{ $listing->titikPengambilan?->nama_titik ?? '-' }}
-                                </td>
-
-                                <td>
-                                    <x-status :nilai="$listing->status_listing" />
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+                    <div class="fl-daftar-aksi">
+                        <a
+                            href="{{ route('permintaan.create', $listing) }}"
+                            class="btn btn-aksen btn-sm"
+                        >
+                            Ajukan Permintaan
+                        </a>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @endif
     </x-panel>
 @endsection
