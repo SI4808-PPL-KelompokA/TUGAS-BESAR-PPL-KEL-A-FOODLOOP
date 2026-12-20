@@ -10,23 +10,14 @@
                 </div>
 
                 <div class="card-body">
-                    <p class="text-muted">
+                    <p class="form-text">
                         Sampaikan laporan apabila ditemukan masalah pada objek ini.
                     </p>
 
-                    @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul class="mb-0">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
                     <form action="{{ route('laporan-masalah.store') }}"
                           method="POST"
-                          enctype="multipart/form-data">
+                          enctype="multipart/form-data"
+                          novalidate>
                         @csrf
 
                         <input type="hidden" name="jenis_objek" value="{{ $jenisObjek }}">
@@ -48,22 +39,33 @@
                             <label for="kategori_masalah" class="form-label">
                                 Kategori Masalah
                             </label>
+
                             <select name="kategori_masalah" id="kategori_masalah"
-                                    class="form-select" required>
+                                    class="form-select @error('kategori_masalah') is-invalid @enderror"
+                                    required>
                                 <option value="">Pilih kategori masalah</option>
+
                                 <option value="Kedaluwarsa"
                                     @selected(old('kategori_masalah') === 'Kedaluwarsa')>
                                     Kedaluwarsa
                                 </option>
+
                                 <option value="Tidak sesuai"
                                     @selected(old('kategori_masalah') === 'Tidak sesuai')>
                                     Tidak sesuai
                                 </option>
+
                                 <option value="Spam"
                                     @selected(old('kategori_masalah') === 'Spam')>
                                     Spam
                                 </option>
                             </select>
+
+                            @error('kategori_masalah')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
                         </div>
 
                         @if ($jenisObjek !== \App\Models\LaporanMasalah::OBJEK_POSTINGAN_SHARING)
@@ -71,30 +73,44 @@
                                 <label for="deskripsi_masalah" class="form-label">
                                     Deskripsi Masalah
                                 </label>
+
                                 <textarea name="deskripsi_masalah"
                                           id="deskripsi_masalah"
-                                          class="form-control"
+                                          class="form-control @error('deskripsi_masalah') is-invalid @enderror"
                                           rows="4"
                                           placeholder="Jelaskan masalah yang ditemukan...">{{ old('deskripsi_masalah') }}</textarea>
+
+                                @error('deskripsi_masalah')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
                         @endif
 
                         <div class="mb-3">
                             <label for="bukti_foto" class="form-label">
                                 Bukti Foto
+
                                 @if ($jenisObjek === \App\Models\LaporanMasalah::OBJEK_POSTINGAN_SHARING)
                                     <span class="text-danger">*</span>
                                 @endif
                             </label>
 
                             <input type="file" name="bukti_foto" id="bukti_foto"
-                                   class="form-control"
+                                   class="form-control @error('bukti_foto') is-invalid @enderror"
                                    accept=".jpg,.jpeg,.png"
                                    @required($jenisObjek === \App\Models\LaporanMasalah::OBJEK_POSTINGAN_SHARING)>
 
-                            <small class="text-muted">
+                            @error('bukti_foto')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+
+                            <div class="form-text">
                                 Format JPG, JPEG, atau PNG. Maksimal 5 MB.
-                            </small>
+                            </div>
                         </div>
 
                         <div class="d-flex justify-content-between">
@@ -114,7 +130,9 @@
     </div>
 </div>
 
-@if (session('sukses'))
+@if ($errors->any() || session('galat'))
+    @include('moderasi_kualitas._popup_pesan')
+@elseif (session('sukses'))
     <div class="modal fade"
          id="modalLaporanBerhasil"
          tabindex="-1"
@@ -135,7 +153,7 @@
                         Laporan Berhasil Dikirim
                     </h5>
 
-                    <p class="text-muted mb-4">
+                    <p class="form-text mb-4">
                         {{ session('sukses') }}
                         Laporan Anda akan ditinjau oleh Admin FoodLoop.
                     </p>
