@@ -52,6 +52,33 @@ class LaporanMasalahController extends Controller
     }
 
     /**
+     * Menampilkan riwayat laporan milik pengguna yang sedang login.
+     */
+    public function saya()
+    {
+        abort_unless(auth()->check(), 403);
+
+        $laporan = LaporanMasalah::query()
+            ->where('id_pelapor', auth()->id())
+            ->with([
+                'tindakLanjut' => function ($query) {
+                    $query->whereNotNull('balasan_pelapor')
+                        ->where('balasan_pelapor', '!=', '')
+                        ->orderByDesc('waktu_tindak_lanjut')
+                        ->orderByDesc('id_tindak_lanjut')
+                        ->limit(1);
+                },
+            ])
+            ->orderByDesc('waktu_laporan')
+            ->orderByDesc('id_laporan_masalah')
+            ->paginate(15);
+
+        LaporanMasalah::muatObjek($laporan->items());
+
+        return view('moderasi_kualitas.laporan_saya.index', compact('laporan'));
+    }
+
+    /**
      * Menyimpan laporan masalah dari pengguna.
      */
     public function store(SimpanLaporanMasalahRequest $request)

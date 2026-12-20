@@ -15,6 +15,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/laporan-masalah', [LaporanMasalahController::class, 'store'])
         ->name('laporan-masalah.store');
+
+    Route::get('/laporan-saya', [LaporanMasalahController::class, 'saya'])
+        ->name('laporan-saya.index');
 });
 
 // PBI-19: Pengelolaan Laporan oleh Admin
