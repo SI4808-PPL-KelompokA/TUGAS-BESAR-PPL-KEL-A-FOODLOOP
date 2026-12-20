@@ -116,6 +116,7 @@
                        id="batas_waktu"
                        name="batas_waktu"
                        value="{{ old('batas_waktu') }}"
+                       min="{{ now()->format('Y-m-d\TH:i') }}"
                        class="form-control @error('batas_waktu') is-invalid @enderror">
 
                 @error('batas_waktu')
