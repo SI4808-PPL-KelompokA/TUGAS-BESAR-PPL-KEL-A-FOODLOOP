@@ -14,7 +14,7 @@ class NotifikasiController extends Controller
     {
         $notifikasi = Notifikasi::where('id_pengguna', auth()->id())
             ->orderByDesc('waktu_notifikasi')
-            ->get();
+            ->paginate(15);
 
         return view('moderasi_kualitas.notifikasi.index', compact('notifikasi'));
     }

@@ -61,5 +61,11 @@
         </div>
     @endforelse
 
+    @if ($notifikasi->hasPages())
+        <div class="mt-4">
+            {{ $notifikasi->links('pagination::bootstrap-5') }}
+        </div>
+    @endif
+
 </div>
 @endsection
