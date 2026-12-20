@@ -187,8 +187,7 @@ class AdminLaporanMasalahController extends Controller
     private function simpanTindakLanjut(
         Request $request,
         LaporanMasalah $laporan,
-        array $validated,
-        bool $objekBisaDitangguhkan
+        array $validated
     ): void {
         [
             $objekDitangguhkan,
@@ -196,7 +195,7 @@ class AdminLaporanMasalahController extends Controller
         ] = $this->tangguhkanObjekJikaDiminta(
             $laporan,
             $validated,
-            $objekBisaDitangguhkan
+            $this->objekBisaDitangguhkan($laporan)
         );
 
         $laporan->update([
@@ -232,14 +231,12 @@ class AdminLaporanMasalahController extends Controller
         DB::transaction(function () use (
             $request,
             $laporan,
-            $validated,
-            $objekBisaDitangguhkan
+            $validated
         ) {
             $this->simpanTindakLanjut(
                 $request,
                 $laporan,
-                $validated,
-                $objekBisaDitangguhkan
+                $validated
             );
         });
 
