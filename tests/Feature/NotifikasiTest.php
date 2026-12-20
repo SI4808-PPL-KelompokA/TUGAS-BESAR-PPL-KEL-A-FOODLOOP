@@ -67,6 +67,51 @@ class NotifikasiTest extends TestCase
             ->assertDontSee('Ini notifikasi milik pengguna lain.');
     }
 
+    public function test_notifikasi_ditampilkan_maksimal_15_per_halaman(): void
+    {
+        $pengguna = $this->buatPengguna();
+        $penggunaLain = $this->buatPengguna();
+
+        for ($i = 1; $i <= 16; $i++) {
+            $notifikasi = $this->buatNotifikasi($pengguna);
+
+            $notifikasi->isi_notifikasi = "Pesan pagination nomor {$i}.";
+            $notifikasi->waktu_notifikasi = now()->subMinutes(16 - $i);
+            $notifikasi->save();
+        }
+
+        $notifikasiLain = $this->buatNotifikasi($penggunaLain);
+
+        $notifikasiLain->update([
+            'isi_notifikasi' => 'Pesan pagination pengguna lain.',
+        ]);
+
+        $this->actingAs($pengguna)
+            ->get(route('notifikasi.index'))
+            ->assertOk()
+            ->assertViewHas('notifikasi', function ($notifikasi) {
+                return $notifikasi->count() === 15
+                    && $notifikasi->total() === 16
+                    && $notifikasi->perPage() === 15
+                    && $notifikasi->currentPage() === 1;
+            })
+            ->assertSee('Pesan pagination nomor 16.')
+            ->assertDontSee('Pesan pagination nomor 1.')
+            ->assertDontSee('Pesan pagination pengguna lain.');
+
+        $this->actingAs($pengguna)
+            ->get(route('notifikasi.index', ['page' => 2]))
+            ->assertOk()
+            ->assertViewHas('notifikasi', function ($notifikasi) {
+                return $notifikasi->count() === 1
+                    && $notifikasi->total() === 16
+                    && $notifikasi->currentPage() === 2;
+            })
+            ->assertSee('Pesan pagination nomor 1.')
+            ->assertDontSee('Pesan pagination nomor 16.')
+            ->assertDontSee('Pesan pagination pengguna lain.');
+    }
+
     public function test_pengguna_bisa_melihat_detail_notifikasinya(): void
     {
         $pengguna = $this->buatPengguna();
