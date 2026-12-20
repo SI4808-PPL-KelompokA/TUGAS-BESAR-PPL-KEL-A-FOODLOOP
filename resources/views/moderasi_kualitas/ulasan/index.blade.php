@@ -27,12 +27,12 @@
 
                             <p class="mb-1">
                                 Waktu pickup:
-                                {{ $item->waktu_pickup?->format('d-m-Y H:i') ?? '-' }}
+                                {{ $item->slot_waktu?->format('d-m-Y H:i') ?? '-' }}
                             </p>
 
                             <p class="mb-3">
                                 Status:
-                                {{ $item->status_pickup }}
+                                {{ $item->status_jadwal }}
                             </p>
 
                             <a href="{{ route('ulasan.create', $item->id_jadwal_pickup) }}"

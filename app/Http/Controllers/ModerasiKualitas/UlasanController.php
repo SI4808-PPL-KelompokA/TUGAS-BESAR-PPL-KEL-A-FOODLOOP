@@ -30,7 +30,7 @@ class UlasanController extends Controller
             'permintaan.listing.mitra.pengguna',
         ])
             ->where('id_jadwal_pickup', $id)
-            ->where('status_pickup', 'Selesai')
+            ->where('status_jadwal', 'Selesai')
             ->whereHas('permintaan', function ($query) {
                 $query->where('id_penerima', auth()->id());
             })
@@ -55,7 +55,7 @@ class UlasanController extends Controller
         $pickup = JadwalPickup::with([
             'permintaan.listing.mitra.pengguna',
         ])
-            ->where('status_pickup', 'Selesai')
+            ->where('status_jadwal', 'Selesai')
             ->whereHas('permintaan', function ($query) {
                 $query->where('id_penerima', auth()->id());
             })
@@ -63,7 +63,7 @@ class UlasanController extends Controller
                 'id_jadwal_pickup',
                 Ulasan::select('id_jadwal_pickup')
             )
-            ->orderByDesc('waktu_pickup')
+            ->orderByDesc('slot_waktu')
             ->get();
 
         return view('moderasi_kualitas.ulasan.index', compact('pickup'));
