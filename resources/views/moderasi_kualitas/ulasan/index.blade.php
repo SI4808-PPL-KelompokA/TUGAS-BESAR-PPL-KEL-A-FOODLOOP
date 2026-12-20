@@ -8,7 +8,7 @@
         keterangan="Berikan ulasan kepada donatur setelah proses pickup selesai."
     />
 
-    @include('partials.pesan')
+    @include('moderasi_kualitas._popup_pesan')
 
     <x-panel judul="Pickup yang belum diulas">
         @if ($pickup->isEmpty())

@@ -9,7 +9,7 @@
         keterangan="Bagikan pengalaman kamu setelah menerima makanan dari donatur."
     />
 
-    @include('partials.pesan')
+    @include('moderasi_kualitas._popup_pesan')
 
     <x-panel judul="Informasi pickup" class="mb-4">
         <div class="fw-semibold mb-2">
@@ -33,6 +33,7 @@
         <form
             action="{{ route('ulasan.store', $pickup->id_jadwal_pickup) }}"
             method="POST"
+            novalidate
         >
             @csrf
 
