@@ -52,7 +52,11 @@
                                 <td>
                                     <div class="d-flex gap-2">
                                         <a
-                                            href="{{ route('listing.jadwal-surplus.edit', $jadwal) }}"
+                                            href="{{ route('listing.create', ['jadwal' => $jadwal->id_jadwal_surplus]) }}"
+                                            class="btn btn-utama btn-sm"
+                                    >
+                                        Buat listing
+                                    </a>
                                             class="btn btn-sekunder btn-sm"
                                         >
                                             Edit

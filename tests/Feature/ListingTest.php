@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\KategoriMakanan;
+use App\Models\JadwalSurplus;
 use App\Models\Listing;
 use App\Models\Mitra;
 use App\Models\Pengguna;
@@ -639,4 +640,111 @@ public function test_katalog_menampilkan_empty_state_sesuai_filter(): void
         ->assertSee('Makanan tidak ditemukan');
     }
 
+    public function test_form_listing_mengisi_jumlah_porsi_dari_jadwal_surplus(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $donatur = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Donatur Jadwal',
+        'email' => 'donatur-jadwal@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitra = Mitra::create([
+        'id_pengguna' => $donatur->id_pengguna,
+        'nama_mitra' => 'Mitra Jadwal',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    TitikPengambilan::create([
+        'id_mitra' => $mitra->id_mitra,
+        'nama_titik' => 'Titik Jadwal',
+        'alamat' => 'Bandung',
+        'latitude' => -6.914744,
+        'longitude' => 107.609810,
+    ]);
+
+    $jadwal = JadwalSurplus::create([
+        'id_mitra' => $mitra->id_mitra,
+        'hari' => 'Senin',
+        'jam' => '10:00',
+        'estimasi_porsi' => 25,
+    ]);
+
+    $this->actingAs($donatur)
+        ->get(route('listing.create', ['jadwal' => $jadwal->id_jadwal_surplus]))
+        ->assertOk()
+        ->assertViewHas('listing', function ($listing) {
+            return $listing->jumlah_porsi === 25;
+        });
+    }
+
+    public function test_form_listing_tidak_mengambil_porsi_dari_jadwal_mitra_lain(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $penggunaSendiri = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Mitra Sendiri',
+        'email' => 'mitra-sendiri@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitraSendiri = Mitra::create([
+        'id_pengguna' => $penggunaSendiri->id_pengguna,
+        'nama_mitra' => 'Mitra Sendiri',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    TitikPengambilan::create([
+        'id_mitra' => $mitraSendiri->id_mitra,
+        'nama_titik' => 'Titik Sendiri',
+        'alamat' => 'Bandung',
+        'latitude' => -6.914744,
+        'longitude' => 107.609810,
+    ]);
+
+    $penggunaLain = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Mitra Lain',
+        'email' => 'mitra-lain@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitraLain = Mitra::create([
+        'id_pengguna' => $penggunaLain->id_pengguna,
+        'nama_mitra' => 'Mitra Lain',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $jadwalMitraLain = JadwalSurplus::create([
+        'id_mitra' => $mitraLain->id_mitra,
+        'hari' => 'Senin',
+        'jam' => '10:00',
+        'estimasi_porsi' => 50,
+    ]);
+
+    $this->actingAs($penggunaSendiri)
+        ->get(route('listing.create', [
+            'jadwal' => $jadwalMitraLain->id_jadwal_surplus,
+        ]))
+        ->assertOk()
+        ->assertViewHas('listing', function ($listing) {
+            return $listing->jumlah_porsi === null;
+        });
+    }
 }
