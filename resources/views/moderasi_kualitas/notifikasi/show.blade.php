@@ -8,7 +8,7 @@
         keterangan="Informasi lengkap mengenai notifikasi aktivitas FoodLoop kamu."
     />
 
-    @include('partials.pesan')
+    @include('moderasi_kualitas._popup_pesan')
 
     <x-panel :judul="$notifikasi->jenis_perubahan">
         <p class="mb-4">

@@ -8,7 +8,7 @@
         keterangan="Informasi terbaru mengenai aktivitas FoodLoop kamu."
     />
 
-    @include('partials.pesan')
+    @include('moderasi_kualitas._popup_pesan')
 
     <x-panel judul="Daftar notifikasi">
         @forelse ($notifikasi as $item)
