@@ -18,6 +18,9 @@ class Pengguna extends Authenticatable
     public const STATUS_AKTIF = 'Aktif';
     public const STATUS_DITANGGUHKAN = 'Ditangguhkan';
 
+    /** Panjang maksimal kolom nama (string di migration = 255). */
+    public const MAKS_NAMA = 255;
+
     protected $table = 'pengguna';
 
     protected $primaryKey = 'id_pengguna';
@@ -59,6 +62,17 @@ class Pengguna extends Authenticatable
         return $this->kata_sandi;
     }
 
+    public static function daftar(array $data, string $namaPeran): self
+    {
+        return self::create([
+            'id_peran' => Peran::where('nama_peran', $namaPeran)->value('id_peran'),
+            'nama' => $data['nama'],
+            'email' => $data['email'],
+            'kata_sandi' => $data['kata_sandi'],
+            'status_akun' => self::STATUS_AKTIF,
+        ]);
+    }
+
     public function peran(): BelongsTo
     {
         return $this->belongsTo(Peran::class, 'id_peran', 'id_peran');
@@ -68,6 +82,15 @@ class Pengguna extends Authenticatable
     public function mitra(): HasOne
     {
         return $this->hasOne(Mitra::class, 'id_pengguna', 'id_pengguna');
+    }
+
+    /** Baca ulang agar profil dan titik pengambilan memakai data usaha terbaru. */
+    public function wajibMitra(): Mitra
+    {
+        $mitra = $this->mitra()->first();
+        abort_unless($mitra, 403, 'Akun ini belum punya data usaha mitra.');
+
+        return $mitra;
     }
 
     /**
@@ -84,5 +107,14 @@ class Pengguna extends Authenticatable
     public function punyaPeran(string ...$namaPeran): bool
     {
         return in_array($this->peran?->nama_peran, $namaPeran, true);
+    }
+
+    /**
+     * PBI-01 (FOOD-9): ubah nama di Profil saya. Hanya kolom nama yang berubah;
+     * email, kata sandi, peran, dan status akun tidak pernah diubah dari sini.
+     */
+    public function ubahNama(string $nama): void
+    {
+        $this->forceFill(['nama' => trim($nama)])->save();
     }
 }

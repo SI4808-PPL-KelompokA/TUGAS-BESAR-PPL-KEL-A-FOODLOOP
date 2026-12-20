@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Tabel peran (ERD 4.3.1).
@@ -24,9 +23,4 @@ class Peran extends Model
         'nama_peran',
         'keterangan',
     ];
-
-    public function pengguna(): HasMany
-    {
-        return $this->hasMany(Pengguna::class, 'id_peran', 'id_peran');
-    }
 }

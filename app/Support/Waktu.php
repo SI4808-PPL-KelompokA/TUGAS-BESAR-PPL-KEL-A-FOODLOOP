@@ -39,7 +39,8 @@ class Waktu
             return '-';
         }
 
-        $selisih = (int) $waktu->copy()->startOfDay()->diffInDays(now()->startOfDay());
+        $tanggal = $waktu->copy()->startOfDay();
+        $selisih = (int) $tanggal->diffInDays(today());
 
         return match (true) {
             $selisih <= 0 => 'hari ini',

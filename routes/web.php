@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Auth\DaftarController;
-use App\Http\Controllers\Auth\DaftarMitraController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -21,8 +20,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/daftar', [DaftarController::class, 'form'])->name('register');
     Route::post('/daftar', [DaftarController::class, 'simpan'])->middleware('throttle:10,1')->name('register.simpan');
 
-    Route::get('/daftar/mitra', [DaftarMitraController::class, 'form'])->name('register.mitra');
-    Route::post('/daftar/mitra', [DaftarMitraController::class, 'simpan'])->middleware('throttle:10,1')->name('register.mitra.simpan');
+    Route::get('/daftar/mitra', [DaftarController::class, 'formMitra'])->name('register.mitra');
+    Route::post('/daftar/mitra', [DaftarController::class, 'simpan'])->middleware('throttle:10,1')->name('register.mitra.simpan');
 });
 
 Route::middleware('auth')->group(function () {

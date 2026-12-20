@@ -238,6 +238,7 @@ class LaporanMasalahTest extends TestCase
                 [
                     'status_laporan' => 'Ditindaklanjuti',
                     'aksi_penangguhan' => 'tangguhkan',
+                    'konfirmasi_penangguhan' => '1',
                     'jenis_tindakan' => 'Listing ditangguhkan karena melanggar ketentuan.',
                 ]
             )
@@ -270,6 +271,7 @@ class LaporanMasalahTest extends TestCase
                 [
                     'status_laporan' => 'Ditindaklanjuti',
                     'aksi_penangguhan' => 'tangguhkan',
+                    'konfirmasi_penangguhan' => '1',
                     'jenis_tindakan' => 'Akun ditangguhkan karena melanggar ketentuan.',
                 ]
             )
@@ -304,6 +306,7 @@ class LaporanMasalahTest extends TestCase
                 [
                     'status_laporan' => 'Ditolak',
                     'aksi_penangguhan' => 'tangguhkan',
+                    'konfirmasi_penangguhan' => '1',
                     'jenis_tindakan' => 'Laporan ditolak.',
                 ]
             )

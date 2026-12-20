@@ -56,35 +56,7 @@ class Mitra extends Model
 
     public static function pesanDataUsaha(): array
     {
-        return [
-            'nama_mitra.required' => 'Nama usaha wajib diisi.',
-            'nama_mitra.max' => 'Nama usaha maksimal 100 karakter.',
-            'jenis_mitra.required' => 'Pilih jenis mitra.',
-            'jenis_mitra.in' => 'Pilih jenis mitra dari daftar.',
-            'alamat_jalan.required' => 'Alamat lengkap wajib diisi.',
-            'alamat_jalan.max' => 'Alamat lengkap maksimal 180 karakter.',
-            'kota.required' => 'Kota wajib diisi.',
-            'kota.not_regex' => 'Tulis nama kota saja, tanpa koma.',
-            'kode_pos.required' => 'Kode pos wajib diisi.',
-            'kode_pos.digits' => 'Kode pos harus 5 angka.',
-        ];
-    }
-
-    /** Aturan dokumen bukti verifikasi (PDF/JPG/PNG, maks. 5 MB). */
-    public static function aturanDokumen(bool $wajib = true): array
-    {
-        return ['bukti_pendukung' => [$wajib ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120']];
-    }
-
-    public static function pesanDokumen(): array
-    {
-        return [
-            'bukti_pendukung.required' => 'Unggah dokumen verifikasi (NIB atau KTP penanggung jawab).',
-            'bukti_pendukung.file' => 'Dokumen gagal diunggah. Coba pilih ulang berkasnya.',
-            'bukti_pendukung.uploaded' => 'Dokumen gagal diunggah. Pastikan ukurannya maksimal 5 MB.',
-            'bukti_pendukung.mimes' => 'Dokumen harus berformat PDF, JPG, atau PNG.',
-            'bukti_pendukung.max' => 'Ukuran dokumen maksimal 5 MB.',
-        ];
+        return __('akun_mitra.usaha', [], 'id');
     }
 
     /**
@@ -95,11 +67,16 @@ class Mitra extends Model
      */
     public function ubahProfilMitra(array $data): void
     {
-        $this->update([
+        $this->update(self::dataProfil($data));
+    }
+
+    public static function dataProfil(array $data): array
+    {
+        return [
             'nama_mitra' => $data['nama_mitra'],
             'jenis_mitra' => $data['jenis_mitra'],
             'alamat' => self::gabungAlamat($data['alamat_jalan'], $data['kota'], $data['kode_pos']),
-        ]);
+        ];
     }
 
     public function pengguna(): BelongsTo

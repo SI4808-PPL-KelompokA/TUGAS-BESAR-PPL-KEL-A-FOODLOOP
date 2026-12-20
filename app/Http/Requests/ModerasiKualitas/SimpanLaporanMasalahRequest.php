@@ -23,15 +23,18 @@ class SimpanLaporanMasalahRequest extends FormRequest
             'min:1',
         ];
 
-        if ($jenisObjek === LaporanMasalah::OBJEK_LISTING) {
-            $aturanIdObjek[] = Rule::exists('listing', 'id_listing');
-        } elseif ($jenisObjek === LaporanMasalah::OBJEK_AKUN) {
-            $aturanIdObjek[] = Rule::exists('pengguna', 'id_pengguna');
-        } elseif ($jenisObjek === LaporanMasalah::OBJEK_POSTINGAN_SHARING) {
-            $aturanIdObjek[] = Rule::exists(
+        // Pastikan objek yang dilaporkan benar-benar ada.
+        $tabelObjek = [
+            LaporanMasalah::OBJEK_LISTING => ['listing', 'id_listing'],
+            LaporanMasalah::OBJEK_AKUN => ['pengguna', 'id_pengguna'],
+            LaporanMasalah::OBJEK_POSTINGAN_SHARING => [
                 'postingan_sharing',
-                'id_postingan_sharing'
-            );
+                'id_postingan_sharing',
+            ],
+        ][$jenisObjek] ?? null;
+
+        if ($tabelObjek !== null) {
+            $aturanIdObjek[] = Rule::exists(...$tabelObjek);
         }
 
         return [
@@ -83,7 +86,7 @@ class SimpanLaporanMasalahRequest extends FormRequest
             'jenis_objek.in' => 'Jenis objek tidak valid.',
             'id_objek.required' => 'ID objek wajib diisi.',
             'id_objek.integer' => 'ID objek harus berupa angka.',
-            'id_objek.exists' => 'Objek yang dilaporkan tidak ditemukan.',
+            'id_objek.exists' => ($this->input('jenis_objek') ?: 'Objek').' yang dilaporkan tidak ditemukan.',
             'kategori_masalah.required' => 'Kategori masalah wajib dipilih.',
             'kategori_masalah.in' => 'Kategori masalah tidak valid.',
             'deskripsi_masalah.prohibited' => 'Deskripsi tidak perlu diisi untuk laporan postingan sharing.',

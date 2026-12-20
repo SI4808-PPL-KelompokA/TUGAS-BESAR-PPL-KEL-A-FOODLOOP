@@ -174,4 +174,22 @@ class NotifikasiTest extends TestCase
             'isi_notifikasi' => 'Status pickup makanan kamu telah berubah menjadi Selesai.',
         ]);
     }
+
+    public function test_service_membuat_notifikasi_listing_baru(): void
+    {
+        $penerima = $this->buatPengguna();
+
+        $notifikasi = app(NotifikasiService::class)->listingBaru(
+            $penerima->id_pengguna,
+            25
+        );
+
+        $this->assertDatabaseHas('notifikasi', [
+            'id_notifikasi' => $notifikasi->id_notifikasi,
+            'id_pengguna' => $penerima->id_pengguna,
+            'jenis_perubahan' => 'Listing Baru',
+            'id_objek' => 25,
+            'isi_notifikasi' => 'Mitra yang kamu ikuti baru saja membuat listing makanan.',
+        ]);
+    }
 }
