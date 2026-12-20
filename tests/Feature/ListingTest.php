@@ -151,4 +151,75 @@ class ListingTest extends TestCase
         'status_listing' => Listing::STATUS_AKTIF,
     ]);
 }
+
+public function test_mitra_lain_tidak_bisa_melihat_atau_mengedit_listing(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $pemilik = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Pemilik Listing',
+        'email' => 'pemilik@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitraPemilik = Mitra::create([
+        'id_pengguna' => $pemilik->id_pengguna,
+        'nama_mitra' => 'Mitra Pemilik',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $penggunaLain = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Mitra Lain',
+        'email' => 'lain@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    Mitra::create([
+        'id_pengguna' => $penggunaLain->id_pengguna,
+        'nama_mitra' => 'Mitra Lain',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $titik = TitikPengambilan::create([
+        'id_mitra' => $mitraPemilik->id_mitra,
+        'nama_titik' => 'Titik Pemilik',
+        'alamat' => 'Bandung',
+        'latitude' => -6.914744,
+        'longitude' => 107.609810,
+    ]);
+
+    $kategori = KategoriMakanan::firstOrCreate([
+        'nama_kategori' => 'Makanan Test',
+    ]);
+
+    $listing = Listing::create([
+        'id_mitra' => $mitraPemilik->id_mitra,
+        'id_titik' => $titik->id_titik,
+        'id_kategori_makanan' => $kategori->id_kategori_makanan,
+        'nama_makanan' => 'Nasi Pemilik',
+        'foto' => 'test.jpg',
+        'jumlah_porsi' => 5,
+        'tipe_listing' => Listing::TIPE_GRATIS,
+        'harga' => null,
+        'batas_kedaluwarsa' => now()->addDay(),
+        'status_listing' => Listing::STATUS_AKTIF,
+    ]);
+
+    $this->actingAs($penggunaLain)
+        ->get(route('listing.show', $listing))
+        ->assertNotFound();
+
+    $this->get(route('listing.edit', $listing))
+        ->assertNotFound();
+    }
 }
