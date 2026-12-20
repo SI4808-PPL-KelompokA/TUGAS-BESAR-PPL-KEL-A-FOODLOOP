@@ -18,46 +18,6 @@ class SimpanLaporanMasalahRequest extends FormRequest
     {
         $jenisObjek = $this->input('jenis_objek');
 
-        $aturanIdObjek = [
-            'bail',
-            'required',
-            'integer',
-            'min:1',
-        ];
-
-        // Pastikan objek yang dilaporkan benar-benar ada.
-        $tabelObjek = [
-            LaporanMasalah::OBJEK_LISTING => ['listing', 'id_listing'],
-            LaporanMasalah::OBJEK_AKUN => ['pengguna', 'id_pengguna'],
-            LaporanMasalah::OBJEK_POSTINGAN_SHARING => [
-                'postingan_sharing',
-                'id_postingan_sharing',
-            ],
-        ][$jenisObjek] ?? null;
-
-        if ($tabelObjek !== null) {
-            $aturanIdObjek[] = Rule::exists(...$tabelObjek);
-        }
-
-        // Pengguna tidak dapat melaporkan listing miliknya sendiri.
-        if ($jenisObjek === LaporanMasalah::OBJEK_LISTING) {
-            $aturanIdObjek[] = function ($attribute, $value, $fail) {
-                $milikSendiri = Listing::query()
-                    ->whereKey($value)
-                    ->whereHas('mitra', function ($query) {
-                        $query->where(
-                            'id_pengguna',
-                            $this->user()->id_pengguna
-                        );
-                    })
-                    ->exists();
-
-                if ($milikSendiri) {
-                    $fail('Anda tidak dapat melaporkan listing milik sendiri.');
-                }
-            };
-        }
-
         return [
             'jenis_objek' => [
                 'required',
@@ -69,7 +29,7 @@ class SimpanLaporanMasalahRequest extends FormRequest
                 ]),
             ],
 
-            'id_objek' => $aturanIdObjek,
+            'id_objek' => $this->aturanIdObjek($jenisObjek),
 
             'kategori_masalah' => [
                 'required',
@@ -98,6 +58,56 @@ class SimpanLaporanMasalahRequest extends FormRequest
                 'max:5120',
             ],
         ];
+    }
+
+    private function aturanIdObjek($jenisObjek): array
+    {
+        $aturanIdObjek = [
+            'bail',
+            'required',
+            'integer',
+            'min:1',
+        ];
+
+        // Pastikan objek yang dilaporkan benar-benar ada.
+        $tabelObjek = [
+            LaporanMasalah::OBJEK_LISTING => ['listing', 'id_listing'],
+            LaporanMasalah::OBJEK_AKUN => ['pengguna', 'id_pengguna'],
+            LaporanMasalah::OBJEK_POSTINGAN_SHARING => [
+                'postingan_sharing',
+                'id_postingan_sharing',
+            ],
+        ][$jenisObjek] ?? null;
+
+        if ($tabelObjek !== null) {
+            $aturanIdObjek[] = Rule::exists(...$tabelObjek);
+        }
+
+        if ($jenisObjek === LaporanMasalah::OBJEK_LISTING) {
+            $aturanIdObjek[] = $this->validasiKepemilikanListing();
+        }
+
+        return $aturanIdObjek;
+    }
+
+    private function validasiKepemilikanListing(): \Closure
+    {
+        // Pengguna tidak dapat melaporkan listing miliknya sendiri.
+        return function ($attribute, $value, $fail) {
+            $milikSendiri = Listing::query()
+                ->whereKey($value)
+                ->whereHas('mitra', function ($query) {
+                    $query->where(
+                        'id_pengguna',
+                        $this->user()->id_pengguna
+                    );
+                })
+                ->exists();
+
+            if ($milikSendiri) {
+                $fail('Anda tidak dapat melaporkan listing milik sendiri.');
+            }
+        };
     }
 
     public function messages(): array
