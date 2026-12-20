@@ -127,6 +127,14 @@ class AuthTest extends TestCase
         }
     }
 
+    public function test_menu_relawan_mengarah_ke_daftar_tugas_pengantaran(): void
+    {
+        $this->actingAs($this->buatPengguna(Peran::RELAWAN))
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('href="'.route('pickup.pengantaran.index').'"', false);
+    }
+
     public function test_dashboard_penerima_menampilkan_mitra_yang_diikuti(): void
     {
         $penerima = $this->buatPengguna(Peran::PENERIMA);

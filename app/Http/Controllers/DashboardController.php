@@ -3,111 +3,138 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mitra;
+use App\Models\Pengguna;
 use App\Models\PengikutMitra;
 use App\Models\Peran;
 use App\Models\VerifikasiMitra;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/**
- * Fondasi (FOOD-30): dashboard sesuai peran akun.
- *
- * Statistik: angka null = modul pemilik datanya belum dibuat (tampil "Segera hadir").
- * Jangan diisi angka contoh. Begitu modulnya ada, ganti null dengan hitungan asli.
- *
- * Panel: [judul, ikon, kosong, isi]. 'kosong' berisi judul dan kalimat untuk keadaan
- * kosong; untuk modul yang belum dibuat pakai $segera supaya pengguna tahu bagian itu
- * belum tersedia. 'isi' (opsional) = ['view' => ..., 'data' => [...], 'aksi' => [label, url]]
- * dan hanya ditampilkan bila datanya ada.
- */
+/** Dashboard per peran (FOOD-30). Angka null ditampilkan sebagai "Segera hadir". */
 class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        $peran = $request->user()->peran?->nama_peran;
-
-        $segera = fn (string $modul) => [
-            'judul' => 'Segera hadir',
-            'teks' => "Bagian ini muncul setelah modul {$modul} tersedia.",
-        ];
+        $pengguna = $request->user();
+        $peran = $pengguna->peran?->nama_peran;
 
         $isi = match ($peran) {
-            Peran::ADMIN => [
-                'judul' => 'Dashboard Admin',
-                'statistik' => [
-                    ['Menunggu verifikasi', DB::table('mitra')->where('status_mitra', 'Menunggu verifikasi')->count(), 'perisai'],
-                    ['Mitra aktif', DB::table('mitra')->where('status_mitra', 'Terverifikasi')->count(), 'toko'],
-                    ['Laporan terbuka', null, 'bendera'],
-                    ['Listing aktif', null, 'kotak'],
-                ],
-                'panel' => [
-                    ['Antrean verifikasi mitra', 'perisai', [
-                        'judul' => 'Tidak ada mitra yang menunggu verifikasi',
-                        'teks' => 'Pengajuan mitra baru akan muncul di sini untuk ditinjau.',
-                    ], $this->panelAntreanVerifikasi()],
-                    ['Aktivitas terbaru', 'lonceng', $segera('Moderasi & Kualitas')],
-                ],
-            ],
-            Peran::MITRA => [
-                'judul' => 'Dashboard Mitra',
-                'statistik' => [
-                    ['Listing aktif', null, 'kotak'],
-                    ['Permintaan baru', null, 'masuk'],
-                    ['Pickup hari ini', null, 'jam'],
-                    ['Porsi terselamatkan', null, 'daun'],
-                ],
-                'panel' => [
-                    ['Jadwal surplus rutin', 'kalender', $segera('Listing Donasi')],
-                    ['Permintaan terbaru', 'masuk', $segera('Pencarian & Permintaan')],
-                ],
-            ],
-            Peran::RELAWAN => [
-                'judul' => 'Dashboard Relawan',
-                'statistik' => [
-                    ['Tugas tersedia', null, 'rute'],
-                    ['Tugas berjalan', null, 'jam'],
-                    ['Tugas selesai', null, 'centang'],
-                    ['Porsi diantar', null, 'daun'],
-                ],
-                'panel' => [
-                    ['Tugas tersedia', 'rute', $segera('Pickup & Logistik')],
-                    ['Tugas saya', 'rute', $segera('Pickup & Logistik')],
-                ],
-            ],
-            default => [
-                'judul' => 'Dashboard Penerima',
-                'statistik' => [
-                    ['Permintaan menunggu', null, 'masuk'],
-                    ['Pickup terjadwal', null, 'kalender'],
-                    ['Mitra diikuti', PengikutMitra::where('id_penerima', $request->user()->id_pengguna)->count(), 'hati'],
-                    ['Porsi diterima', null, 'daun'],
-                ],
-                'panel' => [
-                    ['Permintaan terbaru', 'masuk', $segera('Pencarian & Permintaan')],
-                    ['Listing terbaru', 'kotak', $segera('Listing Donasi')],
-                    ['Mitra yang Anda ikuti', 'hati', [
-                        'judul' => 'Belum mengikuti mitra',
-                        'teks' => 'Ikuti mitra dari halaman profilnya untuk menerima notifikasi saat ada listing makanan baru.',
-                    ], $this->panelMitraDiikuti($request->user()->id_pengguna)],
-                ],
-            ],
+            Peran::ADMIN => $this->admin(),
+            Peran::MITRA => $this->mitra($pengguna),
+            Peran::RELAWAN => $this->relawan(),
+            default => $this->penerima($pengguna->id_pengguna),
         };
 
-        $mitra = $peran === Peran::MITRA ? $request->user()->mitra()->with('verifikasiTerakhir')->first() : null;
-        $statusMitra = $mitra?->status_mitra;
-        // Alasan penolakan ditampilkan ke mitra (proses bisnis To-Be: mitra menerima informasi penolakan).
-        $alasanDitolak = $statusMitra === Mitra::STATUS_DITOLAK ? $mitra->verifikasiTerakhir?->alasan : null;
+        return view('dashboard.index', [...$isi, 'peran' => $peran]);
+    }
 
-        return view('dashboard.index', [...$isi, 'peran' => $peran, 'statusMitra' => $statusMitra, 'alasanDitolak' => $alasanDitolak]);
+    private function admin(): array
+    {
+        return [
+            'judul' => 'Dashboard Admin',
+            'statistik' => [
+                ['Menunggu verifikasi', Mitra::where('status_mitra', Mitra::STATUS_MENUNGGU)->count(), 'perisai'],
+                ['Mitra aktif', Mitra::where('status_mitra', Mitra::STATUS_TERVERIFIKASI)->count(), 'toko'],
+                ['Laporan terbuka', null, 'bendera'],
+                ['Listing aktif', null, 'kotak'],
+            ],
+            'panel' => [
+                ['Antrean verifikasi mitra', 'perisai', [
+                    'judul' => 'Tidak ada mitra yang menunggu verifikasi',
+                    'teks' => 'Pengajuan mitra baru akan muncul di sini untuk ditinjau.',
+                ], $this->panelAntreanVerifikasi()],
+                $this->panelSegera('Aktivitas terbaru', 'lonceng', 'Moderasi & Kualitas'),
+            ],
+        ];
+    }
+
+    private function mitra(Pengguna $pengguna): array
+    {
+        $pengguna->load('mitra.verifikasiTerakhir');
+        $mitra = $pengguna->mitra;
+        $status = $mitra?->status_mitra;
+
+        return [
+            'judul' => 'Dashboard Mitra',
+            'statusMitra' => $status,
+            'alasanDitolak' => $status === Mitra::STATUS_DITOLAK ? $mitra->verifikasiTerakhir?->alasan : null,
+            'statistik' => $this->statistikKosong([
+                'Listing aktif' => 'kotak',
+                'Permintaan baru' => 'masuk',
+                'Pickup hari ini' => 'jam',
+                'Porsi terselamatkan' => 'daun',
+            ]),
+            'panel' => [
+                $this->panelSegera('Jadwal surplus rutin', 'kalender', 'Listing Donasi'),
+                $this->panelSegera('Permintaan terbaru', 'masuk', 'Pencarian & Permintaan'),
+            ],
+        ];
+    }
+
+    private function relawan(): array
+    {
+        $panelTugas = fn (string $judul) => $this->panelSegera($judul, 'rute', 'Pickup & Logistik');
+
+        return [
+            'judul' => 'Dashboard Relawan',
+            'statistik' => $this->statistikKosong([
+                'Tugas tersedia' => 'rute',
+                'Tugas berjalan' => 'rute',
+                'Tugas selesai' => 'centang',
+                'Porsi diantar' => 'daun',
+            ]),
+            'panel' => [$panelTugas('Tugas tersedia'), $panelTugas('Tugas saya')],
+        ];
+    }
+
+    private function penerima(int $idPenerima): array
+    {
+        return [
+            'judul' => 'Dashboard Penerima',
+            'statistik' => [
+                ['Permintaan menunggu', null, 'masuk'],
+                ['Pickup terjadwal', null, 'kalender'],
+                ['Mitra diikuti', PengikutMitra::where('id_penerima', $idPenerima)->count(), 'hati'],
+                ['Porsi diterima', null, 'daun'],
+            ],
+            'panel' => [
+                $this->panelSegera('Permintaan terbaru', 'masuk', 'Pencarian & Permintaan'),
+                $this->panelSegera('Listing terbaru', 'kotak', 'Listing Donasi'),
+                ['Mitra yang Anda ikuti', 'hati', [
+                    'judul' => 'Belum mengikuti mitra',
+                    'teks' => 'Ikuti mitra dari halaman profilnya untuk menerima notifikasi saat ada listing makanan baru.',
+                ], $this->panelMitraDiikuti($idPenerima)],
+            ],
+        ];
+    }
+
+    private function statistikKosong(array $ikonPerLabel): array
+    {
+        $statistik = [];
+
+        foreach ($ikonPerLabel as $label => $ikon) {
+            $statistik[] = [$label, null, $ikon];
+        }
+
+        return $statistik;
+    }
+
+    private function panelSegera(string $judul, string $ikon, string $modul): array
+    {
+        return [$judul, $ikon, [
+            'judul' => 'Segera hadir',
+            'teks' => "Bagian ini muncul setelah modul {$modul} tersedia.",
+        ]];
     }
 
     /** Tiga pengajuan mitra yang paling lama menunggu (mockup Dashboard Admin). */
     private function panelAntreanVerifikasi(): array
     {
+        $antrean = VerifikasiMitra::menunggu()->oldest('tanggal_pengajuan');
+
         return [
             'view' => 'dashboard.panel-antrean-verifikasi',
-            'data' => ['antrean' => VerifikasiMitra::with('mitra')->menunggu()->oldest('tanggal_pengajuan')->limit(3)->get()],
+            'data' => ['antrean' => $antrean->with('mitra')->limit(3)->get()],
             'aksi' => ['Lihat semua', route('verifikasi-mitra.index')],
         ];
     }

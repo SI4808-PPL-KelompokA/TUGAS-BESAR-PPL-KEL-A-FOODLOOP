@@ -25,6 +25,8 @@ class VerifikasiMitra extends Model
     public const KEPUTUSAN_SETUJU = 'Terverifikasi';
     public const KEPUTUSAN_TOLAK = 'Ditolak';
 
+    private const TANGGAL = ['tanggal_pengajuan', 'tanggal_keputusan'];
+
     protected $table = 'verifikasi_mitra';
 
     protected $primaryKey = 'id_verifikasi';
@@ -32,19 +34,15 @@ class VerifikasiMitra extends Model
     protected $fillable = [
         'id_mitra',
         'bukti_pendukung',
-        'tanggal_pengajuan',
         'keputusan',
         'alasan',
         'id_admin',
-        'tanggal_keputusan',
+        ...self::TANGGAL,
     ];
 
     protected function casts(): array
     {
-        return [
-            'tanggal_pengajuan' => 'datetime',
-            'tanggal_keputusan' => 'datetime',
-        ];
+        return array_fill_keys(self::TANGGAL, 'datetime');
     }
 
     public function mitra(): BelongsTo
@@ -55,6 +53,11 @@ class VerifikasiMitra extends Model
     public function admin(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'id_admin', 'id_pengguna');
+    }
+
+    public function ekstensiDokumen(): string
+    {
+        return strtolower(pathinfo($this->bukti_pendukung, PATHINFO_EXTENSION));
     }
 
     /** Pengajuan yang belum diputuskan. */

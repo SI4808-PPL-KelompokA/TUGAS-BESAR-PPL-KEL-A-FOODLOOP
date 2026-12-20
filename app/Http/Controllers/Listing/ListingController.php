@@ -8,6 +8,7 @@ use App\Models\KategoriMakanan;
 use App\Models\Listing;
 use App\Models\Mitra;
 use App\Models\PengikutMitra;
+use App\Models\Permintaan;
 use App\Services\NotifikasiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -297,6 +298,13 @@ class ListingController extends Controller
             $listing->id_mitra == $mitra->id_mitra,
             404
         );
+
+        // Listing yang sudah memiliki permintaan tidak boleh dihapus.
+        if (Permintaan::where('id_listing', $listing->id_listing)->exists()) {
+            return redirect()
+                ->route('listing.index')
+                ->with('galat', 'Gunakan Tutup Listing');
+        }
 
         $namaMakanan = $listing->nama_makanan;
         $foto = $listing->foto;
