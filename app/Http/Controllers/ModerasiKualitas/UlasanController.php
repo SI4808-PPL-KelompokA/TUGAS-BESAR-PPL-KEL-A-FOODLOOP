@@ -46,6 +46,22 @@ class UlasanController extends Controller
     }
 
     /**
+     * Mengambil pickup dan memastikan belum memiliki ulasan.
+     */
+    private function periksaPickupBelumDiulas(int $id): JadwalPickup
+    {
+        $pickup = $this->ambilPickupSelesai($id);
+
+        if ($this->sudahMemilikiUlasan($id)) {
+            redirect()->route('ulasan.index')
+                ->with('galat', 'Pickup ini sudah memiliki ulasan.')
+                ->throwResponse();
+        }
+
+        return $pickup;
+    }
+
+    /**
      * Menampilkan pickup selesai yang belum diberi ulasan.
      */
     public function index()
@@ -76,12 +92,7 @@ class UlasanController extends Controller
     {
         $this->pastikanPenerima();
 
-        $pickup = $this->ambilPickupSelesai($id);
-
-        if ($this->sudahMemilikiUlasan($id)) {
-            return redirect()->route('ulasan.index')
-                ->with('galat', 'Pickup ini sudah memiliki ulasan.');
-        }
+        $pickup = $this->periksaPickupBelumDiulas($id);
 
         return view('moderasi_kualitas.ulasan.create', compact('pickup'));
     }
@@ -93,12 +104,7 @@ class UlasanController extends Controller
     {
         $this->pastikanPenerima();
 
-        $pickup = $this->ambilPickupSelesai($id);
-
-        if ($this->sudahMemilikiUlasan($id)) {
-            return redirect()->route('ulasan.index')
-                ->with('galat', 'Pickup ini sudah memiliki ulasan.');
-        }
+        $pickup = $this->periksaPickupBelumDiulas($id);
 
         $validated = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
