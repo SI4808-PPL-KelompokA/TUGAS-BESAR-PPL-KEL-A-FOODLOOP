@@ -3,32 +3,30 @@
 @section('title', 'Detail Notifikasi')
 
 @section('content')
-<div class="container-fluid py-4">
-
-    <div class="mb-4">
-        <a href="{{ route('notifikasi.index') }}" class="btn btn-outline-secondary btn-sm">
-            Kembali
-        </a>
-    </div>
+    <x-kepala-halaman
+        judul="Detail Notifikasi"
+        keterangan="Informasi lengkap mengenai notifikasi aktivitas FoodLoop kamu."
+    />
 
     @include('partials.pesan')
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <h4 class="mb-3">{{ $notifikasi->jenis_perubahan }}</h4>
+    <x-panel :judul="$notifikasi->jenis_perubahan">
+        <p class="mb-4">
+            {{ $notifikasi->isi_notifikasi }}
+        </p>
 
-            <p class="mb-4">{{ $notifikasi->isi_notifikasi }}</p>
+        <div class="fl-data mb-4">
+            Waktu: {{ \App\Support\Waktu::relatif($notifikasi->waktu_notifikasi) }}
+        </div>
 
-            <hr>
-
-            <p class="text-muted mb-0">
-                Waktu:
-                {{ $notifikasi->waktu_notifikasi?->format('d M Y, H:i') ?? '-' }}
-            </p>
+        <div class="fl-form-aksi">
+            <a href="{{ route('notifikasi.index') }}"
+               class="btn btn-sekunder">
+                Kembali
+            </a>
 
             <form action="{{ route('notifikasi.destroy', $notifikasi->id_notifikasi) }}"
                   method="POST"
-                  class="mt-4"
                   onsubmit="return confirm('Yakin ingin menghapus notifikasi ini?')">
                 @csrf
                 @method('DELETE')
@@ -38,7 +36,5 @@
                 </button>
             </form>
         </div>
-    </div>
-
-</div>
+    </x-panel>
 @endsection
