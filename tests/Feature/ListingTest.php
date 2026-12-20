@@ -372,7 +372,6 @@ public function test_mitra_belum_terverifikasi_tidak_bisa_membuat_listing(): voi
     }
 
     public function test_katalog_hanya_menampilkan_listing_yang_masih_tersedia(): void
-    
 {
     $this->seed(\Database\Seeders\PeranSeeder::class);
 
@@ -530,7 +529,7 @@ public function test_mitra_belum_terverifikasi_tidak_bisa_membuat_listing(): voi
         });
     }
     public function test_katalog_bisa_difilter_berdasarkan_kategori(): void
-
+    
 {
     $this->seed(\Database\Seeders\PeranSeeder::class);
 
@@ -609,4 +608,35 @@ public function test_mitra_belum_terverifikasi_tidak_bisa_membuat_listing(): voi
                 && $daftarListing->first()->nama_makanan === 'Pisang';
         });
     }
+
+public function test_katalog_menampilkan_empty_state_sesuai_filter(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranPenerima = Peran::where(
+        'nama_peran',
+        Peran::PENERIMA
+    )->firstOrFail();
+
+    $penerima = Pengguna::create([
+        'id_peran' => $peranPenerima->id_peran,
+        'nama' => 'Penerima Empty State',
+        'email' => 'penerima-empty-state@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    // Katalog kosong tanpa filter.
+    $this->actingAs($penerima)
+        ->get(route('cari.index'))
+        ->assertOk()
+        ->assertSee('Belum ada makanan tersedia')
+        ->assertDontSee('Makanan tidak ditemukan');
+
+    // Katalog kosong dengan filter pencarian.
+    $this->get(route('cari.index', ['cari' => 'MakananTidakAda']))
+        ->assertOk()
+        ->assertSee('Makanan tidak ditemukan');
+    }
+
 }
