@@ -25,16 +25,14 @@
                 Kembali
             </a>
 
-            <form action="{{ route('notifikasi.destroy', $notifikasi->id_notifikasi) }}"
-                  method="POST"
-                  onsubmit="return confirm('Yakin ingin menghapus notifikasi ini?')">
-                @csrf
-                @method('DELETE')
-
-                <button type="submit" class="btn btn-danger">
-                    Hapus Notifikasi
-                </button>
-            </form>
+            <button type="button"
+                    class="btn btn-danger"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalHapusNotifikasi{{ $notifikasi->id_notifikasi }}">
+                Hapus Notifikasi
+            </button>
         </div>
     </x-panel>
+
+    @include('moderasi_kualitas.notifikasi._modal-hapus', ['item' => $notifikasi])
 @endsection

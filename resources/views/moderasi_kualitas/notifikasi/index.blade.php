@@ -33,16 +33,12 @@
                         Detail
                     </a>
 
-                    <form action="{{ route('notifikasi.destroy', $item->id_notifikasi) }}"
-                          method="POST"
-                          onsubmit="return confirm('Yakin ingin menghapus notifikasi ini?')">
-                        @csrf
-                        @method('DELETE')
-
-                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                            Hapus
-                        </button>
-                    </form>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalHapusNotifikasi{{ $item->id_notifikasi }}">
+                        Hapus
+                    </button>
                 </div>
             </div>
         @empty
@@ -57,4 +53,8 @@
             </div>
         @endif
     </x-panel>
+
+    @foreach ($notifikasi as $item)
+        @include('moderasi_kualitas.notifikasi._modal-hapus', ['item' => $item])
+    @endforeach
 @endsection
