@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 /**
  * PBI-07 (sisi Penerima): ajukan permintaan atas sebuah listing dan lihat riwayatnya.
@@ -91,23 +90,12 @@ class PermintaanController extends Controller
             ->with('success', 'Permintaan berhasil dikirim. Menunggu persetujuan Donatur.');
     }
 
-        public function batalkan(Permintaan $permintaan): RedirectResponse
+    /** Penerima membatalkan permintaannya sendiri (hanya saat masih Menunggu, lihat Permintaan::batalkan). */
+    public function batalkan(Permintaan $permintaan): RedirectResponse
     {
         abort_if((int) $permintaan->id_penerima !== (int) Auth::id(), 403);
 
-        $galat = DB::transaction(function () use ($permintaan) {
-            $saatIni = Permintaan::whereKey($permintaan->getKey())->lockForUpdate()->firstOrFail();
-
-            if ($saatIni->status_permintaan !== Permintaan::MENUNGGU) {
-                return 'Permintaan ini sudah diproses dan tidak dapat dibatalkan.';
-            }
-
-            $saatIni->update(['status_permintaan' => Permintaan::DIBATALKAN]);
-
-            return null;
-        });
-
-        if ($galat) {
+        if ($galat = $permintaan->batalkan()) {
             return back()->with('error', $galat);
         }
 

@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\PencarianPermintaan;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PencarianPermintaan\ListingPetaResource;
 use App\Models\Listing;
 use App\Models\Mitra;
 use App\Models\TitikPengambilan;
 use App\Support\Waktu;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /**
@@ -37,17 +38,43 @@ class PetaSebaranController extends Controller
     /** JSON: listing aktif dalam radius, dikelompokkan per titik pengambilan. */
     public function data(Request $request): JsonResponse
     {
-        $input = $request->validate([
-            'lat'    => ['required', 'numeric', 'between:-90,90'],
-            'lng'    => ['required', 'numeric', 'between:-180,180'],
-            'radius' => ['required', 'integer', Rule::in(self::RADIUS_PILIHAN)],
-        ]);
-
+        $input = $this->validasiLokasi($request);
         $lat = (float) $input['lat'];
         $lng = (float) $input['lng'];
         $radius = (int) $input['radius'];
 
-        // 1) Saring kasar pakai kotak koordinat di database (portabel MySQL dan SQLite).
+        $titikDalam = $this->titikDalamRadius($lat, $lng, $radius);
+        $daftarListing = $this->listingAktifDiTitik($titikDalam->keys()->all());
+        $kelompok = $this->kelompokkanPerTitik($daftarListing, $titikDalam);
+
+        return response()->json([
+            'pusat'         => ['lat' => $lat, 'lng' => $lng],
+            'radius_km'     => $radius,
+            'total_listing' => $daftarListing->count(),
+            'total_area'    => $kelompok->count(),
+            'kelompok'      => $kelompok,
+            'diperbarui'    => Waktu::lengkap(now()),
+        ]);
+    }
+
+    private function validasiLokasi(Request $request): array
+    {
+        return $request->validate([
+            'lat'    => ['required', 'numeric', 'between:-90,90'],
+            'lng'    => ['required', 'numeric', 'between:-180,180'],
+            'radius' => ['required', 'integer', Rule::in(self::RADIUS_PILIHAN)],
+        ]);
+    }
+
+    /**
+     * Titik pengambilan dalam radius, lengkap dengan jaraknya.
+     * Saring kasar pakai kotak koordinat di database (portabel MySQL dan SQLite),
+     * lalu hitung jarak sebenarnya (Haversine) dan buang yang di luar radius.
+     *
+     * @return Collection<int, array{titik: TitikPengambilan, jarak_km: float}> dikunci id_titik
+     */
+    private function titikDalamRadius(float $lat, float $lng, int $radius): Collection
+    {
         $selisihLat = $radius / self::KM_PER_DERAJAT;
         $selisihLng = $radius / (self::KM_PER_DERAJAT * max(cos(deg2rad($lat)), 0.01));
 
@@ -57,33 +84,38 @@ class PetaSebaranController extends Controller
             ->whereBetween('longitude', [$lng - $selisihLng, $lng + $selisihLng])
             ->get();
 
-        // 2) Hitung jarak sebenarnya (Haversine) dan buang yang di luar radius.
-        $jarak = [];
-        foreach ($kandidat as $titik) {
-            $km = $this->jarakKm($lat, $lng, (float) $titik->latitude, (float) $titik->longitude);
-            if ($km <= $radius) {
-                $jarak[$titik->getKey()] = $km;
-            }
+        return $kandidat
+            ->map(fn ($titik) => [
+                'titik'    => $titik,
+                'jarak_km' => $this->jarakKm($lat, $lng, (float) $titik->latitude, (float) $titik->longitude),
+            ])
+            ->filter(fn ($item) => $item['jarak_km'] <= $radius)
+            ->keyBy(fn ($item) => $item['titik']->getKey());
+    }
+
+    /** Listing Aktif, ada stok, belum kedaluwarsa, dari mitra terverifikasi, di titik-titik itu. */
+    private function listingAktifDiTitik(array $idTitik): Collection
+    {
+        if ($idTitik === []) {
+            return collect();
         }
-        $titikDalam = $kandidat->filter(fn ($t) => isset($jarak[$t->getKey()]))
-            ->keyBy(fn ($t) => $t->getKey());
 
-        // 3) Listing aktif milik titik-titik tersebut.
-        $listing = $titikDalam->isEmpty()
-            ? collect()
-            : Listing::with(['kategori', 'mitra'])
-                ->whereIn('id_titik', $titikDalam->keys())
-                ->where('status_listing', 'Aktif')
-                ->where('jumlah_porsi', '>', 0)
-                ->where(fn ($w) => $w->whereNull('batas_kedaluwarsa')->orWhere('batas_kedaluwarsa', '>', now()))
-                ->whereHas('mitra', fn ($m) => $m->where('status_mitra', Mitra::STATUS_TERVERIFIKASI))
-                ->orderBy('batas_kedaluwarsa')
-                ->get();
+        return Listing::with(['kategori', 'mitra'])
+            ->whereIn('id_titik', $idTitik)
+            ->where('status_listing', 'Aktif')
+            ->where('jumlah_porsi', '>', 0)
+            ->where(fn ($query) => $query->whereNull('batas_kedaluwarsa')->orWhere('batas_kedaluwarsa', '>', now()))
+            ->whereHas('mitra', fn ($mitra) => $mitra->where('status_mitra', Mitra::STATUS_TERVERIFIKASI))
+            ->orderBy('batas_kedaluwarsa')
+            ->get();
+    }
 
-        // 4) Kelompokkan per titik pengambilan, urut dari yang terdekat.
-        $kelompok = $listing->groupBy('id_titik')
-            ->map(function ($items, $idTitik) use ($titikDalam, $jarak) {
-                $titik = $titikDalam[$idTitik];
+    /** Kelompokkan listing per titik pengambilan, urut dari yang terdekat. */
+    private function kelompokkanPerTitik(Collection $daftarListing, Collection $titikDalam): Collection
+    {
+        return $daftarListing->groupBy('id_titik')
+            ->map(function ($listingDiTitik, $idTitik) use ($titikDalam) {
+                $titik = $titikDalam[$idTitik]['titik'];
 
                 return [
                     'id_titik'   => (int) $idTitik,
@@ -91,40 +123,15 @@ class PetaSebaranController extends Controller
                     'alamat'     => $titik->alamat,
                     'lat'        => (float) $titik->latitude,
                     'lng'        => (float) $titik->longitude,
-                    'jarak_km'   => round($jarak[$idTitik], 1),
-                    'listing'    => $items->map(fn ($l) => $this->susunListing($l))->values()->all(),
+                    'jarak_km'   => round($titikDalam[$idTitik]['jarak_km'], 1),
+                    'listing'    => $listingDiTitik
+                        ->map(fn ($listing) => (new ListingPetaResource($listing))->resolve())
+                        ->values()
+                        ->all(),
                 ];
             })
             ->sortBy('jarak_km')
             ->values();
-
-        return response()->json([
-            'pusat'         => ['lat' => $lat, 'lng' => $lng],
-            'radius_km'     => $radius,
-            'total_listing' => $listing->count(),
-            'total_area'    => $kelompok->count(),
-            'kelompok'      => $kelompok,
-            'diperbarui'    => Waktu::lengkap(now()),
-        ]);
-    }
-
-    /** Bentuk data satu listing untuk popup dan panel samping. */
-    private function susunListing(Listing $l): array
-    {
-        return [
-            'id_listing'  => $l->getKey(),
-            'nama_makanan' => $l->nama_makanan ?? ($l->kategori?->nama_kategori ?? 'Makanan'),
-            'kategori'    => $l->kategori?->nama_kategori,
-            'tipe'        => $l->tipe_listing,
-            'harga'       => $l->harga ? (int) $l->harga : null,
-            'sisa_porsi'  => (int) $l->jumlah_porsi,
-            'batas_ambil' => $l->batas_kedaluwarsa
-                ? Waktu::lengkap(Carbon::parse($l->batas_kedaluwarsa))
-                : null,
-            'mitra'       => $l->mitra?->nama_mitra,
-            'url_ajukan'  => route('permintaan.create', $l),
-            'url_profil'  => $l->id_mitra ? route('mitra.profil', $l->id_mitra) : null,
-        ];
     }
 
     /** Jarak dua koordinat dalam km (rumus Haversine). */
