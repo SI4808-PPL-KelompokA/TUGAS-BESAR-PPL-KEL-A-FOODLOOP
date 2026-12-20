@@ -47,4 +47,21 @@ class KlaimPorsi extends Model
             'id_pengguna'
         );
     }
+
+    /** Setujui klaim dan kurangi sisa porsi pada postingan induknya. */
+    public function setujui(PostinganSharing $postingan): void
+    {
+        $this->update(['status_klaim' => self::STATUS_DISETUJUI]);
+        $postingan->kurangiSisaPorsi($this->jumlah_porsi);
+    }
+
+    public function tolak(): void
+    {
+        $this->update(['status_klaim' => self::STATUS_DITOLAK]);
+    }
+
+    public function batalkan(): void
+    {
+        $this->update(['status_klaim' => self::STATUS_DIBATALKAN]);
+    }
 }

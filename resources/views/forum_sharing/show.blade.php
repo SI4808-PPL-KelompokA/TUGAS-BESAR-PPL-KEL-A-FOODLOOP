@@ -166,6 +166,14 @@
 
             <hr class="my-4">
 
+            @if ($laporanSaya->isNotEmpty())
+                <h3 class="h5 fw-bold mb-3">Status Laporan Saya</h3>
+                @foreach ($laporanSaya as $laporan)
+                    <p>{{ $laporan->kategori_masalah }} — {{ $laporan->status_laporan }}</p>
+                @endforeach
+                <hr class="my-4">
+            @endif
+
             {{-- PBI-14: Komentar --}}
             <h3 class="h5 fw-bold mb-3">Komentar</h3>
 
