@@ -161,7 +161,7 @@ class JadwalSurplusTest extends TestCase
     ]);
     }
     public function test_mitra_bisa_menghapus_jadwal_surplus_miliknya(): void
-    
+
 {
     $this->seed(\Database\Seeders\PeranSeeder::class);
 
@@ -197,6 +197,72 @@ class JadwalSurplusTest extends TestCase
 
     $this->assertDatabaseMissing('jadwal_surplus', [
         'id_jadwal_surplus' => $jadwal->id_jadwal_surplus,
+    ]);
+    }
+
+    public function test_mitra_lain_tidak_bisa_mengedit_atau_menghapus_jadwal(): void
+{
+    $this->seed(\Database\Seeders\PeranSeeder::class);
+
+    $peranMitra = Peran::where('nama_peran', Peran::MITRA)->firstOrFail();
+
+    $donaturA = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Pemilik Jadwal',
+        'email' => 'pemilik-jadwal@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $donaturB = Pengguna::create([
+        'id_peran' => $peranMitra->id_peran,
+        'nama' => 'Mitra Lain',
+        'email' => 'mitra-lain-jadwal@test.com',
+        'kata_sandi' => 'rahasia123',
+        'status_akun' => 'Aktif',
+    ]);
+
+    $mitraA = Mitra::create([
+        'id_pengguna' => $donaturA->id_pengguna,
+        'nama_mitra' => 'Mitra Pemilik',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    Mitra::create([
+        'id_pengguna' => $donaturB->id_pengguna,
+        'nama_mitra' => 'Mitra Lain',
+        'jenis_mitra' => 'Restoran',
+        'alamat' => 'Bandung',
+        'status_mitra' => Mitra::STATUS_TERVERIFIKASI,
+    ]);
+
+    $jadwal = \App\Models\JadwalSurplus::create([
+        'id_mitra' => $mitraA->id_mitra,
+        'hari' => 'Jumat',
+        'jam' => '08:00',
+        'estimasi_porsi' => 25,
+    ]);
+
+    $this->actingAs($donaturB)
+        ->get(route('listing.jadwal-surplus.edit', $jadwal))
+        ->assertNotFound();
+
+    $this->put(route('listing.jadwal-surplus.update', $jadwal), [
+        'hari' => 'Sabtu',
+        'jam' => '09:00',
+        'estimasi_porsi' => 30,
+    ])->assertNotFound();
+
+    $this->delete(route('listing.jadwal-surplus.destroy', $jadwal))
+        ->assertNotFound();
+
+    $this->assertDatabaseHas('jadwal_surplus', [
+        'id_jadwal_surplus' => $jadwal->id_jadwal_surplus,
+        'id_mitra' => $mitraA->id_mitra,
+        'hari' => 'Jumat',
+        'estimasi_porsi' => 25,
     ]);
     }
 }
