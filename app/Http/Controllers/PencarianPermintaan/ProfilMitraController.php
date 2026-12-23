@@ -25,6 +25,7 @@ class ProfilMitraController extends Controller
 
         $listingAktif = Listing::with('kategori')
             ->where('id_mitra', $mitra->getKey())
+            ->whereHas('mitra', fn ($pemilik) => $pemilik->where('status_mitra', Mitra::STATUS_TERVERIFIKASI))
             ->where('status_listing', 'Aktif')
             ->where('jumlah_porsi', '>', 0)
             ->where(fn ($w) => $w->whereNull('batas_kedaluwarsa')->orWhere('batas_kedaluwarsa', '>', now()))
