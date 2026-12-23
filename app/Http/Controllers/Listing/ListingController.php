@@ -30,6 +30,7 @@ class ListingController extends Controller
             'titikPengambilan',
         ])
             ->where('status_listing', Listing::STATUS_AKTIF)
+            ->whereHas('mitra', fn ($mitra) => $mitra->where('status_mitra', Mitra::STATUS_TERVERIFIKASI))
             ->where('jumlah_porsi', '>', 0)
             ->where('batas_kedaluwarsa', '>', now());
 
