@@ -150,7 +150,7 @@
                                                         <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
                                                     </form>
                                                 </div>
-                                            @elseif ($bisaAjukan && $jadwal->status_jadwal === 'Menunggu')
+                                            @elseif (($bisaAjukan && $jadwal->status_jadwal === 'Menunggu') || ($donatur && $jadwal->status_jadwal === 'Disetujui'))
                                                 <form action="{{ route('pickup.batalkan', $jadwal->id_jadwal_pickup) }}" method="POST">
                                                     @csrf
                                                     @method('PATCH')

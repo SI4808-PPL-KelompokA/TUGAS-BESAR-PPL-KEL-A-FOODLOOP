@@ -27,6 +27,7 @@
                             <thead>
                                 <tr>
                                     <th>Tugas</th>
+                                    <th>Makanan</th>
                                     <th>Slot waktu</th>
                                     <th>Titik pengambilan</th>
                                     <th>Donatur</th>
@@ -39,6 +40,7 @@
                                 @foreach ($tugasTersedia as $tugas)
                                     <tr>
                                         <td class="fl-data">#{{ $tugas->id_tugas }}</td>
+                                        <td>{{ $tugas->jadwalPickup?->permintaan?->listing?->nama_makanan ?? '-' }} <span class="fl-data">({{ $tugas->jadwalPickup?->permintaan?->jumlah_porsi ?? 0 }} porsi)</span></td>
                                         <td class="fl-data">{{ \App\Support\Waktu::lengkap($tugas->jadwalPickup?->slot_waktu) }}</td>
                                         <td>
                                             <div class="fw-bold">{{ $tugas->jadwalPickup?->titikPengambilan?->nama_titik ?? '-' }}</div>
@@ -75,9 +77,11 @@
                             <thead>
                                 <tr>
                                     <th>Tugas</th>
+                                    <th>Makanan</th>
                                     <th>Slot waktu</th>
                                     <th>Titik pengambilan</th>
                                     <th>Penerima</th>
+                                    <th>Kode pickup</th>
                                     <th>Status</th>
                                     <th class="text-end">Aksi</th>
                                 </tr>
@@ -86,9 +90,11 @@
                                 @foreach ($tugasSaya as $tugas)
                                     <tr>
                                         <td class="fl-data">#{{ $tugas->id_tugas }}</td>
+                                        <td>{{ $tugas->jadwalPickup?->permintaan?->listing?->nama_makanan ?? '-' }} <span class="fl-data">({{ $tugas->jadwalPickup?->permintaan?->jumlah_porsi ?? 0 }} porsi)</span></td>
                                         <td class="fl-data">{{ \App\Support\Waktu::lengkap($tugas->jadwalPickup?->slot_waktu) }}</td>
                                         <td>{{ $tugas->jadwalPickup?->titikPengambilan?->nama_titik ?? '-' }}</td>
                                         <td>{{ $tugas->jadwalPickup?->penerima?->nama ?? '-' }}</td>
+                                        <td class="fl-data">{{ $tugas->jadwalPickup?->konfirmasiSerahTerima?->kode_pickup ?? '-' }}</td>
                                         <td><x-status :nilai="$tugas->status_pengantaran" /></td>
                                         <td class="text-end">
                                             @if ($tugas->status_pengantaran === 'Diambil')
