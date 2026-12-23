@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\JadwalPickup;
 use App\Models\KonfirmasiSerahTerima;
 use App\Models\Pengguna;
+use App\Models\Permintaan;
 use App\Models\TitikPengambilan;
 use App\Models\TugasPengantaran;
 use Illuminate\Database\Seeder;
@@ -22,6 +23,11 @@ class PickupLogistikSeeder extends Seeder
             return;
         }
 
+        // Dibuat PencarianPermintaanSeeder, supaya konfirmasi FL-1001 menaikkan Laporan Dampak.
+        $permintaan = Permintaan::where('id_penerima', $penerima->id_pengguna)
+            ->where('status_permintaan', Permintaan::DISETUJUI)
+            ->first();
+
         $jadwal = JadwalPickup::firstOrCreate(
             [
                 'id_donatur' => $donatur->id_pengguna,
@@ -30,7 +36,7 @@ class PickupLogistikSeeder extends Seeder
                 'status_jadwal' => 'Dijadwalkan',
             ],
             [
-                'id_permintaan' => null,
+                'id_permintaan' => $permintaan?->id_permintaan,
                 'slot_waktu' => now()->addHours(2)->startOfHour(),
             ]
         );
