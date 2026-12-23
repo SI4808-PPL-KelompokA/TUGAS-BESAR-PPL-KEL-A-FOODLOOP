@@ -127,6 +127,7 @@ class PermintaanController extends Controller
         // Listing yang boleh diajukan (untuk dropdown di modal Tambah).
         $listingAktif = Listing::with(['mitra', 'kategori'])
             ->where('status_listing', 'Aktif')
+            ->whereHas('mitra', fn ($mitra) => $mitra->where('status_mitra', Mitra::STATUS_TERVERIFIKASI))
             ->where('jumlah_porsi', '>', 0)
             ->where(fn ($w) => $w->whereNull('batas_kedaluwarsa')->orWhere('batas_kedaluwarsa', '>', now()))
             ->when($idMitraSaya, fn ($w) => $w->where('id_mitra', '!=', $idMitraSaya))
@@ -153,6 +154,10 @@ class PermintaanController extends Controller
 
         if ($listing->status_listing !== 'Aktif') {
             return 'Listing ini sudah tidak aktif.';
+        }
+
+        if (! $listing->mitra?->terverifikasi()) {
+            return 'Mitra pemilik listing ini sedang tidak aktif.';
         }
 
         if ($listing->batas_kedaluwarsa && Carbon::parse($listing->batas_kedaluwarsa)->isPast()) {
