@@ -16,7 +16,6 @@ class MenuSidebar
             'laporan-masalah.index' => 'Laporan Masuk',
             'artikel.kelola' => 'Artikel Edukasi',
             'kampanye.kelola' => 'Kampanye & Event',
-            'pengguna.index' => 'Pengguna',
         ],
         Peran::MITRA => [
             'listing.jadwal-surplus.index' => 'Jadwal Surplus',
@@ -26,6 +25,7 @@ class MenuSidebar
             'titik-pengambilan.index' => 'Titik Pengambilan',
             'laporan-dampak.index' => 'Laporan Dampak',
             'ulasan.riwayat' => 'Ulasan Diterima',
+            'laporan-saya.index' => 'Laporan Saya',
             'profil-mitra.edit' => 'Profil Mitra',
         ],
         Peran::PENERIMA => [
@@ -33,11 +33,14 @@ class MenuSidebar
             'peta.index' => 'Peta Sebaran',
             'permintaan.index' => 'Permintaan Saya',
             'pickup.index' => 'Pickup Saya',
+            'ulasan.index' => 'Ulasan Donatur',
             'laporan-dampak.index' => 'Laporan Dampak',
+            'laporan-saya.index' => 'Laporan Saya',
         ],
         Peran::RELAWAN => [
             'pickup.pengantaran.index' => 'Tugas Pengantaran',
             'laporan-dampak.index' => 'Laporan Dampak',
+            'laporan-saya.index' => 'Laporan Saya',
         ],
     ];
 
