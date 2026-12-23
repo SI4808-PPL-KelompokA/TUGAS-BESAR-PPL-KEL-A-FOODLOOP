@@ -30,6 +30,7 @@ class ListingController extends Controller
             'titikPengambilan',
         ])
             ->where('status_listing', Listing::STATUS_AKTIF)
+            ->whereHas('mitra', fn ($mitra) => $mitra->where('status_mitra', Mitra::STATUS_TERVERIFIKASI))
             ->where('jumlah_porsi', '>', 0)
             ->where('batas_kedaluwarsa', '>', now());
 
@@ -82,7 +83,7 @@ class ListingController extends Controller
      */
     public function index(Request $request): View
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         return view('listing.index', [
             'daftarListing' => Listing::with([
@@ -100,7 +101,7 @@ class ListingController extends Controller
      */
     public function create(Request $request): View|RedirectResponse
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         // Mitra harus memiliki minimal satu titik pengambilan.
         if (! $mitra->titikPengambilan()->exists()) {
@@ -131,7 +132,7 @@ class ListingController extends Controller
      */
     public function store(SimpanListingRequest $request): RedirectResponse
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         $data = $request->validated();
 
@@ -173,7 +174,7 @@ class ListingController extends Controller
      */
     public function show(Request $request, Listing $listing): View
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         // Mitra hanya boleh melihat detail listing miliknya.
         abort_unless(
@@ -194,7 +195,7 @@ class ListingController extends Controller
      */
     public function edit(Request $request, Listing $listing): View
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         // Mitra hanya boleh mengedit listing miliknya.
         abort_unless(
@@ -218,7 +219,7 @@ class ListingController extends Controller
         SimpanListingRequest $request,
         Listing $listing
     ): RedirectResponse {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         // Mitra hanya boleh memperbarui listing miliknya.
         abort_unless(
@@ -272,7 +273,7 @@ class ListingController extends Controller
      */
     public function close(Request $request, Listing $listing): RedirectResponse
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         // Mitra hanya boleh menutup listing miliknya.
         abort_unless(
@@ -304,7 +305,7 @@ class ListingController extends Controller
      */
     public function destroy(Request $request, Listing $listing): RedirectResponse
     {
-        $mitra = $this->mitra($request);
+        $mitra = $request->user()->wajibMitra();
 
         // Mitra hanya boleh menghapus listing miliknya.
         abort_unless(
@@ -366,21 +367,5 @@ class ListingController extends Controller
                 ]
             )->get(),
         ];
-    }
-
-    /**
-     * Mengambil data mitra dari pengguna yang sedang login.
-     */
-    private function mitra(Request $request): Mitra
-    {
-        $mitra = $request->user()->mitra()->first();
-
-        abort_unless(
-            $mitra,
-            403,
-            'Akun ini belum punya data usaha mitra.'
-        );
-
-        return $mitra;
     }
 }
