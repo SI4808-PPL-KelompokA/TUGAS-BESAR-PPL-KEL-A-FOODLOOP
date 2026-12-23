@@ -10,7 +10,7 @@
 
     <x-kepala-halaman judul="Jadwal Pickup"
         :keterangan="$bisaAjukan
-            ? 'Pilih waktu dan titik pengambilan donasi makanan yang telah disepakati.'
+            ? 'Pilih permintaan yang sudah disetujui dan tentukan waktu pengambilan donasi makanan.'
             : 'Jadwal pengambilan donasi makanan yang sudah diajukan.'">
         @if ($donatur)
             <a href="{{ route('pickup.konfirmasi') }}" class="btn btn-utama">
@@ -62,27 +62,29 @@
                         </div>
 
                         <div class="col-12">
-                            <label for="id_titik" class="form-label">Titik pengambilan</label>
-                            <select id="id_titik" name="id_titik"
-                                class="form-select @error('id_titik') is-invalid @enderror" required>
-                                <option value="">Pilih titik pengambilan</option>
-                                @foreach ($titikList as $titik)
-                                    <option value="{{ $titik->id_titik }}" @selected(old('id_titik') == $titik->id_titik)>
-                                        {{ $titik->nama_titik }} — {{ $titik->alamat }}
+                            <label for="id_permintaan" class="form-label">Permintaan disetujui</label>
+                            <select id="id_permintaan" name="id_permintaan"
+                                class="form-select @error('id_permintaan') is-invalid @enderror" required>
+                                <option value="">Pilih permintaan yang sudah disetujui</option>
+                                @foreach ($permintaanList as $permintaan)
+                                    <option value="{{ $permintaan->id_permintaan }}" @selected(old('id_permintaan') == $permintaan->id_permintaan)>
+                                        #{{ $permintaan->id_permintaan }} — {{ $permintaan->listing?->nama_makanan ?? 'Donasi' }} ({{ $permintaan->jumlah_porsi }} porsi){{ $permintaan->listing?->titikPengambilan ? ' — ' . $permintaan->listing->titikPengambilan->nama_titik : '' }}
                                     </option>
                                 @endforeach
                             </select>
-                            @error('id_titik')
+                            @error('id_permintaan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            @if ($titikList->isEmpty())
-                                <div class="form-text text-danger">Belum ada titik pengambilan yang tersedia.</div>
+                            @if ($permintaanList->isEmpty())
+                                <div class="form-text text-danger">Belum ada permintaan berstatus Disetujui yang dapat dijadwalkan.</div>
+                            @else
+                                <div class="form-text">Titik pengambilan otomatis mengikuti listing dari permintaan yang dipilih.</div>
                             @endif
                         </div>
                     </div>
 
                     <div class="fl-form-aksi">
-                        <button type="submit" class="btn btn-utama" @disabled($titikList->isEmpty())>
+                        <button type="submit" class="btn btn-utama" @disabled($permintaanList->isEmpty())>
                             Ajukan jadwal
                         </button>
                     </div>

@@ -78,16 +78,14 @@
                     Ubah
                 </a>
 
-                <form
-                    action="{{ route('listing.close', $listing) }}"
-                    method="POST"
-                >
-                    @csrf
-
-                    <button type="submit" class="btn btn-sekunder">
-                        Tutup Listing
-                    </button>
-                </form>
+                <button
+                    type="button"
+                    class="btn btn-sekunder"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalTutupListing"
+            >
+                Tutup Listing
+            </button>
             @endif
 
             <button
@@ -102,6 +100,55 @@
             </button>
         </div>
     </x-panel>
+
+    {{-- Modal konfirmasi tutup listing --}}
+    <div
+        class="modal fade"
+        id="modalTutupListing"
+        tabindex="-1"
+        aria-labelledby="judulTutupListing"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-body p-4">
+                    <h2 class="modal-title" id="judulTutupListing">
+                        Tutup listing ini?
+                    </h2>
+
+                    <p class="text-muted mt-2 mb-4">
+                        Listing <strong>{{ $listing->nama_makanan }}</strong>
+                        tidak akan tampil lagi sebagai makanan tersedia.
+                        Kamu yakin ingin menutup listing ini?
+                    </p>
+
+                    <form
+                        action="{{ route('listing.close', $listing) }}"
+                        method="POST"
+                        class="fl-form-aksi mt-0"
+                    >
+                        @csrf
+
+                        <button
+                            type="button"
+                            class="btn btn-sekunder"
+                            data-bs-dismiss="modal"
+                        >
+                            Batal
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn btn-bahaya"
+                            data-memproses="Menutup"
+                        >
+                            Ya, tutup listing
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     {{-- Modal konfirmasi hapus listing --}}
     <div
