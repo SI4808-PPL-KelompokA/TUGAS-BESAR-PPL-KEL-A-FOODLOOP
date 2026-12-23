@@ -5,6 +5,7 @@ namespace App\Http\Controllers\ModerasiKualitas;
 use App\Http\Controllers\Controller;
 use App\Models\LaporanMasalah;
 use App\Models\Listing;
+use App\Models\Mitra;
 use App\Models\Pengguna;
 use App\Models\TindakLanjut;
 use Illuminate\Http\Request;
@@ -172,6 +173,11 @@ class AdminLaporanMasalahController extends Controller
         if ($objek instanceof Pengguna) {
             $objek->update([
                 'status_akun' => Pengguna::STATUS_DITANGGUHKAN,
+            ]);
+
+            // Listing milik mitra yang ditangguhkan ikut hilang dari katalog dan peta.
+            $objek->mitra?->update([
+                'status_mitra' => Mitra::STATUS_DITANGGUHKAN,
             ]);
         }
 
