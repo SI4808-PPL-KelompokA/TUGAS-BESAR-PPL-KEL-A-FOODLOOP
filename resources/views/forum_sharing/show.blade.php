@@ -8,6 +8,12 @@
 
     @include('partials.pesan')
 
+    @if ($errors->hasAny(['kategori_masalah', 'bukti_foto', 'id_objek']))
+        <div class="alert alert-danger" role="alert">
+            Laporan belum terkirim. {{ $errors->first() }}
+        </div>
+    @endif
+
     <div class="card">
         <div class="card-body">
             <div class="row g-4">
@@ -275,18 +281,6 @@
                                     <option value="Tidak sesuai">Tidak sesuai</option>
                                     <option value="Spam">Spam</option>
                                 </select>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="deskripsi_masalah" class="form-label">
-                                    Deskripsi Masalah
-                                </label>
-
-                                <textarea name="deskripsi_masalah"
-                                        id="deskripsi_masalah"
-                                        class="form-control"
-                                        rows="3"
-                                        placeholder="Jelaskan masalah postingan ini..."></textarea>
                             </div>
 
                             <div class="mb-3">
