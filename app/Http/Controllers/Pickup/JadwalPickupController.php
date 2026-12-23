@@ -9,10 +9,15 @@ use App\Models\Permintaan;
 use App\Models\TugasPengantaran;
 use App\Services\NotifikasiService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class JadwalPickupController extends Controller
 {
+    /** Slot yang sama dengan pilihan di form pickup/index.blade.php. */
+    private const SLOT_JAM = ['09:00', '11:00', '13:00', '15:00', '17:00'];
+
     public function index()
     {
         $user = auth()->user();
@@ -55,18 +60,22 @@ class JadwalPickupController extends Controller
 
         $validated = $request->validate([
             'tanggal' => ['required', 'date', 'after_or_equal:today'],
-            'jam' => ['required', 'date_format:H:i'],
+            'jam' => ['required', Rule::in(self::SLOT_JAM)],
             'id_permintaan' => ['required', 'integer'],
         ], [
             'required' => 'Kolom ini wajib diisi.',
             'tanggal.date' => 'Format tanggal tidak valid.',
             'tanggal.after_or_equal' => 'Tanggal pengambilan tidak boleh sebelum hari ini.',
-            'jam.date_format' => 'Pilih slot waktu yang tersedia.',
+            'jam.in' => 'Pilih slot waktu yang tersedia.',
             'id_permintaan.integer' => 'Permintaan tidak valid.',
         ]);
 
         $idPenerima = (int) $user->id_pengguna;
-        $slotWaktu = $validated['tanggal'].' '.$validated['jam'].':00';
+        $slotWaktu = Carbon::parse($validated['tanggal'].' '.$validated['jam']);
+
+        if ($slotWaktu->isPast()) {
+            return back()->withInput()->withErrors(['jam' => 'Slot waktu ini sudah lewat. Pilih slot berikutnya.']);
+        }
 
         $hasil = DB::transaction(function () use ($validated, $idPenerima, $slotWaktu) {
             $permintaan = Permintaan::with('listing.titikPengambilan.mitra')
@@ -89,6 +98,10 @@ class JadwalPickupController extends Controller
 
             if ($sudahAdaJadwal) {
                 return ['galat' => 'Permintaan ini sudah memiliki jadwal pickup aktif.'];
+            }
+
+            if ($permintaan->listing?->batas_kedaluwarsa && $slotWaktu->gt($permintaan->listing->batas_kedaluwarsa)) {
+                return ['galat' => 'Slot waktu melewati batas kedaluwarsa makanan. Pilih waktu yang lebih awal.'];
             }
 
             $titik = $permintaan->listing?->titikPengambilan;
@@ -114,6 +127,12 @@ class JadwalPickupController extends Controller
                 'kode_pickup' => $kode,
                 'status_serah_terima' => 'Menunggu',
             ]);
+
+            app(NotifikasiService::class)->statusPickupBerubah(
+                (int) $idDonatur,
+                (int) $jadwal->id_jadwal_pickup,
+                'Menunggu'
+            );
 
             return ['kode' => $kode];
         });

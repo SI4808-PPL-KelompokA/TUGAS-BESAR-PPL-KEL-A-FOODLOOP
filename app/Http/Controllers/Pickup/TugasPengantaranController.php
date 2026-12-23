@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pickup;
 
 use App\Http\Controllers\Controller;
 use App\Models\TugasPengantaran;
+use App\Services\NotifikasiService;
 use Illuminate\Support\Facades\DB;
 
 class TugasPengantaranController extends Controller
@@ -16,6 +17,7 @@ class TugasPengantaranController extends Controller
             'jadwalPickup.titikPengambilan',
             'jadwalPickup.donatur',
             'jadwalPickup.penerima',
+            'jadwalPickup.permintaan.listing',
         ])
             ->where('status_pengantaran', 'Tersedia')
             ->whereNull('id_relawan')
@@ -27,6 +29,8 @@ class TugasPengantaranController extends Controller
             'jadwalPickup.titikPengambilan',
             'jadwalPickup.donatur',
             'jadwalPickup.penerima',
+            'jadwalPickup.permintaan.listing',
+            'jadwalPickup.konfirmasiSerahTerima',
         ])
             ->where('id_relawan', $user->id_pengguna)
             ->latest('id_tugas')
@@ -58,6 +62,12 @@ class TugasPengantaranController extends Controller
                 $tugas->jadwalPickup->update([
                     'status_jadwal' => 'Dalam pengantaran',
                 ]);
+
+                app(NotifikasiService::class)->statusPickupBerubah(
+                    (int) $tugas->jadwalPickup->id_penerima,
+                    (int) $tugas->jadwalPickup->id_jadwal_pickup,
+                    'Dalam pengantaran'
+                );
             }
 
             return true;
@@ -91,6 +101,12 @@ class TugasPengantaranController extends Controller
                 $tugas->jadwalPickup->update([
                     'status_jadwal' => 'Diserahkan',
                 ]);
+
+                app(NotifikasiService::class)->statusPickupBerubah(
+                    (int) $tugas->jadwalPickup->id_penerima,
+                    (int) $tugas->jadwalPickup->id_jadwal_pickup,
+                    'Diserahkan'
+                );
             }
         });
 
