@@ -104,7 +104,18 @@
             <tbody>
                 @foreach ($daftarListing as $listing)
                     <tr>
-                        <td>{{ $listing->nama_makanan }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if ($listing->foto_url)
+                                    <img
+                                        src="{{ $listing->foto_url }}"
+                                        alt="Foto {{ $listing->nama_makanan }}"
+                                        class="fl-daftar-gambar"
+                                    >
+                                @endif
+                                {{ $listing->nama_makanan }}
+                            </div>
+                        </td>
                         <td>
                             <a href="{{ route('mitra.profil', $listing->id_mitra) }}">
                                 {{ $listing->mitra?->nama_mitra ?? '-' }}
@@ -122,12 +133,20 @@
                         </td>
                         @if (auth()->user()?->peran?->nama_peran === \App\Models\Peran::PENERIMA)
                             <td>
-                                <a
-                                    href="{{ route('laporan-masalah.create', ['jenis_objek' => \App\Models\LaporanMasalah::OBJEK_LISTING, 'id_objek' => $listing->id_listing]) }}"
-                                    class="btn btn-outline-danger btn-sm"
-                                >
-                                    Laporkan
-                                </a>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a
+                                        href="{{ route('permintaan.create', $listing) }}"
+                                        class="btn btn-sekunder btn-sm"
+                                    >
+                                        Ajukan permintaan
+                                    </a>
+                                    <a
+                                        href="{{ route('laporan-masalah.create', ['jenis_objek' => \App\Models\LaporanMasalah::OBJEK_LISTING, 'id_objek' => $listing->id_listing]) }}"
+                                        class="btn btn-outline-danger btn-sm"
+                                    >
+                                        Laporkan
+                                    </a>
+                                </div>
                             </td>
                         @endif
                     </tr>
