@@ -291,6 +291,50 @@ class LaporanMasalahTest extends TestCase
         ]);
     }
 
+    public function test_menangguhkan_akun_mitra_menyembunyikan_listing(): void
+    {
+        $listing = $this->buatListing();
+        $laporan = $this->buatLaporan(
+            LaporanMasalah::OBJEK_AKUN,
+            $this->donatur->id_pengguna
+        );
+
+        $this->actingAs($this->penerima)
+            ->get(route('cari.index'))
+            ->assertSee($listing->nama_makanan);
+
+        $this->actingAs($this->admin)
+            ->post(
+                route('laporan-masalah.tindak-lanjuti', $laporan->id_laporan_masalah),
+                [
+                    'status_laporan' => 'Ditindaklanjuti',
+                    'aksi_penangguhan' => 'tangguhkan',
+                    'konfirmasi_penangguhan' => '1',
+                    'jenis_tindakan' => 'Akun ditangguhkan karena melanggar ketentuan.',
+                ]
+            )
+            ->assertSessionHas('sukses');
+
+        $this->assertDatabaseHas('mitra', [
+            'id_mitra' => $listing->id_mitra,
+            'status_mitra' => Mitra::STATUS_DITANGGUHKAN,
+        ]);
+
+        $this->actingAs($this->penerima)
+            ->get(route('cari.index'))
+            ->assertOk()
+            ->assertDontSee($listing->nama_makanan);
+
+        $this->actingAs($this->penerima)
+            ->post(route('permintaan.store'), [
+                'id_listing' => $listing->id_listing,
+                'jumlah_porsi' => 1,
+            ])
+            ->assertSessionHasErrors('id_listing');
+
+        $this->assertDatabaseCount('permintaan', 0);
+    }
+
     public function test_laporan_ditolak_tidak_dapat_disertai_penangguhan(): void
     {
         $listing = $this->buatListing();

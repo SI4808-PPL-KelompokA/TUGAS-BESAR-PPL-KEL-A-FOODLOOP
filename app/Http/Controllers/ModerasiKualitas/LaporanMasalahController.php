@@ -40,18 +40,6 @@ class LaporanMasalahController extends Controller
     }
 
     /**
-     * Menampilkan semua laporan masalah untuk Admin.
-     */
-    public function index()
-    {
-        $laporan = LaporanMasalah::with('pelapor')
-            ->orderByDesc('waktu_laporan')
-            ->paginate(15);
-
-        return view('moderasi_kualitas.laporan_masalah.index', compact('laporan'));
-    }
-
-    /**
      * Menampilkan riwayat laporan milik pengguna yang sedang login.
      */
     public function saya()
